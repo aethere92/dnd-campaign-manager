@@ -1,128 +1,171 @@
+import { useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import {
+	BookOpen,
+	Calendar,
+	ChevronDown,
+	ChevronsDown,
+	ChevronsUp,
+	ArrowUpRight,
+	Search,
+	ArrowDownToLine,
+} from 'lucide-react';
 import { useTimeline } from '@/features/timeline/hooks/useTimeline';
-import { TimelineSession } from './components/TimelineSession';
-import { TimelineArcHeader } from './components/TimelineArcHeader';
+import { TimelineEvent } from '@/features/timeline/components/TimelineEvent';
 import { TableOfContents } from '@/features/table-of-contents/TableOfContents';
-import { useMemo } from 'react';
+import SmartMarkdown from '@/features/smart-text/SmartMarkdown';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
-import { Search, ChevronsUp, ChevronsDown, X } from 'lucide-react';
+import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
+import { formatDate } from '@/shared/utils/textUtils';
+import { useEntityFetching } from '@/features/wiki/hooks/useEntityFetching';
+import { resolveImageUrl } from '@/shared/utils/imageUtils';
+import './timeline.css';
+
+const marker = (item) => 'history-' + item.id;
+function Arc({ item, locations }) {
+	const place = locations.find((l) => l.name && item.title.toLowerCase().includes(l.name.toLowerCase()));
+	const art = resolveImageUrl(place?.attributes, 'background');
+	return (
+		<section className='ht-arc' id={marker(item)}>
+			<div className='ht-heading'>
+				{art && <div className='ht-art' style={{ backgroundImage: 'url(' + art + ')' }} />}
+				<i className='ht-book'>
+					<BookOpen size={20} />
+				</i>
+				<div className='ht-kicker'>Narrative arc</div>
+				<h2>{item.title}</h2>
+			</div>
+			{item.description && (
+				<div className='ht-text'>
+					<SmartMarkdown>{item.description}</SmartMarkdown>
+				</div>
+			)}
+		</section>
+	);
+}
+
+function Session({ item, toggle }) {
+	const r = useCampaignRoutes();
+	const { title, events, isExpanded, hasActiveSearch, synopsis } = item;
+	const number = title.match(/^\d+(?=\s*[-–])/)?.[0] ?? item.number - 1;
+	const name = title.replace(/^\d+\s*[-–]\s*/, '');
+	const href = r.wikiEntity('session', item.id);
+	const canToggle = !hasActiveSearch && !!events.length;
+	return (
+		<section className='ht-session' id={marker(item)}>
+			<div className='ht-meta'>
+				<i />
+				<strong>Session {number}</strong>
+				<time>
+					<Calendar size={13} />
+					{formatDate(item.dateLabel)}
+				</time>
+			</div>
+			<div className='ht-row'>
+				<h3>
+					{canToggle ? (
+						<button onClick={toggle} aria-expanded={isExpanded} aria-controls={'events-' + item.id}>
+							{name}
+							<ChevronDown size={18} />
+						</button>
+					) : (
+						<Link to={href}>{name}</Link>
+					)}
+				</h3>
+				<Link className='ht-link' to={href} aria-label={'Read ' + title} title='Open chronicle'>
+					<span>Chronicle</span>
+					<ArrowUpRight size={16} />
+				</Link>
+			</div>
+			{synopsis && (
+				<div className='ht-text'>
+					<SmartMarkdown>{synopsis}</SmartMarkdown>
+				</div>
+			)}
+			{!!events.length && (
+				<div id={'events-' + item.id} className='ht-events' hidden={!isExpanded}>
+					{isExpanded && events.map((event) => <TimelineEvent key={event.id} event={event} id={event.id} />)}
+				</div>
+			)}
+		</section>
+	);
+}
 
 export default function TimelinePage() {
-	const { timelineItems, isLoading, searchQuery, setSearchQuery, toggleSession, expandAll, collapseAll } =
+	const { timelineItems, searchQuery, setSearchQuery, isLoading, toggleSession, expandAll, collapseAll } =
 		useTimeline();
-
-	const tocItems = useMemo(() => {
-		if (!timelineItems) return [];
-
-		return timelineItems.flatMap((item) => {
-			if (item.type === 'arc_header') {
+	const { entities: locations } = useEntityFetching('location');
+	const scroll = useRef(null);
+	const toc = useMemo(
+		() =>
+			timelineItems.flatMap((item) => {
+				if (item.type === 'arc_header') return [{ id: marker(item), text: item.title, depth: 1 }];
 				return [
-					{
-						id: `arc-marker-${item.id}`,
-						text: item.title,
-						depth: 1,
-					},
+					{ id: marker(item), text: item.title, depth: 2 },
+					...(item.isExpanded ? item.events.map((e) => ({ id: e.id, text: e.title, depth: 3 })) : []),
 				];
-			}
-			if (item.type === 'session') {
-				const sessionNode = {
-					id: `session-marker-${item.number}`,
-					text: item.title,
-					depth: 2,
-				};
-				if (!item.isExpanded) return [sessionNode];
-
-				const eventNodes = (item.events || []).map((event) => ({
-					id: event.id,
-					text: event.title,
-					depth: 3,
-				}));
-				return [sessionNode, ...eventNodes];
-			}
-			return [];
-		});
-	}, [timelineItems]);
-
-	if (isLoading) return <LoadingSpinner className={`h-full min-h-[50vh]`} text='Loading Timeline...' fullScreen />;
-
+			}),
+		[timelineItems]
+	);
+	const sessions = timelineItems.filter((i) => i.type === 'session');
+	const filtering = !!searchQuery.trim();
+	const expanded = sessions.every((s) => s.isExpanded || !s.events.length);
+	if (isLoading) return <LoadingSpinner text='Loading campaign history…' />;
+	function jump() {
+		const last = sessions.at(-1);
+		if (last) document.getElementById(marker(last))?.scrollIntoView({ block: 'start' });
+	}
 	return (
-		<div className='h-full overflow-hidden flex flex-col'>
-			<div className='flex-1 overflow-y-auto bg-background custom-scrollbar'>
-				<div className='max-w-7xl mx-auto p-4 md:p-12'>
-					<div className='flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10'>
-						<h1 className='text-3xl font-serif font-bold text-foreground'>Campaign History</h1>
-
-						{/* --- TOOLBAR --- */}
-						<div className='flex flex-col sm:flex-row gap-3 w-full md:w-auto'>
-							{/* Search Input */}
-							<div className='relative w-full sm:w-64'>
-								<Search className='absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground' />
-								<input
-									type='text'
-									placeholder='Filter events...'
-									value={searchQuery}
-									onChange={(e) => setSearchQuery(e.target.value)}
-									className='w-full h-9 pl-9 pr-8 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
-								/>
-								{searchQuery && (
-									<button
-										onClick={() => setSearchQuery('')}
-										className='absolute right-2 top-2.5 text-muted-foreground hover:text-foreground'>
-										<X size={14} />
-									</button>
-								)}
-							</div>
-
-							{/* Toggle Buttons */}
-							<div className='flex items-center rounded-md border border-input bg-background shadow-sm h-9'>
-								<button
-									onClick={expandAll}
-									className='flex-1 sm:flex-none px-3 h-full flex items-center gap-2 hover:bg-muted/50 transition-colors border-r border-input text-xs font-medium'
-									title='Expand All'>
-									<ChevronsDown size={14} /> <span className='sm:hidden lg:inline'>Expand</span>
-								</button>
-								<button
-									onClick={collapseAll}
-									className='flex-1 sm:flex-none px-3 h-full flex items-center gap-2 hover:bg-muted/50 transition-colors text-xs font-medium'
-									title='Collapse All'>
-									<ChevronsUp size={14} /> <span className='sm:hidden lg:inline'>Collapse</span>
-								</button>
-							</div>
-						</div>
-					</div>
-
-					<div className='grid grid-cols-1 xl:grid-cols-[1fr_240px] gap-12 relative'>
-						{/* 
-                           Timeline Container 
-                           FIX: Reduced mobile margin to ml-6 (24px) to give content more width.
-                           The Arc Icon overhangs -21px. ml-6 + p-4 = 40px space. Safe.
-                        */}
-						<div className='relative border-l-2 border-border ml-3 md:ml-10 space-y-8 pb-20'>
-							{timelineItems.length === 0 ? (
-								<div className='py-20 text-center text-muted-foreground'>No events found matching "{searchQuery}"</div>
+		<div className='ht'>
+			<header className='ht-toolbar'>
+				<h1>Campaign History</h1>
+				<div className='ht-actions'>
+					<label>
+						<Search size={16} />
+						<input
+							aria-label='Filter events'
+							placeholder='Filter events…'
+							type='search'
+							value={searchQuery}
+							onChange={(e) => {
+								scroll.current.scrollTop = 0;
+								setSearchQuery(e.target.value);
+							}}
+						/>
+					</label>
+					{filtering ? (
+						<span role='status'>
+							{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}
+						</span>
+					) : (
+						<button onClick={expanded ? collapseAll : expandAll}>
+							{expanded ? <ChevronsUp size={16} /> : <ChevronsDown size={16} />}
+							{expanded ? 'Collapse all' : 'Expand all'}
+						</button>
+					)}
+					<button
+						disabled={!sessions.length}
+						onClick={jump}
+						aria-label='Jump to latest session'
+						title='Jump to latest session'>
+						<ArrowDownToLine size={17} />
+						<span>Latest</span>
+					</button>
+				</div>
+			</header>
+			<div ref={scroll} className='ht-scroll custom-scrollbar'>
+				<div className='ht-layout'>
+					<article>
+						{!timelineItems.length && <p>No sessions match this search.</p>}
+						{timelineItems.map((item) =>
+							item.type === 'arc_header' ? (
+								<Arc key={item.id} item={item} locations={locations} />
 							) : (
-								timelineItems.map((item) => {
-									if (item.type === 'arc_header') {
-										return (
-											<div key={item.id} id={`arc-marker-${item.id}`} className='scroll-mt-12'>
-												<TimelineArcHeader arc={item} id={`arc-${item.id}`} />
-											</div>
-										);
-									}
-									return (
-										<div key={item.id} id={`session-marker-${item.number}`} className='scroll-mt-24'>
-											<TimelineSession
-												session={item}
-												id={`session-${item.number}`}
-												onToggle={() => toggleSession(item.id)}
-											/>
-										</div>
-									);
-								})
-							)}
-						</div>
-
-						<TableOfContents items={tocItems} visibilityClass='hidden xl:block' mobileToggleClass='xl:hidden' />
-					</div>
+								<Session key={item.id} item={item} toggle={() => toggleSession(item.id)} />
+							)
+						)}
+					</article>
+					<TableOfContents items={toc} className='ht-index' />
 				</div>
 			</div>
 		</div>

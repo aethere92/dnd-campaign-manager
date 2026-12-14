@@ -1,27 +1,8 @@
 import { useEntityView } from '@/features/wiki/hooks/useEntityView';
-import { EntityHeader } from '@/features/wiki/components/EntityHeader';
-import StandardLayout from '@/features/wiki/layouts/StandardLayout';
-import SessionLayout from '@/features/wiki/layouts/SessionLayout';
-import CharacterLayout from '@/features/wiki/layouts/CharacterLayout'; // Import New Layout
+import EntryLayout from '@/features/wiki/layouts/EntryLayout';
 
 export default function WikiEntryView({ entity }) {
 	const viewModel = useEntityView(entity);
-
 	if (!viewModel) return null;
-
-	let LayoutComponent;
-	if (viewModel.layoutMode === 'tabs') {
-		LayoutComponent = SessionLayout;
-	} else if (viewModel.layoutMode === 'character') {
-		LayoutComponent = CharacterLayout;
-	} else {
-		LayoutComponent = StandardLayout;
-	}
-
-	return (
-		<div className='pb-16 animate-in fade-in duration-300 min-h-full'>
-			<EntityHeader data={viewModel.header} />
-			<LayoutComponent viewModel={viewModel} />
-		</div>
-	);
+	return <EntryLayout key={viewModel.raw.id} vm={viewModel} />;
 }

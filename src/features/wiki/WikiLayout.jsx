@@ -11,7 +11,7 @@ export default function WikiLayout() {
 			<WikiSidebar navigation={navigation} className='lg:order-2 lg:border-l lg:border-border lg:h-full z-30' />
 
 			{/* Main Content */}
-			<div className='flex-1 lg:order-1 overflow-y-auto bg-background relative z-0 custom-scrollbar'>
+			<div data-wiki-scroll className='flex-1 lg:order-1 overflow-y-auto bg-background relative z-0 custom-scrollbar'>
 				<Outlet />
 			</div>
 		</div>

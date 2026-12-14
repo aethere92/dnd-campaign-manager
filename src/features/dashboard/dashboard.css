@@ -1,100 +1,473 @@
-/*
- * Dashboard redesign — scoped visual helpers.
- *
- * Only things that don't express cleanly as Tailwind utilities live here:
- * the reveal transition, per-section colour "biomes", and image scrims that
- * need multi-stop gradients. Everything is theme-token driven so it holds in
- * light / dark / dnd (parchment). Prefixed `dash-` to avoid collisions.
- */
-
-/* ---- reveal on scroll (paired with useReveal) ---- */
-.dash-reveal {
-	opacity: 0;
-	transform: translateY(26px);
+.dp {
+	display: flex;
+	height: 100%;
+	font-size: 14px;
+	--pad: clamp(22px, 3vw, 48px);
+	--quiet: var(--muted-foreground);
+}
+.dp :is(button, a) {
+	cursor: pointer;
 	transition:
-		opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-		transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-	will-change: opacity, transform;
+		background 0.15s,
+		color 0.15s;
 }
-.dash-reveal.is-shown {
-	opacity: 1;
-	transform: none;
+.dp :is(button, a):focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: -2px;
 }
-@media (prefers-reduced-motion: reduce) {
-	.dash-reveal {
-		opacity: 1;
-		transform: none;
-		transition: none;
+.dp svg {
+	flex: none;
+}
+.dp-body,
+.dp-side {
+	overflow: auto;
+	min-width: 0;
+}
+.dp-body {
+	flex: 1;
+	padding-bottom: 72px;
+	container-type: inline-size;
+}
+.dp-side {
+	order: 2;
+	width: 288px;
+	background: var(--muted);
+	border-left: 1px solid var(--border);
+	padding-bottom: 54px;
+}
+.dp-side.compact {
+	width: 44px;
+}
+.dp-mobile,
+.compact .dp-index {
+	display: none;
+}
+.dp-toggle,
+.dp-person,
+.dp-heading,
+.dp-recent,
+.dp-location strong,
+.dp-read,
+.dp-date,
+.dp-label,
+.dp-track > div,
+.dp-track a,
+.dp-heading a,
+.dp-filters,
+.dp-quest > div,
+.dp-quest span,
+.dp-person > span {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.dp-toggle {
+	width: 100%;
+	height: 64px;
+	padding: 0 18px;
+	font-weight: 700;
+	gap: 12px;
+	border-bottom: 1px solid var(--border);
+}
+.dp-toggle svg:last-child,
+.dp-mobile svg:last-child,
+.dp-location svg:last-child,
+.dp-heading a,
+.dp-track a {
+	margin-left: auto;
+	color: var(--quiet);
+}
+.compact .dp-toggle {
+	padding: 0 12px;
+}
+.dp-index {
+	padding: 8px 12px;
+}
+.dp-person,
+.dp-recent {
+	padding: 9px 6px;
+	border-radius: 6px;
+	min-height: 44px;
+}
+.dp-person:hover,
+.dp-recent:hover,
+.dp-quest:hover {
+	background: var(--accent);
+}
+.dp-person img,
+.dp-person i,
+.dp-mobile img,
+.dp-mobile i {
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	object-fit: cover;
+	object-position: 50% 20%;
+	border-radius: 50%;
+	background: var(--card);
+	display: grid;
+	place-items: center;
+}
+.dp-person div {
+	min-width: 0;
+	flex: 1;
+}
+.dp-person span,
+.dp-person b {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.dp-person span {
+	font-size: 11px;
+	color: var(--quiet);
+}
+.dp-person > span {
+	display: flex;
+	gap: 4px;
+	color: var(--foreground);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.dp small,
+.dp-index h3,
+.dp-location small,
+.dp-label {
+	font-size: 11px;
+	letter-spacing: 0.07em;
+	color: var(--quiet);
+	font-weight: 600;
+	text-transform: uppercase;
+}
+.dp small {
+	background: var(--accent);
+	padding: 2px 6px;
+	border-radius: 6px;
+}
+.dp-location {
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	min-height: 110px;
+	margin: 14px 4px 22px;
+	background: #151515 center/cover;
+	padding: 14px;
+	color: #fff;
+	border-radius: 9px;
+}
+.dp-location small {
+	background: none;
+	color: #eee;
+	padding: 0 0 5px;
+}
+.dp-location svg:first-child {
+	color: #34d399;
+}
+.dp-location:hover strong,
+.dp-heading a:hover,
+.dp-track a:hover,
+.dp-read {
+	color: var(--primary);
+}
+.dp-index h3 {
+	margin: 0 6px 6px;
+}
+.dp-recent {
+	font-size: 13px;
+	gap: 12px;
+	min-height: 38px;
+}
+.dp-art {
+	min-height: clamp(225px, 32cqw, 345px);
+	display: flex;
+	align-items: end;
+	background: #241d17 center 52% / cover;
+	color: #eee;
+	padding: 28px var(--pad);
+}
+.dp-art h1 {
+	font-size: clamp(29px, 5.1cqw, 52px);
+	font-weight: 700;
+	letter-spacing: -0.04em;
+	line-height: 1.09;
+	color: white;
+	margin: 10px 0 14px;
+	text-wrap: balance;
+	text-shadow: 0 2px 14px #0009;
+}
+.dp-label {
+	color: #ffcb72;
+	text-shadow: 0 1px 5px black;
+}
+.dp-date {
+	font-size: 13px;
+}
+.dp-date span {
+	border-left: 1px solid #ffffff73;
+	padding-left: 12px;
+	margin-left: 4px;
+}
+.dp-track {
+	background: var(--card);
+	border-block: 1px solid var(--border);
+}
+.dp-track > div,
+.dp-body section,
+.dp-art > div {
+	max-width: 980px;
+	margin: auto;
+	width: 100%;
+}
+.dp-art > div {
+	margin: 0 auto;
+}
+.dp-track > div {
+	gap: 0;
+	padding: 0 var(--pad);
+}
+.dp-track button {
+	font-weight: 600;
+	min-width: 48px;
+	height: 48px;
+	color: var(--quiet);
+	border-bottom: 2px solid transparent;
+}
+.dp-track button:hover,
+.dp-filters button:hover {
+	background: var(--accent);
+}
+.dp-track [aria-pressed='true'],
+.dp-filters [aria-pressed='true'] {
+	color: var(--primary);
+	background: color-mix(in srgb, var(--primary) 10%, transparent);
+	border-color: var(--primary);
+}
+.dp-track a,
+.dp-heading a,
+.dp-read {
+	min-height: 44px;
+	font-size: 13px;
+	font-weight: 500;
+	gap: 6px;
+}
+.dp-body section {
+	padding: 24px var(--pad) 12px;
+}
+.dp h2 {
+	font-size: 20px;
+	letter-spacing: -0.025em;
+	line-height: 1.3;
+}
+.dp-copy,
+.dp-quest p {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	color: color-mix(in srgb, var(--foreground) 34%, var(--quiet));
+}
+.dp-copy {
+	-webkit-line-clamp: 3;
+	margin-top: 10px;
+	line-height: 1.75;
+	font-size: 15px;
+}
+.dp-read {
+	width: fit-content;
+	margin-top: 3px;
+}
+.dp-read:hover {
+	text-decoration: underline;
+}
+.dp-body .dp-quests {
+	padding-top: 12px;
+	border-top: 1px solid var(--border);
+}
+.dp-filters {
+	margin: 8px 0 10px;
+	gap: 2px;
+	flex-wrap: wrap;
+}
+.dp-filters button {
+	border-radius: 6px;
+	padding: 0 14px;
+	min-height: 36px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--quiet);
+	text-transform: capitalize;
+}
+.dp-quest {
+	display: block;
+	border: 1px solid var(--border);
+	border-radius: 9px;
+	padding: 14px 16px;
+	margin-bottom: 10px;
+	background: var(--card);
+}
+.dp-quest span {
+	margin-left: auto;
+	gap: 4px;
+	color: var(--quiet);
+	font-size: 12px;
+	text-transform: capitalize;
+}
+.dp-quest p {
+	font-size: 13px;
+	-webkit-line-clamp: 2;
+	margin-top: 5px;
+	line-height: 1.6;
+}
+@media (max-width: 1023px) {
+	.dp {
+		flex-direction: column;
+		--pad: 20px;
+	}
+	.dp-side,
+	.dp-side.compact {
+		order: 0;
+		width: 100%;
+		flex: none;
+		padding: 0;
+		max-height: 55dvh;
+		border: 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.dp-toggle,
+	.dp-index {
+		display: none;
+	}
+	.dp-mobile {
+		display: flex;
+		align-items: center;
+		padding: 0 18px;
+		gap: 10px;
+		font-weight: 600;
+		width: 100%;
+		height: 50px;
+		position: sticky;
+		top: 0;
+		background: var(--muted);
+		z-index: 1;
+	}
+	.dp-mobile span {
+		display: flex;
+		margin-left: 10px;
+	}
+	.dp-mobile img,
+	.dp-mobile i {
+		width: 29px;
+		height: 29px;
+		margin-left: -7px;
+		border: 2px solid var(--muted);
+	}
+	.expanded .dp-index {
+		display: block;
+	}
+	.expanded .dp-mobile svg:last-child {
+		transform: rotate(180deg);
+	}
+	.dp-person span {
+		font-size: 13px;
+	}
+	.dp-recent,
+	.dp-filters button {
+		min-height: 44px;
+	}
+	.dp-art {
+		min-height: 215px;
+		padding-block: 22px;
+	}
+	.dp-art h1 {
+		font-size: clamp(28px, 6.9vw, 40px);
+	}
+	.dp-track button {
+		min-width: 44px;
+	}
+	.dp-filters button {
+		padding: 0 12px;
+	}
+	.dp-body section {
+		padding-block: 18px 10px;
+	}
+	.dp h2 {
+		font-size: 18px;
+	}
+	.dp-copy {
+		line-height: 1.6;
 	}
 }
-
-/* ---- per-section colour biomes ----
-   A full-bleed radial glow that gives each section its own "world" and lets it
-   span the whole content area, with the tint bleeding to the edges. Colour is
-   supplied by --dash-biome on the section; --dash-biome-2 optionally adds a
-   second corner glow. Strength is deliberately higher on dark than parchment. */
-.dash-biome {
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-	pointer-events: none;
-	background:
-		radial-gradient(75% 70% at 50% -12%, color-mix(in srgb, var(--dash-biome, var(--primary)) 32%, transparent), transparent 60%),
-		radial-gradient(60% 55% at 88% 108%, color-mix(in srgb, var(--dash-biome-2, var(--dash-biome, var(--primary))) 18%, transparent), transparent 62%);
+@media (max-width: 390px) {
+	.dp {
+		--pad: 16px;
+	}
+	.dp-track a,
+	.dp-heading a {
+		font-size: 12px;
+	}
+	.dp-track a svg {
+		display: none;
+	}
+	.dp-filters button {
+		padding: 0 9px;
+	}
+	.dp-art {
+		min-height: 190px;
+	}
 }
-[data-theme='dnd'] .dash-biome {
-	background:
-		radial-gradient(75% 70% at 50% -12%, color-mix(in srgb, var(--dash-biome, var(--primary)) 18%, transparent), transparent 60%),
-		radial-gradient(60% 55% at 88% 108%, color-mix(in srgb, var(--dash-biome-2, var(--dash-biome, var(--primary))) 10%, transparent), transparent 62%);
+@media (max-width: 350px) {
+	.dp-heading {
+		gap: 5px;
+	}
+	.dp-heading small {
+		display: none;
+	}
 }
-[data-theme='light'] .dash-biome {
-	background:
-		radial-gradient(75% 70% at 50% -12%, color-mix(in srgb, var(--dash-biome, var(--primary)) 12%, transparent), transparent 60%);
+.dp-track span {
+	font-size: 12px;
+	color: var(--quiet);
+	margin-right: 12px;
+	font-weight: 600;
 }
-/* fade the biome's own top/bottom edges into the page so adjacent sections blend */
-.dash-biome::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(to bottom, var(--background), transparent 22%, transparent 78%, var(--background));
+.dp-mobile-discoveries {
+	display: none;
 }
-
-/* ---- hero key-art: full-bleed image that melts into the page ---- */
-.dash-hero-art {
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-	background-size: cover;
-	background-position: center 28%;
-	opacity: 0.8;
-	-webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 48%, transparent 92%);
-	mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 48%, transparent 92%);
+.dp-location svg:last-child {
+	color: #fff;
 }
-[data-theme='dnd'] .dash-hero-art {
-	opacity: 0.6;
+.dp-person div span {
+	white-space: normal;
+	line-height: 1.35;
 }
-
-/* ---- portrait card scrim ----
-   Always fades to (near-)black at the bottom, in EVERY theme, because the card's
-   name/stats are white and sit on top of it — fading to a light --card would make
-   them unreadable in light/parchment mode. The tint is a subtle top wash only. */
-.dash-portrait-scrim {
-	position: absolute;
-	inset: 0;
-	background:
-		linear-gradient(to top, rgba(0, 0, 0, 0.92) 4%, rgba(0, 0, 0, 0.62) 26%, rgba(0, 0, 0, 0) 56%),
-		linear-gradient(to top, color-mix(in srgb, var(--pc, var(--primary)) 26%, transparent), transparent 42%);
+@media (max-width: 1023px) {
+	.dp-desktop-discoveries {
+		display: none;
+	}
+	.dp-mobile-discoveries {
+		display: block;
+		padding: 0 var(--pad);
+	}
+	.dp-mobile-discoveries h3 {
+		margin-bottom: 10px;
+		font-size: 18px;
+	}
+	.dp-location {
+		margin-inline: 0;
+		min-height: 145px;
+	}
 }
-
-/* ---- glowing timeline thread (story ley-line) ---- */
-.dash-ley::before {
-	content: '';
-	position: absolute;
-	left: 7px;
-	top: 6px;
-	bottom: 6px;
-	width: 2px;
-	background: linear-gradient(to bottom, var(--primary), color-mix(in srgb, var(--primary) 8%, transparent));
-	box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 60%, transparent);
-	border-radius: 2px;
+@container (max-width:475px) {
+	.dp-track span {
+		display: none;
+	}
+}
+@media (max-width: 390px) {
+	.dp-track button:first-of-type {
+		display: none;
+	}
+}
+@media (max-width: 350px) {
+	.dp-track button:nth-of-type(2) {
+		display: none;
+	}
 }
