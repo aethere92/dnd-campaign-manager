@@ -1,50 +1,81 @@
-import { Search, ChevronDown, ChevronUp } from 'lucide-react';
-import { clsx } from 'clsx';
-
-export const WikiSidebarHeader = ({ config, search, onSearchChange, onToggle, isOpen, renderDesktopToggle }) => {
-	const { Icon, label, textClass } = config;
-
+import {
+	X,
+	PanelRightClose,
+	Search,
+	ListTree,
+	Layers,
+	ArrowDownAZ,
+	ChevronsDownUp,
+	ChevronsUpDown,
+} from 'lucide-react';
+export function WikiSidebarHeader({
+	config,
+	count,
+	mobile,
+	close,
+	search,
+	searchFor,
+	az,
+	setAz,
+	tree,
+	branches,
+	allClosed,
+	toggleAll,
+}) {
+	const { Icon, label } = config;
+	const Close = mobile ? X : PanelRightClose;
+	const action = mobile ? 'Close index' : 'Collapse index';
+	const expand = allClosed ? 'Expand all' : 'Collapse all';
+	const find = 'Find ' + (label === 'NPCs' ? label : label.toLowerCase());
 	return (
-		<div className='p-3 lg:p-4 bg-muted border-b border-border/50'>
-			{/* Title Row */}
-			<div
-				className={clsx('flex items-center justify-between h-8 select-none', 'cursor-pointer lg:cursor-default')}
-				onClick={() => {
-					if (window.innerWidth < 1024) {
-						onToggle();
-					}
-				}}>
-				<div className='flex items-center gap-3 min-w-0 w-full'>
-					{Icon && <Icon size={18} className={clsx(textClass, 'shrink-0')} />}
-					<h1 className='text-sm font-serif font-bold text-foreground capitalize tracking-wide truncate'>{label}</h1>
-					{/* Desktop Toggle Button */}
-					{renderDesktopToggle && (
-						<div className='hidden lg:block shrink-0 ml-auto' onClick={(e) => e.stopPropagation()}>
-							{renderDesktopToggle()}
-						</div>
-					)}
-				</div>
-
-				{/* Mobile Toggle Button */}
-				<button
-					className='lg:hidden text-muted-foreground hover:text-foreground active:bg-black/10 p-2 -mr-2 rounded-md transition-colors'
-					aria-label={isOpen ? 'Collapse' : 'Expand'}>
-					{isOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+		<>
+			<div className='cn-heading'>
+				<Icon />
+				{label}
+				<span className='cn-count'>{count}</span>
+				<button className='cn-icon' aria-label={action} title={action} onClick={close}>
+					<Close />
 				</button>
 			</div>
-
-			{/* Search Bar */}
-			<div className={clsx('mt-3 relative', !isOpen && 'hidden lg:block')}>
-				<Search className='absolute left-3 top-2.5 text-muted-foreground/70' size={14} />
+			<label className='cn-search'>
+				<Search />
 				<input
-					type='text'
-					placeholder='Filter list...'
+					type='search'
+					autoComplete='off'
+					placeholder={find + '…'}
+					aria-label={find}
 					value={search}
-					onChange={(e) => onSearchChange(e.target.value)}
-					onClick={(e) => e.stopPropagation()}
-					className='w-full bg-background border border-border rounded-md pl-9 pr-3 py-2 text-base lg:text-xs focus:ring-1 focus:ring-primary/50 focus:border-primary outline-none transition-shadow shadow-sm'
+					onChange={(e) => searchFor(e.target.value)}
 				/>
-			</div>
-		</div>
+			</label>
+			{branches && (
+				<div className='cn-options'>
+					<div role='group' aria-label='Index view'>
+						<button aria-pressed={!az} onClick={() => setAz(false)}>
+							{tree ? (
+								<>
+									<ListTree />
+									Tree
+								</>
+							) : (
+								<>
+									<Layers />
+									Groups
+								</>
+							)}
+						</button>
+						<button aria-pressed={az} onClick={() => setAz(true)}>
+							<ArrowDownAZ />
+							A–Z
+						</button>
+					</div>
+					{!az && (
+						<button className='cn-icon' title={expand} aria-label={expand} onClick={toggleAll}>
+							{allClosed ? <ChevronsUpDown /> : <ChevronsDownUp />}
+						</button>
+					)}
+				</div>
+			)}
+		</>
 	);
-};
+}

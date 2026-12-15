@@ -34,12 +34,12 @@ const QuestObjectiveItem = ({ obj }) => {
 			{/* --- MAIN ROW --- */}
 			<div
 				className={clsx(
-					'flex items-start gap-3 px-3 py-2 cursor-pointer group',
-					hasContent ? 'hover:bg-black/5' : 'cursor-default'
+					'flex items-start gap-3 px-4 py-3 group',
+					hasContent ? 'cursor-pointer hover:bg-black/5' : 'cursor-default'
 				)}
 				onClick={toggle}>
 				{/* Status Icon */}
-				<div className='mt-1.5 shrink-0'>
+				<div className='mt-1 shrink-0'>
 					{isCompleted ? (
 						<CheckCircle2 size={16} className='text-emerald-600' />
 					) : isFailed ? (
@@ -50,30 +50,25 @@ const QuestObjectiveItem = ({ obj }) => {
 				</div>
 
 				{/* Text Content */}
-				<div className='flex-1 min-w-0 pt-0.5'>
-					<div className='flex items-center justify-between gap-2 mb-0.5'>
+				<div className='flex-1 min-w-0'>
+					<div className='flex items-center flex-wrap gap-x-2 gap-y-1 mb-1 empty:hidden'>
 						{obj.objective_name && (
-							<div className='text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide'>
-								{obj.objective_name}
-							</div>
+							<div className='text-sm leading-5 font-semibold text-foreground'>{obj.objective_name}</div>
 						)}
 
 						{/* Session Indicator Badge (Inline) */}
 						{hasSession && (
 							<div
-								className='flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-muted text-muted-foreground border border-border/60'
+								className='ml-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground border border-border/60'
 								title={`Completed in Session ${obj.completed_session_number - 1}`}>
-								<Calendar size={10} />
-								<span className='hidden sm:inline'>Session</span> {obj.completed_session_number - 1}
+								<Calendar size={13} />
+								Session {obj.completed_session_number - 1}
 							</div>
 						)}
 					</div>
 
 					<div
-						className={clsx(
-							'text-[13px] leading-snug font-medium transition-colors',
-							isCompleted ? 'text-muted-foreground' : isFailed ? 'text-red-800/80' : 'text-foreground'
-						)}>
+						className={clsx('text-sm leading-relaxed font-normal', isFailed ? 'text-red-500' : 'text-foreground/80')}>
 						<SmartMarkdown components={{ p: 'span' }}>{obj.description}</SmartMarkdown>
 					</div>
 				</div>
@@ -81,8 +76,10 @@ const QuestObjectiveItem = ({ obj }) => {
 				{/* Toggle Chevron */}
 				{hasContent && (
 					<button
+						aria-expanded={isOpen}
+						aria-label={obj.objective_name || 'Objective details'}
 						className={clsx(
-							'shrink-0 text-muted-foreground/70 group-hover:text-foreground transition-colors mt-0.5',
+							'shrink-0 text-muted-foreground group-hover:text-foreground transition-colors mt-1',
 							isOpen && 'text-foreground'
 						)}>
 						{isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
@@ -92,13 +89,13 @@ const QuestObjectiveItem = ({ obj }) => {
 
 			{/* --- DROPDOWN CONTENT --- */}
 			{isOpen && hasContent && (
-				<div className='pl-9 pr-3 pb-2 -mt-1 animate-in slide-in-from-top-1 fade-in duration-200'>
+				<div className='pl-11 pr-4 pb-3 -mt-1 animate-in slide-in-from-top-1 fade-in duration-200'>
 					<div className='flex flex-col gap-1.5'>
 						{/* Update Text */}
 						{hasUpdate && (
 							<div className='flex gap-2 items-start'>
 								<CornerDownRight size={12} className='shrink-0 mt-1 text-primary opacity-60' />
-								<span className='text-xs text-muted-foreground italic leading-relaxed'>
+								<span className='text-sm text-muted-foreground leading-relaxed'>
 									<SmartMarkdown>{obj.objective_update}</SmartMarkdown>
 								</span>
 							</div>
@@ -115,11 +112,11 @@ export const QuestObjectives = ({ objectives }) => {
 
 	return (
 		<div className='mb-8 not-prose border border-border rounded-lg overflow-hidden bg-muted/20'>
-			<div className='px-3 py-2 border-b border-border bg-muted/50 flex items-center gap-2'>
-				<h3 className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2 m-0'>
-					<Target size={12} className='text-primary' /> Quest Objectives
+			<div className='px-4 py-3 border-b border-border bg-muted/50 flex items-center gap-2'>
+				<h3 className='text-base leading-6 font-semibold text-foreground flex items-center gap-2 m-0'>
+					<Target size={17} className='text-primary' /> Quest Objectives
 				</h3>
-				<span className='ml-auto text-[9px] font-bold bg-muted/80 px-1.5 py-0.5 rounded text-muted-foreground'>
+				<span className='ml-auto text-xs tabular-nums font-semibold bg-muted/80 px-2 py-0.5 rounded text-muted-foreground'>
 					{objectives.filter((o) => o.status === 'completed').length} / {objectives.length}
 				</span>
 			</div>

@@ -1,6 +1,6 @@
 import { getActiveEntries } from '@/features/wiki/api/activeEntries';
 import { useState, useRef, useLayoutEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useOutletContext } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
 	BookOpen,
@@ -19,8 +19,6 @@ import { getEntityConfig } from '@/domain/entity/config/entityConfig';
 import { normalizeTypeParam } from '@/domain/entity/utils/entityUtils';
 import { resolveImageUrl } from '@/shared/utils/imageUtils';
 import { stripMarkdown } from '@/shared/utils/textUtils';
-import { useWikiNavigation } from '@/features/wiki/hooks/useWikiNavigation';
-import { WikiSidebar } from '@/features/wiki/components/navigation/WikiSidebar';
 import { getSwimlanes } from '@/features/wiki/config/viewStrategies';
 import { PriorityIcon } from '@/features/wiki/components/navigation/sidebar/PriorityIcon';
 import { StatusIcon } from '@/features/wiki/components/navigation/sidebar/StatusIcon';
@@ -35,7 +33,7 @@ export default function WikiLandingPage() {
 	return <Collection key={type} type={normalizeTypeParam(type)} />;
 }
 function Collection({ type }) {
-	const nav = useWikiNavigation();
+	const nav = useOutletContext();
 	const { campaignId } = useCampaignRoutes();
 	const { data: activeEntries = [] } = useQuery({
 		queryKey: ['activeEntries', campaignId, type],
@@ -44,7 +42,7 @@ function Collection({ type }) {
 		staleTime: 300000,
 	});
 	const { icon: Icon, labelPlural, color } = getEntityConfig(type);
-	const [group, changeGroup] = useState('');
+	const { group, changeGroup } = nav;
 	const [mode, setView] = useState(['quest', 'session', 'encounter'].includes(type) ? 'List' : 'Grid');
 	const [filter, setFilter] = useState('All');
 	const lanes = getSwimlanes(nav.groups, type);
@@ -71,16 +69,6 @@ function Collection({ type }) {
 		groups[0].items.sort((a, b) => Number(party.has(b.id)) - Number(party.has(a.id)));
 	return (
 		<div className='cp cp-wiki' style={{ '--tone': color }}>
-			<WikiSidebar
-				navigation={{
-					...nav,
-					setSearch: (value) => {
-						changeGroup('');
-						nav.setSearch(value);
-					},
-				}}
-				className='lg:order-2 lg:border-l lg:border-border lg:h-full z-30 shrink-0'
-			/>
 			<div className='cp-main'>
 				<div className='cp-bar'>
 					<h1>
@@ -89,14 +77,7 @@ function Collection({ type }) {
 						<em>{shown.reduce((sum, g) => sum + g.items.length, 0)}</em>
 					</h1>
 					<div className='cp-controls'>
-						<CollectionSearch
-							label={'Search ' + labelPlural.toLowerCase()}
-							value={nav.search}
-							update={(value) => {
-								changeGroup('');
-								nav.setSearch(value);
-							}}
-						/>
+						<CollectionSearch label={'Search ' + labelPlural.toLowerCase()} value={nav.search} update={nav.setSearch} />
 						<div className='cp-pills'>
 							{Object.entries({ Grid: LayoutGrid, List, Table: Table2 }).map(([name, ViewIcon]) => (
 								<button

@@ -38,6 +38,30 @@ import { useEntityFetching } from '@/features/wiki/hooks/useEntityFetching';
 import { getStatusInfo } from '@/domain/entity/utils/statusUtils';
 import './entry.css';
 
+function EntryAside({ tabs, className, children }) {
+	const ref = useRef(null);
+	useLayoutEffect(() => {
+		const aside = ref.current;
+		const bar = tabs.current;
+		const scroller = bar.closest('[data-wiki-scroll]');
+		const update = () => {
+			// Tall panels scroll with the article until their bottom edge is in view.
+			const gap = 20;
+			const top = Math.min(bar.offsetHeight + gap, scroller.clientHeight - aside.offsetHeight - gap);
+			aside.style.setProperty('--ed-sticky-top', top + 'px');
+		};
+		const observer = new ResizeObserver(update);
+		for (const element of [aside, bar, scroller]) observer.observe(element, { box: 'border-box' });
+		update();
+		return () => observer.disconnect();
+	}, [tabs]);
+	return (
+		<aside ref={ref} className={className}>
+			{children}
+		</aside>
+	);
+}
+
 const overviewTabs = [
 	['profile', 'Overview', BookOpen],
 	['network', 'Connections', Network],
@@ -405,7 +429,7 @@ export default function EntryLayout({ vm }) {
 				)}
 				{active === 'bio' && (
 					<div className='ed-overview'>
-						<aside className='ed-sheet'>
+						<EntryAside tabs={nav} className='ed-sheet'>
 							<h2>
 								<ScrollText size={17} />
 								Character sheet
@@ -419,7 +443,7 @@ export default function EntryLayout({ vm }) {
 							<div id='ed-sheet-body'>
 								<CharacterSidebar attributes={a} gear={gear} quests={quests} />
 							</div>
-						</aside>
+						</EntryAside>
 						<section>
 							<h2>
 								<BookOpen size={19} />
@@ -461,10 +485,10 @@ export default function EntryLayout({ vm }) {
 							)}
 						</div>
 						{hasSidebar && (
-							<aside>
+							<EntryAside tabs={nav}>
 								<EntitySidebar entity={raw} traits={sidebar.traits} connections={[]} />
 								<Contacts connections={sidebar.connections} open={() => select('network')} />
-							</aside>
+							</EntryAside>
 						)}
 					</div>
 				)}

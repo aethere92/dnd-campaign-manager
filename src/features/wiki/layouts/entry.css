@@ -257,7 +257,7 @@
 .ed-story .prose :is(h1, h2):where(:not(.not-prose *)) {
 	font-size: 26px;
 }
-.ed-story .prose h3 {
+.ed-story .prose h3:where(:not(.not-prose *)) {
 	font-size: 22px;
 }
 .ed-story .prose :is(h1, h2, h3, h4):where(:not(.not-prose *)):first-child {
@@ -296,6 +296,19 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(230px, 31%);
 	gap: clamp(22px, 4cqw, 46px);
+}
+@container (width > 780px) {
+	.ed-profile > aside {
+		align-self: start;
+		position: sticky;
+		top: var(--ed-sticky-top);
+	}
+}
+@container (width > 740px) {
+	.ed-character .ed-overview > .ed-sheet {
+		position: sticky;
+		top: var(--ed-sticky-top);
+	}
 }
 .ed-profile > div,
 .ed-profile aside {

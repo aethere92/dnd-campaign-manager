@@ -1,14 +1,18 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ArrowUpRight, Network, Undo2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Network, Undo2 } from 'lucide-react';
 import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
 import { getEntityConfig } from '@/domain/entity/config/entityConfig';
-import { LAYOUT_CONFIG } from '@/features/graph/config/graphStyles';
 import { useGraph } from '@/features/graph/hooks/useGraph';
-import { CytoscapeCanvas } from '@/features/graph/components/CytoscapeCanvas';
+import CampaignNetwork from './components/CampaignNetwork';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import CollectionSearch from '@/shared/components/layout/CollectionSearch';
 
+import { Face, GraphIndex } from './components/GraphIndex';
+import { useEntityIndex } from '@/features/smart-text/hooks/useEntityIndex';
+import { resolveImageUrl } from '@/shared/utils/imageUtils';
+import { orderConnections, orbitPoints, PAGE_SIZE, RADIUS } from './utils/focusLayout';
+import './focus.css';
 const matches = (v, q) =>
 	String(v || '')
 		.toLowerCase()
@@ -26,38 +30,32 @@ function Steps({ index, length, move, label }) {
 	);
 }
 
-function Face({ node }) {
-	const { icon: Icon, color } = getEntityConfig(node.type);
-	return (
-		<i style={{ '--tone': color }}>
-			{node.image?.includes('/images/') ? <img src={node.image} alt='' /> : <Icon size={20} />}
-		</i>
-	);
-}
-// Cap hub spacing so dense campaigns still fit within the canvas at its minimum zoom.
-const networkLayout = {
-	...LAYOUT_CONFIG,
-	idealEdgeLength: (edge) => Math.min(190, LAYOUT_CONFIG.idealEdgeLength(edge)),
-	nodeRepulsion: (n) => Math.min(22000, LAYOUT_CONFIG.nodeRepulsion(n)),
-	tilingPaddingHorizontal: 40,
-	tilingPaddingVertical: 40,
-};
 export default function GraphPage() {
 	const { elements, isLoading } = useGraph();
 	const graph = useRef(null);
+	const { map } = useEntityIndex();
+	const [highlight, mark] = useState(null);
 	const r = useCampaignRoutes();
 	const [stack, setStack] = useState([]),
 		[query, search] = useState(''),
 		[page, turn] = useState(0),
 		[full, zoom] = useState(true),
 		[filter, setFilter] = useState('');
-	const nodes = elements
-		.filter((e) => e.group === 'nodes')
-		.map((e) => e.data)
-		.sort((a, b) => b.degree - a.degree);
-	const edges = elements.filter((e) => e.group === 'edges').map((e) => e.data);
+	const nodes = useMemo(
+		() =>
+			elements
+				.filter((e) => e.group === 'nodes')
+				.map(({ data }) => {
+					const cached = map.get(data.id);
+					const cover = resolveImageUrl(cached?.attributes, 'background');
+					return { ...data, cover, portrait: cached?.iconUrl || data.portrait || cover };
+				})
+				.sort((a, b) => b.degree - a.degree),
+		[elements, map]
+	);
+	const edges = useMemo(() => elements.filter((e) => e.group === 'edges').map((e) => e.data), [elements]);
 	const focus =
-		nodes.find((n) => n.id === stack.at(-1)) ||
+		nodes.find((n) => n.id === stack.at(-1)?.id) ||
 		nodes.find((n) => n.type === 'character' && n.label.toLowerCase() !== 'party') ||
 		nodes[0];
 	if (isLoading) return <LoadingSpinner text='Loading connections…' />;
@@ -67,163 +65,136 @@ export default function GraphPage() {
 			.filter((e) => [e.source, e.target].includes(focus.id))
 			.map((e) => [e.source === focus.id ? e.target : e.source, e])
 	);
-	const near = nodes.filter((n) => edgesById.has(n.id));
+	const near = orderConnections(
+		nodes.filter((n) => edgesById.has(n.id) && n.id !== focus.id),
+		edgesById,
+		stack
+	);
 	const related = near.filter((n) => !filter || n.type === filter);
-	const visible = related.slice(page * 6, page * 6 + 6);
+	const visible = related.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 	const results = nodes.filter((n) => matches(n.label, query));
-	const select = (next) => {
-		graph.current.scrollTop = 0;
-		const rail = graph.current.querySelector('.cp-rail');
-		if (rail) rail.scrollTop = 0;
+	const select = (next, restore) => {
+		if (graph.current) graph.current.scrollTop = 0;
+		mark(null);
 		setStack(next);
 		search('');
-		turn(0);
-		setFilter('');
+		turn(restore?.page ?? 0);
+		setFilter(restore?.filter ?? '');
 		zoom(false);
 	};
-	const visit = (n) => select([...stack, n.id]);
-	const entry = r.wikiEntity(focus.type, focus.id);
-	const points = visible.map((n, i) => {
-		const a = (i * 2 * Math.PI) / visible.length - Math.PI / 2;
-		return { n, x: 50 + 34 * Math.cos(a), y: 49 + 35 * Math.sin(a) };
-	});
+	const visit = (n) =>
+		select(
+			n.id === focus.id
+				? stack
+				: [...stack, { id: n.id, from: focus.id, page, filter, shown: full ? [] : visible.map((item) => item.id) }]
+		);
+	const entry = focus.type === 'narrative_arc' ? r.timeline() : r.wikiEntity(focus.type, focus.id);
+	const points = orbitPoints(visible);
 	return (
-		<div ref={graph} className={'cp cp-graph custom-scrollbar ' + (full ? 'cp-network' : '')}>
-			<div className='cp-main'>
-				<div className='cp-bar'>
-					<h1>
-						<Network />
-						Graph
-					</h1>
-					<div className='cp-pills'>
-						<button aria-pressed={full} onClick={() => zoom(true)}>
-							Full network
-						</button>
-						<button aria-pressed={!full} onClick={() => zoom(false)}>
-							Focus
-						</button>
-					</div>
-				</div>
-				<div className='cp-search'>
-					<CollectionSearch label='Focus on an entry…' value={query} update={search} />
-					{query && (
-						<div className='cp-results custom-scrollbar'>
-							{results.map((n) => (
-								<button key={n.id} onClick={() => visit(n)}>
-									<Face node={n} />
-									{n.label}
-									<em>{n.type}</em>
-								</button>
-							))}
-							{!results.length && <p>No entries found</p>}
-						</div>
-					)}
-					{!full && (
-						<button disabled={!stack.length} onClick={() => select(stack.slice(0, -1))}>
-							<Undo2 size={16} />
-							Back
-						</button>
-					)}
-				</div>
-				{full ? (
-					<div className='cp-full bg-dot-grid'>
-						<div className='cp-canvas'>
-							<CytoscapeCanvas elements={elements} layoutConfig={networkLayout} />
-						</div>
-						<div className='cp-key'>
-							{[...new Set(nodes.map((n) => n.type))].sort().map((type) => (
-								<span key={type}>
-									<b style={{ background: getEntityConfig(type).color }} />
-									{getEntityConfig(type).label}
-								</span>
-							))}
-						</div>
-					</div>
-				) : (
-					<>
-						<div className='cp-space'>
-							<div className='cp-orbit'>
-								<svg width='100%' height='100%' aria-hidden='true'>
-									{points.map(({ n, x, y }) => (
-										<line
-											key={n.id}
-											x1='50%'
-											y1='49%'
-											x2={x + '%'}
-											y2={y + '%'}
-											stroke={getEntityConfig(n.type).color}
-											opacity='.7'
-											strokeWidth='1.5'
-										/>
-									))}
-								</svg>
-								{points.map(({ n, x, y }) => (
-									<button
-										className='cp-node'
-										key={n.id}
-										onClick={() => visit(n)}
-										style={{ left: x + '%', top: y + '%' }}
-										title={n.label}>
-										<Face node={n} />
-										<b>{n.label}</b>
-									</button>
-								))}
-								<Link className='cp-node central' to={entry}>
-									<Face node={focus} />
-									<b>{focus.label}</b>
-								</Link>
-							</div>
-						</div>
-						<div className='cp-pages'>
-							<span>
-								{page * 6 + 1}–{page * 6 + visible.length} of {related.length} connections
-							</span>
-							<Steps label='connections' index={page} length={Math.ceil(related.length / 6)} move={turn} />
-						</div>
-					</>
-				)}
-			</div>
+		<>
+			<CampaignNetwork nodes={nodes} edges={edges} active={full} onFocus={(n) => (n ? visit(n) : zoom(false))} />
 			{!full && (
-				<aside className='cp-rail custom-scrollbar'>
-					<Link className='cp-focus' to={entry}>
-						<Face node={focus} />
-						<div>
-							<small>{focus.type}</small>
-							<strong>{focus.label}</strong>
-						</div>
-						<ArrowUpRight size={17} />
-					</Link>
-					<div className='cp-between'>
-						<strong>Connections</strong>
-						<select
-							value={filter}
-							aria-label='Connection type'
-							onChange={(e) => {
-								turn(0);
-								setFilter(e.target.value);
-								graph.current.scrollTop = 0;
-								zoom(false);
-							}}>
-							<option value=''>All types</option>
-							{[...new Set(near.map((n) => n.type))].map((t) => (
-								<option key={t} value={t}>
-									{getEntityConfig(t).labelPlural}
-								</option>
-							))}
-						</select>
-					</div>
-					{related.map((n, i) => (
-						<button key={n.id} aria-pressed={!full && Math.floor(i / 6) === page} onClick={() => visit(n)}>
-							<Face node={n} />
-							<div>
-								{n.label}
-								<span>{getEntityConfig(n.type).label}</span>
+				<div ref={graph} className='cp cp-graph custom-scrollbar graph-focus'>
+					<div className='cp-main'>
+						<div className='cp-bar'>
+							<h1>
+								<Network />
+								Graph
+							</h1>
+							<div className='cp-pills'>
+								<button aria-pressed={full} onClick={() => zoom(true)}>
+									Full network
+								</button>
+								<button aria-pressed={!full} onClick={() => zoom(false)}>
+									Focus
+								</button>
 							</div>
-							<ChevronRight size={15} />
-						</button>
-					))}
-				</aside>
+						</div>
+						<div className='cp-search'>
+							<CollectionSearch label='Focus on an entry…' value={query} update={search} />
+							{query && (
+								<div className='cp-results custom-scrollbar'>
+									{results.map((n) => (
+										<button key={n.id} onClick={() => visit(n)}>
+											<Face node={n} />
+											{n.label}
+											<em>{n.type}</em>
+										</button>
+									))}
+									{!results.length && <p>No entries found</p>}
+								</div>
+							)}
+							{stack.length > 0 && (
+								<button onClick={() => select(stack.slice(0, -1), stack.at(-1))}>
+									<Undo2 size={16} />
+									Back
+								</button>
+							)}
+						</div>
+						<>
+							<div className='cp-space'>
+								<div className='cp-orbit'>
+									<svg width='100%' height='100%' aria-hidden='true'>
+										<circle cx='50%' cy='50%' r={RADIUS + '%'} fill='none' stroke='var(--quiet)' opacity='.28' />
+										{points.map(({ n, x, y }) => (
+											<line
+												key={n.id}
+												x1='50%'
+												y1='50%'
+												x2={x + '%'}
+												y2={y + '%'}
+												stroke={getEntityConfig(n.type).color}
+												opacity={highlight === n.id ? 1 : 0.45}
+												strokeWidth={highlight === n.id ? 2.5 : 1.25}
+											/>
+										))}
+									</svg>
+									{points.map(({ n, x, y }) => (
+										<button
+											className='cp-node'
+											data-above={y < 49}
+											data-lit={highlight === n.id}
+											onMouseEnter={() => mark(n.id)}
+											onMouseLeave={() => mark(null)}
+											onFocus={() => mark(n.id)}
+											onBlur={() => mark(null)}
+											key={n.id}
+											onClick={() => visit(n)}
+											style={{ '--tone': getEntityConfig(n.type).color, left: x + '%', top: y + '%' }}
+											title={
+												n.label +
+												' - ' +
+												(edgesById.get(n.id).relationship?.replaceAll('_', ' ') || getEntityConfig(n.type).label)
+											}>
+											<Face node={n} />
+											<b>{n.label}</b>
+										</button>
+									))}
+									<Link className='cp-node central' title={'Open ' + focus.label} to={entry}>
+										<Face node={focus} />
+										<b>{focus.label}</b>
+									</Link>
+								</div>
+							</div>
+							<div className='cp-pages'>
+								<span>
+									{related.length ? page * PAGE_SIZE + 1 : 0}–{page * PAGE_SIZE + visible.length} of {related.length}{' '}
+									connections
+								</span>
+								<Steps label='connections' index={page} length={Math.ceil(related.length / PAGE_SIZE)} move={turn} />
+							</div>
+						</>
+					</div>
+					<GraphIndex
+						{...{ focus, entry, near, related, visible, edgesById, filter, visit, highlight, mark }}
+						changeFilter={(type) => {
+							turn(0);
+							setFilter(type);
+							mark(null);
+						}}
+					/>
+				</div>
 			)}
-		</div>
+		</>
 	);
 }

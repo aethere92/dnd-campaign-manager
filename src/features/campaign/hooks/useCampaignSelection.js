@@ -8,13 +8,20 @@ export function useCampaignSelection() {
 	const { setCampaignId } = useCampaign();
 	const navigate = useNavigate(); // 2. Initialize hook
 
-	const { data: campaigns, isLoading } = useQuery({
+	const {
+		data: campaigns,
+		isLoading,
+		isError,
+		refetch,
+	} = useQuery({
 		queryKey: ['campaigns'],
 		queryFn: getCampaigns,
 	});
 
 	// Sort by ID
-	const sortedCampaigns = (campaigns || []).sort((a, b) => String(a.campaign_id).localeCompare(String(b.campaign_id)));
+	const sortedCampaigns = [...(campaigns || [])].sort((a, b) =>
+		String(a.campaign_id).localeCompare(String(b.campaign_id), undefined, { numeric: true })
+	);
 
 	const selectCampaign = (campaignId) => {
 		setCampaignId(campaignId);
@@ -27,6 +34,8 @@ export function useCampaignSelection() {
 	return {
 		isLoading,
 		campaigns: sortedCampaigns,
+		isError,
+		retry: () => refetch(),
 		selectCampaign,
 	};
 }

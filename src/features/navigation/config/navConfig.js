@@ -1,4 +1,17 @@
-import { Map, History, Network, BookOpen, Users, Scroll, Sword, Shield, Home, UserStar, Gem } from 'lucide-react';
+import {
+	MapPin,
+	Map,
+	History,
+	Network,
+	BookOpen,
+	Users,
+	Scroll,
+	Sword,
+	Shield,
+	Home,
+	UserStar,
+	Gem,
+} from 'lucide-react';
 
 export const NAV_STRUCTURE = [
 	{
@@ -19,7 +32,7 @@ export const NAV_STRUCTURE = [
 			{ label: 'Chronicles', Icon: BookOpen, path: '/wiki/session', key: 'session' },
 			{ label: 'Characters', Icon: UserStar, path: '/wiki/character', key: 'character' },
 			{ label: 'NPCs', Icon: Users, path: '/wiki/npc', key: 'npc' },
-			{ label: 'Locations', Icon: Map, path: '/wiki/location', key: 'location' },
+			{ label: 'Locations', Icon: MapPin, path: '/wiki/location', key: 'location' },
 			{ label: 'Factions', Icon: Shield, path: '/wiki/faction', key: 'faction' },
 			{ label: 'Quests', Icon: Scroll, path: '/wiki/quest', key: 'quest' },
 			{ label: 'Encounters', Icon: Sword, path: '/wiki/encounter', key: 'encounter' },

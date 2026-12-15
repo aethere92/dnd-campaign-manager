@@ -71,11 +71,9 @@ export const AppRoutes = () => {
 						<Route path={routePatterns.timeline} element={<TimelinePage />} />
 						<Route path={routePatterns.relationships} element={<GraphPage />} />
 
-						<Route path={routePatterns.wikiType}>
+						<Route path={routePatterns.wikiType} element={<WikiLayout />}>
 							<Route index element={<WikiLandingPage />} />
-							<Route element={<WikiLayout />}>
-								<Route path={routePatterns.wikiEntity} element={<WikiDetailPage />} />
-							</Route>
+							<Route path={routePatterns.wikiEntity} element={<WikiDetailPage />} />
 						</Route>
 
 						{/* A real 404, not a silent bounce to the dashboard. */}

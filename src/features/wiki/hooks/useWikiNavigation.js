@@ -7,7 +7,12 @@ import { normalizeTypeParam } from '@/domain/entity/utils/entityUtils';
 
 export function useWikiNavigation() {
 	const { type } = useParams();
-	const [search, setSearch] = useState('');
+	const [search, searchFor] = useState('');
+	const [group, changeGroup] = useState('');
+	function setSearch(value) {
+		changeGroup('');
+		searchFor(value);
+	}
 
 	const normalizedType = normalizeTypeParam(type);
 
@@ -15,7 +20,9 @@ export function useWikiNavigation() {
 	const { entities, context, isLoading } = useEntityFetching(normalizedType);
 
 	// 2. Group and filter entities
-	const groups = useEntityGrouping(entities, normalizedType, search, context);
+	const indexGroups = useEntityGrouping(entities, normalizedType, '', context);
+	const query = search.trim();
+	const results = useEntityGrouping(query ? entities : null, normalizedType, query, context);
 
 	// 3. Build UI config
 	const entityConfig = getEntityConfig(normalizedType);
@@ -26,7 +33,9 @@ export function useWikiNavigation() {
 	}
 
 	const config = {
-		label: `${entityConfig.label}s`,
+		type: normalizedType,
+		color: entityConfig.color,
+		label: normalizedType === 'session' ? 'Chronicles' : entityConfig.labelPlural,
 		Icon: entityConfig.icon,
 		textClass: entityConfig.tailwind.text,
 	};
@@ -34,8 +43,10 @@ export function useWikiNavigation() {
 	return {
 		config,
 		isLoading,
-		hasItems: groups.length > 0 && groups.some((g) => g.items.length > 0),
-		groups,
+		indexGroups,
+		group,
+		changeGroup,
+		groups: query ? results : indexGroups,
 		search,
 		setSearch,
 	};

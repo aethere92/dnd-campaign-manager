@@ -18,29 +18,30 @@ export const transformGraphData = (rawEntities) => {
 	const nodes = [];
 	const edges = [];
 	const entityIds = new Set(entities.map((e) => e.id));
-	const uniqueEdgeTracker = new Set();
+	const uniqueEdgeTracker = new Map();
 
 	// We must count ONLY the edges that actually appear in the graph
 	// to ensure the layout physics work correctly.
 	const visualDegreeMap = new Map();
-	const connectedNodeIds = new Set();
 
 	// Pass 1: Edges & Degree Calculation
 	entities.forEach((entity) => {
 		(entity.relationships || []).forEach((rel) => {
 			// Ensure target exists in our visible dataset
-			if (!entityIds.has(rel.target)) return;
+			if (entity.id === rel.target || !entityIds.has(rel.target)) return;
 
 			// Sort IDs to treat A->B and B->A as the same visual edge
 			const [id1, id2] = [entity.id, rel.target].sort();
 			const edgeKey = `${id1}-${id2}`;
 
-			if (uniqueEdgeTracker.has(edgeKey)) return;
-			uniqueEdgeTracker.add(edgeKey);
-
-			// Track connections
-			connectedNodeIds.add(entity.id);
-			connectedNodeIds.add(rel.target);
+			const role = rel.type?.replaceAll('_', ' ');
+			const previous = uniqueEdgeTracker.get(edgeKey);
+			if (previous) {
+				if (role && !previous.includes(role)) previous.push(role);
+				return;
+			}
+			const roles = role ? [role] : [];
+			uniqueEdgeTracker.set(edgeKey, roles);
 
 			// Increment Visual Degree
 			visualDegreeMap.set(entity.id, (visualDegreeMap.get(entity.id) || 0) + 1);
@@ -59,6 +60,8 @@ export const transformGraphData = (rawEntities) => {
 					source: entity.id,
 					target: rel.target,
 					color: edgeColor,
+					relationship: rel.type,
+					roles,
 				},
 			});
 		});
@@ -66,10 +69,8 @@ export const transformGraphData = (rawEntities) => {
 
 	// Pass 2: Nodes
 	entities.forEach((entity) => {
-		// Filter orphans: Only show if connected OR if it's a major hub
 		// (Using the new visual degree for this check)
 		const degree = visualDegreeMap.get(entity.id) || 0;
-		if (degree === 0) return;
 
 		const config = getEntityConfig(entity.type);
 
@@ -87,6 +88,7 @@ export const transformGraphData = (rawEntities) => {
 				label: entity.name,
 				color: config.color,
 				image: finalIconUrl,
+				portrait: entity.icon ? finalIconUrl : null,
 				type: entity.type,
 				// Visual degree (edges actually rendered), not the DB degree — the layout
 				// physics depend on what's actually on screen.

@@ -1,22 +1,38 @@
-import { SearchTrigger } from '@/features/search/components/SearchTrigger';
-
-export const SidebarHeader = ({ campaign, onSearch }) => {
+import { ChevronsUpDown, PanelLeftClose, Search, X } from 'lucide-react';
+export function SidebarHeader({ campaign, onSwitch, mobile, onToggle, onSearch }) {
+	const Toggle = mobile ? X : PanelLeftClose;
+	const label = mobile ? 'Close menu' : 'Collapse navigation';
 	return (
-		<div className='p-4'>
-			{/* Campaign Card */}
-			<div className='hidden lg:flex items-center gap-3 px-2 py-2 mb-4 hover:bg-muted rounded-lg cursor-pointer transition-colors'>
-				<div className='w-8 h-8 rounded bg-gradient-to-br from-amber-700 to-amber-900 flex items-center justify-center text-white font-serif font-bold shadow-sm'>
-					{campaign?.initial || 'C'}
-				</div>
-				<div className='flex-1 min-w-0'>
-					<h2 className='text-sm font-bold text-foreground font-serif'>{campaign?.name || 'Loading...'}</h2>
-				</div>
+		<>
+			<div
+				className='cn-crest'
+				style={campaign?.art ? { '--cn-land': 'url(' + JSON.stringify(campaign.art) + ')' } : undefined}>
+				<button onClick={onSwitch} title={'Switch campaign · ' + (campaign?.name || 'Campaign')}>
+					<svg
+						className='cn-seal'
+						viewBox='0 0 36 40'
+						fill='none'
+						stroke='currentColor'
+						strokeWidth='1.5'
+						strokeLinejoin='round'
+						aria-hidden='true'>
+						<path fill='#19171899' d='M18 1 34 10 34 30 18 39 2 30 2 10Z' />
+						<path d='M18 1V8L2 10 9 26 2 30M18 8 34 10 27 26 34 30M9 26 18 39 27 26 18 8 9 26Z' />
+					</svg>
+					<span>
+						<small>Campaign</small>
+						<strong>{campaign?.name || 'Campaign'}</strong>
+					</span>
+					<ChevronsUpDown size={15} />
+				</button>
+				<button className='cn-icon' title={label} aria-label={label} onClick={onToggle}>
+					<Toggle />
+				</button>
 			</div>
-
-			{/* Global Search Trigger - Desktop */}
-			<div className='lg:mb-6'>
-				<SearchTrigger onClick={onSearch} />
-			</div>
-		</div>
+			<button className='cn-search' onClick={onSearch}>
+				<Search />
+				Search campaign{!mobile && <kbd>{/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd>}
+			</button>
+		</>
 	);
-};
+}

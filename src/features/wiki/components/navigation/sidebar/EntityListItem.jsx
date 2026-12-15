@@ -1,72 +1,49 @@
-import { NavLink } from 'react-router-dom';
-import { clsx } from 'clsx';
-import { StatusIcon } from './StatusIcon';
-import { PriorityIcon } from './PriorityIcon';
-import EntityIcon from '@/domain/entity/components/EntityIcon';
+import { Link } from 'react-router-dom';
 import { resolveImageUrl } from '@/shared/utils/imageUtils';
-import { resolveEntityIcon } from '@/domain/entity/config/entityIcons'; // Import Central Config
-import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
+import { resolveEntityIcon } from '@/domain/entity/config/entityIcons';
+import { PriorityIcon } from './PriorityIcon';
+import { StatusIcon } from './StatusIcon';
+import { PinButton } from './PinButton';
 
-export const EntityListItem = ({ item, showStatus, onItemClick }) => {
-	const routes = useCampaignRoutes();
-	const isQuest = item.type === 'quest';
-	const hasPriority = isQuest && item.meta.priority;
-
-	const iconUrl = resolveImageUrl(item.attributes, 'icon');
-	const hasCustomIcon = !!iconUrl;
-
-	// Use Centralized Resolver
-	const ResolvedIcon = resolveEntityIcon({ type: item.type, attributes: item.attributes });
-
-	// Determine if we show the icon.
-	const shouldShowIcon = hasCustomIcon || !['quest', 'faction'].includes(item.type);
-
+export function EntityListItem({ item, controls }) {
+	const { entityId, pins, routes, select } = controls;
+	const image = resolveImageUrl(item.attributes, 'icon') || resolveImageUrl(item.attributes, 'any');
+	const Icon = resolveEntityIcon(item);
+	const status = item.affinity !== 'unknown' ? item.affinity : item.status;
+	const showStatus = ['npc', 'faction', 'quest'].includes(item.type) && status !== 'unknown';
+	const sub = showStatus ? status : item.heroSubtitle;
 	return (
-		<NavLink
-			to={routes.wikiEntity(item.type, item.id)}
-			onClick={onItemClick}
-			className={({ isActive }) =>
-				clsx(
-					'group flex items-center w-full text-left pl-6 pr-2 py-1 text-[13px] transition-colors',
-					isActive
-						? 'bg-primary/10 text-primary font-bold'
-						: 'text-foreground/80 hover:bg-black/5 hover:text-foreground'
-				)
-			}>
-			{shouldShowIcon && (
-				<span
-					className={clsx(
-						'shrink-0 flex items-center justify-center mr-2',
-						!hasCustomIcon && 'opacity-70 text-muted-foreground',
-						// Ensure icon inherits color when active
-						hasCustomIcon ? '' : 'group-[.active]:text-primary'
-					)}>
-					{hasCustomIcon ? (
-						<EntityIcon type={item.type} customIconUrl={iconUrl} size={16} className='rounded-full object-cover' />
-					) : (
-						<ResolvedIcon size={14} />
+		<div className='cn-entry'>
+			<Link
+				to={routes.wikiEntity(item.type, item.id)}
+				aria-current={entityId === item.id ? 'page' : undefined}
+				onClick={select}>
+				<span className='cn-thumb'>
+					<Icon />
+					{image && (
+						<img
+							key={image}
+							alt=''
+							loading='lazy'
+							src={image}
+							onError={(e) => {
+								e.currentTarget.hidden = true;
+							}}
+						/>
 					)}
 				</span>
-			)}
-
-			{showStatus && (
-				<span
-					className={clsx(
-						'flex-shrink-0 flex items-center justify-center opacity-70',
-						hasPriority ? 'mr-1' : 'mr-2',
-						!shouldShowIcon && 'ml-[-2px]'
-					)}>
-					<StatusIcon entity={item} />
+				<span className='cn-label'>
+					<span>{item.name}</span>
+					{sub && (
+						<small title={String(sub)}>
+							{showStatus && <StatusIcon entity={item} />}
+							<span>{String(sub)}</span>
+						</small>
+					)}
 				</span>
-			)}
-
-			{hasPriority && (
-				<span className='mr-2 flex-shrink-0 flex items-center justify-center opacity-90'>
-					<PriorityIcon priority={item.meta.priority} />
-				</span>
-			)}
-
-			<span className='truncate flex-1'>{item.name}</span>
-		</NavLink>
+				{item.type === 'quest' && item.meta.priority && <PriorityIcon priority={item.meta.priority} />}
+			</Link>
+			<PinButton item={item} pins={pins} />
+		</div>
 	);
-};
+}

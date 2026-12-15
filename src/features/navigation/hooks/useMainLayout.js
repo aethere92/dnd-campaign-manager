@@ -27,7 +27,7 @@ export function useMainLayout() {
 			currentCampaignData
 				? {
 						name: currentCampaignData.name || 'Campaign',
-						initial: (currentCampaignData.name?.[0] || 'C').toUpperCase(),
+						art: currentCampaignData.attributes?.background_image,
 					}
 				: null,
 		[currentCampaignData]
@@ -62,6 +62,7 @@ export function useMainLayout() {
 				// free of campaign ids. '/' maps to the campaign root, not '<base>/'.
 				.map((item) => ({
 					...item,
+					isWiki: group.title === 'Wiki',
 					path: item.path === '/' ? base || '/' : `${base}${item.path}`,
 					// Items with sub-routes stay highlighted while on any of them, so they
 					// match by prefix; the rest match exactly. Wiki sections have detail
@@ -87,6 +88,7 @@ export function useMainLayout() {
 	};
 
 	return {
+		campaignId,
 		sidebarOpen,
 		setSidebarOpen,
 		currentPath: location.pathname,

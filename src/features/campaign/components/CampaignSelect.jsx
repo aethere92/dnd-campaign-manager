@@ -1,72 +1,47 @@
-import { useCampaignSelection } from '@/features/campaign/hooks/useCampaignSelection';
+﻿import { useCampaignSelection } from '@/features/campaign/hooks/useCampaignSelection';
 import { CampaignCard } from './CampaignCard';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import { useTheme } from '@/shared/hooks/useTheme';
-import { useMemo } from 'react';
+import './campaign-select.css';
 
 export default function CampaignSelect() {
-	// 1. Initialize Theme to ensure dark mode works on full-page reload
-	const { theme } = useTheme();
-	const isDark = theme === 'dark';
-
-	const { campaigns, isLoading, selectCampaign } = useCampaignSelection();
-	const logoPath = `${import.meta.env.BASE_URL}logo_detailed.png`;
-
-	const backgroundStyle = useMemo(() => {
-		if (isDark) {
-			return {
-				backgroundImage:
-					'radial-gradient(circle at center, rgba(255,255,255,0.05) 1px, transparent 1px), radial-gradient(circle at center, rgba(255,255,255,0.03) 1px, transparent 1px)',
-				backgroundSize: '40px 40px, 20px 20px',
-				backgroundPosition: '0 0, 20px 20px',
-				backgroundColor: 'var(--background)',
-			};
-		}
-		return {
-			backgroundColor: 'var(--background)',
-			opacity: 0.9,
-		};
-	}, [isDark]);
-
-	if (isLoading) {
-		return (
-			<div className='h-full w-full bg-muted flex flex-col items-center justify-center'>
-				<LoadingSpinner size='lg' text='Consulting the Archives...' />
-			</div>
-		);
-	}
-
+	useTheme();
+	const { campaigns, isLoading, selectCampaign, isError, retry } = useCampaignSelection();
 	return (
-		<div
-			className='h-full w-full overflow-y-auto custom-scrollbar font-sans bg-background text-foreground'
-			style={backgroundStyle}>
-			<div className='min-h-full w-full flex items-center justify-center p-6 md:p-12'>
-				<div className='max-w-6xl w-full mx-auto'>
-					{/* Header Section */}
-					<div className='text-center mb-12 animate-in fade-in slide-in-from-top-4 duration-700'>
-						<img src={logoPath} alt='Logo' className='h-32 md:h-40 mx-auto mb-8 drop-shadow-2xl' />
-						<h1 className='text-4xl md:text-5xl font-serif font-bold text-foreground mb-4'>Select Campaign</h1>
-						<p className='text-muted-foreground text-lg max-w-xl mx-auto'>
-							Choose a world to enter. Your adventures, characters, and chronicles await.
-						</p>
-					</div>
-
-					{/* Grid Section */}
-					<div className='flex flex-wrap justify-center gap-8 pb-8'>
-						{campaigns.map((campaign) => (
-							<div key={campaign.id} className='w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.33%-1.5rem)] max-w-sm'>
-								<CampaignCard campaign={campaign} onSelect={selectCampaign} />
-							</div>
-						))}
-
-						{campaigns.length === 0 && (
-							<div className='w-full py-20 text-center border-2 border-dashed border-border rounded-xl bg-card/50 backdrop-blur-sm shadow-sm'>
-								<p className='text-muted-foreground/70 font-serif text-xl'>No campaigns found in the library.</p>
-							</div>
-						)}
-					</div>
-				</div>
+		<main className='realm-picker custom-scrollbar'>
+			<div className='realm-sky' aria-hidden='true'>
+				<img src={import.meta.env.BASE_URL + 'images/c02/locs/feywild_header.webp'} alt='' />
+				<div className='realm-embers' />
 			</div>
-		</div>
+			<div className='realm-stage'>
+				<header>
+					<div className='realm-crest' aria-hidden='true'>
+						<svg viewBox='0 0 300 146' fill='none' stroke='currentColor'>
+							<circle cx='150' cy='82' r='74' strokeDasharray='1 5' />
+							<circle cx='150' cy='82' r='66' />
+							<path d='M12 80H288 M47 80l103-64 103 64-103 62z' opacity='.6' />
+							<path d='M25 74l6 6-6 6-6-6zM275 74l6 6-6 6-6-6zM150 2l6 6-6 6-6-6z' fill='currentColor' />
+						</svg>
+						<img src={import.meta.env.BASE_URL + 'logo_detailed.png'} alt='' />
+					</div>
+					<h1>Choose your campaign</h1>
+				</header>
+				{isLoading ? (
+					<LoadingSpinner size='lg' text='Opening the archives…' />
+				) : campaigns.length ? (
+					<div className='realm-library'>
+						{campaigns.map((campaign, index) => (
+							<CampaignCard key={campaign.id} campaign={campaign} index={index} onSelect={selectCampaign} />
+						))}
+					</div>
+				) : isError ? (
+					<div role='alert'>
+						Couldn’t load your campaigns. <button onClick={retry}>Try again</button>
+					</div>
+				) : (
+					<p>No campaigns in the library yet.</p>
+				)}
+			</div>
+		</main>
 	);
 }

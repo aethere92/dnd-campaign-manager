@@ -1,0 +1,763 @@
+.world-graph button,
+.world-graph input,
+.world-graph select {
+	font: inherit;
+	color: inherit;
+}
+.world-graph button,
+.world-graph select {
+	cursor: pointer;
+}
+.world-graph button {
+	border: 0;
+	background: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 0;
+}
+.world-graph button:hover,
+.world-graph button:focus-visible {
+	color: var(--gold);
+}
+.world-graph button:focus-visible,
+.world-graph select:focus-visible,
+.world-graph input:focus-visible,
+.world-graph canvas:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: -2px;
+}
+.world-graph svg {
+	width: 16px;
+	height: 16px;
+	flex: none;
+}
+.world-graph {
+	background: var(--background);
+	color: var(--foreground);
+	font:
+		13px/1.4 Inter,
+		system-ui,
+		sans-serif;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	--line: var(--border);
+	--dim: color-mix(in srgb, var(--muted-foreground) 83%, var(--foreground));
+	--gold: #88500e;
+	--wg-active: #f5e5c7;
+	--wg-shadow: #38210926;
+	--wg-hover: #5c360d10;
+	--wg-center: var(--background);
+	--wg-paper: var(--muted);
+	--wg-node: var(--card);
+	--wg-link: #584737;
+	--wg-halo: var(--background);
+	--wg-label: var(--foreground);
+	--wg-minor: #574d42;
+	--wg-ring: #985419;
+	--wg-stars: #72421030;
+	--wg-glow: 1c;
+	--wg-character: #965607;
+	--wg-quest: #2456ac;
+	--wg-npc: #a54616;
+	--wg-location: #007257;
+	--wg-faction: #7340ae;
+	--wg-item: #006789;
+	--wg-encounter: #b22932;
+	--wg-session: #384d72;
+	--wg-arc: #883580;
+	--wg-other: #575967;
+	color-scheme: light;
+	isolation: isolate;
+	min-height: 0;
+}
+.world-graph header,
+.world-graph footer,
+.world-graph .brand,
+.world-graph .controls,
+.world-graph .search,
+.world-graph .legend,
+.world-graph .info,
+.world-graph .meta,
+.world-graph .modes {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.world-graph header {
+	padding: 15px 20px;
+	gap: 16px;
+	border-bottom: 1px solid var(--line);
+	flex-wrap: wrap;
+	background: var(--card);
+}
+.world-graph .brand {
+	margin-right: auto;
+}
+.world-graph .brand > svg {
+	width: 29px;
+	height: 29px;
+	color: var(--gold);
+}
+.world-graph .brand strong {
+	font:
+		600 19px/1.2 Georgia,
+		serif;
+}
+.world-graph .brand small {
+	display: block;
+	color: var(--gold);
+	font-size: 9px;
+	letter-spacing: 1.55px;
+	font-weight: 650;
+	text-transform: uppercase;
+	margin-bottom: 3px;
+}
+.world-graph .modes {
+	background: var(--background);
+	padding: 3px;
+	gap: 2px;
+	border-radius: 9px;
+	border: 1px solid var(--line);
+}
+.world-graph .modes button {
+	height: 31px;
+	padding: 0 12px;
+	color: var(--dim);
+	font-weight: 530;
+	font-size: 12px;
+	border-radius: 6px;
+}
+.world-graph .modes button[aria-pressed='true'] {
+	color: var(--gold);
+	background: var(--wg-active);
+}
+.world-graph .modes button:hover {
+	color: var(--foreground);
+}
+.world-graph .search {
+	background: var(--background);
+	border: 1px solid var(--line);
+	padding: 0 10px;
+	border-radius: 8px;
+	position: relative;
+	color: var(--dim);
+	height: 39px;
+	width: 210px;
+}
+.world-graph .search input {
+	padding: 0;
+	outline: none;
+	border: none;
+	background: none;
+	min-width: 0;
+	width: 100%;
+	font-size: 12px;
+	color: var(--foreground);
+}
+.world-graph .search:focus-within {
+	border-color: var(--gold);
+}
+.world-graph .search kbd {
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	padding: 1px 5px;
+}
+.world-graph .wg-results {
+	position: absolute;
+	top: 44px;
+	right: 0;
+	z-index: 9;
+	width: min(295px, 88vw);
+	max-height: 300px;
+	overflow: auto;
+	background: var(--popover);
+	border: 1px solid var(--line);
+	box-shadow: 0 12px 27px var(--wg-shadow);
+	padding: 6px;
+	border-radius: 9px;
+}
+.world-graph .wg-stage {
+	position: relative;
+	min-height: 0;
+	flex: 1;
+	display: flex;
+}
+.world-graph .wg-view {
+	flex: 1;
+	min-width: 0;
+	position: relative;
+	overflow: hidden;
+	background: radial-gradient(ellipse at 50% 46%, var(--wg-center), var(--wg-paper) 75%);
+}
+.world-graph canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	touch-action: none;
+	cursor: grab;
+}
+.world-graph canvas:active {
+	cursor: grabbing;
+}
+.world-graph .wg-zoom {
+	display: flex;
+	align-items: center;
+	gap: 1px;
+	position: absolute;
+	bottom: 12px;
+	right: 12px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--popover);
+	color: var(--foreground);
+	padding: 3px;
+}
+.world-graph .wg-zoom button,
+.world-graph .icon {
+	width: 34px;
+	height: 34px;
+	border-radius: 6px;
+}
+.world-graph .wg-zoom button:hover,
+.world-graph .icon:hover {
+	background: var(--wg-hover);
+}
+.world-graph .wg-scale {
+	font-size: 11px;
+	width: 45px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.world-graph .wg-zoom button:last-child {
+	border-left: 1px solid var(--line);
+	margin-left: 3px;
+}
+.world-graph .wg-hint {
+	position: absolute;
+	bottom: 20px;
+	left: 18px;
+	font-size: 11px;
+	color: var(--dim);
+	pointer-events: none;
+}
+.world-graph .wg-tip {
+	position: absolute;
+	pointer-events: none;
+	background: var(--popover);
+	border: 1px solid var(--line);
+	box-shadow: 0 7px 25px var(--wg-shadow);
+	padding: 9px 13px;
+	border-radius: 8px;
+	max-width: 230px;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+.world-graph .wg-tip small,
+.world-graph .entry small {
+	color: var(--dim);
+	font-size: 11px;
+	display: block;
+	margin-top: 3px;
+}
+.world-graph aside {
+	width: 288px;
+	background: var(--muted);
+	border-left: 1px solid var(--line);
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+}
+.world-graph .info {
+	padding: 12px 12px 12px 16px;
+}
+.world-graph .info strong {
+	font-size: 15px;
+}
+.world-graph .info button:last-child {
+	margin-left: auto;
+}
+.world-graph .hero {
+	padding: 14px 16px 18px;
+	border-block: 1px solid var(--line);
+	background: linear-gradient(115deg, var(--wg-hover), transparent);
+}
+.world-graph .meta {
+	gap: 12px;
+}
+.world-graph .hero h2 {
+	margin: 2px 0 0;
+	letter-spacing: -0.4px;
+	font-size: 18px;
+	line-height: 1.15;
+	overflow-wrap: anywhere;
+}
+.world-graph .hero small {
+	font-weight: 600;
+	letter-spacing: 1px;
+	font-size: 10px;
+	text-transform: uppercase;
+}
+.world-graph .hero p {
+	margin: 12px 0 0;
+	color: var(--dim);
+	font-size: 12px;
+}
+.world-graph .wg-links {
+	overflow: auto;
+	flex: 1;
+	padding: 8px;
+	scrollbar-width: thin;
+}
+.world-graph .entry {
+	color: var(--foreground);
+	width: 100%;
+	padding: 8px;
+	border-radius: 7px;
+	gap: 11px;
+	text-align: left;
+	justify-content: flex-start;
+	line-height: 1.3;
+}
+.world-graph .entry:hover {
+	background: var(--wg-hover);
+}
+.world-graph .entry > span {
+	min-width: 0;
+	flex: 1;
+	overflow-wrap: anywhere;
+}
+.world-graph .entry img,
+.world-graph .hero img {
+	border-radius: 50%;
+	border: 1px solid var(--c);
+	background: var(--wg-node);
+	object-fit: cover;
+}
+.world-graph .entry > svg {
+	color: var(--dim);
+	width: 13px;
+}
+.world-graph footer {
+	padding: 9px 19px;
+	border-top: 1px solid var(--line);
+	background: var(--card);
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.world-graph .legend {
+	gap: 4px;
+	flex-wrap: wrap;
+}
+.world-graph .legend button {
+	min-height: 28px;
+	font-size: 11px;
+	padding: 0 6px;
+	color: var(--dim);
+	border-radius: 5px;
+}
+.world-graph .legend button:hover,
+.world-graph .legend button[aria-pressed='true'] {
+	background: var(--wg-hover);
+	color: var(--foreground);
+}
+.world-graph .legend i {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--c);
+}
+.world-graph .wg-stats {
+	font-size: 11px;
+	color: var(--dim);
+	font-variant-numeric: tabular-nums;
+}
+.world-graph .wg-reset {
+	position: absolute;
+	left: 14px;
+	top: 14px;
+	padding: 8px 11px;
+	background: var(--wg-active);
+	border: 1px solid var(--gold);
+	border-radius: 7px;
+	color: var(--gold);
+	font-size: 12px;
+}
+.world-graph [hidden] {
+	display: none !important;
+}
+@media (max-width: 1000px) {
+	.world-graph header {
+		gap: 10px;
+		padding: 11px 14px;
+	}
+	.world-graph .modes {
+		order: 3;
+		width: 100%;
+	}
+	.world-graph .modes button {
+		flex: 1;
+	}
+	.world-graph .brand strong {
+		font-size: 17px;
+	}
+	.world-graph .wg-hint {
+		display: none;
+	}
+	.world-graph footer {
+		justify-content: center;
+		padding: 6px;
+	}
+	.world-graph .legend {
+		justify-content: center;
+		gap: 0;
+	}
+	.world-graph .legend button {
+		font-size: 10px;
+		padding: 0 5px;
+	}
+	.world-graph {
+		height: 100%;
+	}
+}
+@media (max-width: 850px) {
+	.world-graph aside {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		width: 100%;
+		border-top: 1px solid var(--line);
+		height: 46%;
+		z-index: 4;
+	}
+	.world-graph .wg-stage:has(aside:not([hidden])) .wg-view {
+		height: 54%;
+	}
+	.world-graph .info {
+		padding: 3px 12px;
+	}
+	.world-graph .hero {
+		padding: 8px 15px;
+	}
+	.world-graph .hero h2 {
+		font-size: 15px;
+	}
+	.world-graph .hero img {
+		width: 34px;
+		height: 34px;
+	}
+	.world-graph .hero p {
+		display: none;
+	}
+	.world-graph .wg-links {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		align-content: start;
+	}
+}
+@media (max-width: 560px) {
+	.world-graph {
+		height: 100%;
+	}
+	.world-graph .brand strong {
+		font-size: 15px;
+	}
+	.world-graph .brand > svg {
+		display: none;
+	}
+	.world-graph .brand small {
+		font-size: 8px;
+	}
+	.world-graph .search {
+		width: 42%;
+		gap: 5px;
+	}
+	.world-graph .search kbd,
+	.world-graph .modes svg {
+		display: none;
+	}
+	.world-graph .modes button {
+		font-size: 10px;
+		padding: 0 2px;
+		min-height: 34px;
+	}
+	.world-graph .legend button {
+		min-height: 26px;
+	}
+	.world-graph .search input {
+		font-size: 16px;
+	}
+	.world-graph .search input::placeholder {
+		font-size: 11px;
+	}
+	.world-graph .wg-zoom {
+		bottom: 6px;
+		right: 6px;
+	}
+	.world-graph .wg-zoom button {
+		height: 36px;
+		width: 36px;
+	}
+	.world-graph header {
+		padding: 10px;
+	}
+	.world-graph .wg-links {
+		display: block;
+	}
+}
+
+.world-graph {
+	container-type: inline-size;
+}
+.world-graph .wg-view {
+	min-height: 0;
+}
+.world-graph .wg-glass {
+	display: flex;
+}
+.world-graph .hero a {
+	color: var(--gold);
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+.world-graph .info {
+	flex: none;
+}
+.world-graph .info button:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+.world-graph .entry img,
+.world-graph .hero img {
+	flex: none;
+}
+.world-graph .wg-actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 8px;
+	font-size: 12px;
+}
+.world-graph .wg-actions button {
+	color: var(--gold);
+}
+.world-graph .wg-focus {
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	min-height: 38px;
+	padding: 0 10px;
+	color: var(--gold);
+}
+.world-graph .wg-results {
+	overscroll-behavior: contain;
+}
+.world-graph .wg-links {
+	overscroll-behavior: contain;
+}
+@container (max-width:1050px) {
+	.world-graph header {
+		gap: 8px;
+		padding: 10px 12px;
+	}
+	.world-graph .modes {
+		order: 3;
+		flex: 1 0 100%;
+	}
+	.world-graph .modes button {
+		flex: 1;
+	}
+}
+@container (max-width:640px) {
+	.world-graph .modes svg,
+	.world-graph .brand > svg,
+	.world-graph .search kbd,
+	.world-graph .wg-focus span {
+		display: none;
+	}
+	.world-graph .brand strong {
+		font-size: 15px;
+	}
+	.world-graph .brand {
+		min-width: 0;
+		flex: 1;
+	}
+	.world-graph .brand div {
+		min-width: 0;
+	}
+	.world-graph .brand strong {
+		display: block;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.world-graph .search {
+		width: 37%;
+	}
+	.world-graph .modes button {
+		padding: 0 3px;
+		font-size: 11px;
+	}
+	.world-graph .wg-results {
+		right: -48px;
+	}
+}
+@media (max-height: 600px) {
+	.world-graph .wg-stats,
+	.world-graph .brand small,
+	.world-graph .wg-hint {
+		display: none;
+	}
+	.world-graph .hero {
+		padding-block: 5px;
+	}
+	.world-graph header {
+		padding-block: 4px;
+	}
+	.world-graph footer {
+		padding-block: 1px;
+	}
+	.world-graph aside {
+		height: 54%;
+	}
+}
+
+.world-graph[hidden] {
+	display: none;
+}
+.world-graph .wg-avatar {
+	flex: none !important;
+	display: grid;
+	place-items: center;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	background: var(--wg-node);
+}
+.world-graph .entry > span.wg-avatar {
+	min-width: 32px;
+}
+.world-graph .hero h2 {
+	color: inherit;
+}
+.world-graph .entry img {
+	width: 32px;
+	height: 32px;
+}
+.world-graph .wg-hint {
+	max-width: 52%;
+}
+.world-graph .wg-results {
+	color: var(--foreground);
+}
+.world-graph .wg-links p {
+	color: var(--dim);
+	padding: 10px;
+}
+.world-graph .wg-focus {
+	flex: none;
+}
+.world-graph header .brand {
+	min-width: 0;
+	flex: 1;
+}
+.world-graph header .brand div {
+	min-width: 0;
+}
+.world-graph header .brand strong {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+@media (min-width: 1001px) and (max-width: 1360px) {
+	.world-graph .modes button {
+		padding-inline: 7px;
+	}
+	.world-graph .search {
+		width: 165px;
+	}
+}
+
+@media (max-width: 850px) {
+	.world-graph .hero {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.world-graph .meta {
+		min-width: 0;
+		flex: 1 1 120px;
+	}
+	.world-graph .wg-actions {
+		margin: 0;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.world-graph .wg-actions :is(a, button) {
+		min-height: 34px;
+	}
+	.world-graph .wg-zoom button,
+	.world-graph .info button {
+		width: 38px;
+		height: 38px;
+	}
+	.world-graph .hero h2 {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+}
+@media (max-height: 600px) and (max-width: 850px) {
+	.world-graph .wg-stage:has(aside) .wg-view {
+		height: 46%;
+	}
+	.world-graph aside {
+		overflow: auto;
+	}
+	.world-graph .wg-links {
+		flex: none;
+	}
+}
+
+[data-theme='dark'] .world-graph {
+	--line: #ffffff17;
+	--dim: #a6a6af;
+	--gold: #ffbf53;
+	--wg-active: #382c1e;
+	--wg-shadow: #0008;
+	--wg-hover: #ffffff0b;
+	--wg-center: #1b1b20;
+	--wg-paper: #101115;
+	--wg-node: #171922;
+	--wg-link: #a6a8bb;
+	--wg-halo: #121318;
+	--wg-label: #f1efeb;
+	--wg-minor: #c3c6d1;
+	--wg-ring: #ffde97;
+	--wg-stars: #dcd3b924;
+	--wg-glow: 49;
+	--wg-character: #f3bf68;
+	--wg-quest: #72aaf9;
+	--wg-npc: #df9664;
+	--wg-location: #4ac6a0;
+	--wg-faction: #b694ee;
+	--wg-item: #67cee4;
+	--wg-encounter: #ec766e;
+	--wg-session: #a6bfe0;
+	--wg-arc: #d3acdb;
+	--wg-other: #b6bdd2;
+	color-scheme: dark;
+}
+[data-theme='dnd'] .world-graph .wg-view {
+	background-image: var(--bg-texture, none), radial-gradient(ellipse at 50% 46%, var(--wg-center), var(--wg-paper) 75%);
+}
