@@ -1,3 +1,6 @@
+import ConsolePanel from '../components/ConsolePanel';
+import useConsolePanel from '../hooks/useConsolePanel';
+import { useOutletContext } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -20,7 +23,9 @@ const resolveImgUrl = (url) => {
 };
 
 export default function SplitPaneManager() {
-	const { type, id } = useParams();
+	const nav = useOutletContext();
+	const library = useConsolePanel('(max-width: 780px)');
+	const { type = 'character', id } = useParams();
 	const navigate = useNavigate();
 	const { campaignId } = useCampaign();
 	const normalizedType = normalizeTypeParam(type);
@@ -94,7 +99,7 @@ export default function SplitPaneManager() {
 		try {
 			await deleteEntity(normalizedType, itemId);
 			refetch();
-			if (id === itemId) {
+			if (id === String(itemId)) {
 				navigate(`/dm/manage/${normalizedType}`);
 			}
 		} catch (e) {
@@ -105,20 +110,24 @@ export default function SplitPaneManager() {
 	};
 
 	return (
-		<div className='flex h-[100vh] overflow-hidden bg-muted/10'>
+		<div className='flex h-full overflow-hidden'>
 			{/* --- LEFT PANE: LIST --- */}
-			<div className='w-80 flex flex-col border-r border-border bg-background shrink-0 shadow-sm z-10'>
+			<ConsolePanel panel={library} side='library' label='Entry list'>
 				{/* HEADER */}
 				<div className='p-3 border-b border-border space-y-3 bg-muted/10 relative z-20'>
-					<div className='flex items-center justify-between mb-2'>
-						<h2 className='text-lg font-serif font-bold capitalize text-foreground flex items-center gap-2'>
-							{type}s
+					<div className='flex items-center justify-between pr-8 h-9'>
+						<h2 className='text-sm font-semibold capitalize text-foreground flex items-center gap-2'>
+							{{ session: 'Chronicles', npc: 'NPCs', narrative_arc: 'Narrative arcs' }[normalizedType] ||
+								normalizedType + 's'}
 							<span className='text-xs font-sans font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full border border-border'>
 								{allEntities?.length || 0}
 							</span>
 						</h2>
 						<Button
-							onClick={() => navigate(`/dm/manage/${normalizedType}`)}
+							onClick={() => {
+								library.dismiss();
+								navigate(`/dm/manage/${normalizedType}`);
+							}}
 							size='sm'
 							variant='primary'
 							icon={Plus}
@@ -167,26 +176,31 @@ export default function SplitPaneManager() {
 					) : displayedEntities.length === 0 ? (
 						<div className='p-6 text-center text-xs text-muted-foreground italic'>No matches found.</div>
 					) : (
-						<div className='divide-y divide-border/40'>
+						<div className='p-2 space-y-1'>
 							{displayedEntities.map((item) => {
-								const isActive = id === item.id;
-								const rawIcon = item.icon_url || item.attributes?.icon;
+								const isActive = id === String(item.id);
+								const rawIcon = item.icon_url || item.attributes?.icon || item.attributes?.background_image;
 								const iconSrc = resolveImgUrl(rawIcon);
 
 								return (
 									<div
 										key={item.id}
-										onClick={() => navigate(`/dm/manage/${normalizedType}/${item.id}`)}
-										className={`group relative flex items-center w-full text-left transition-all cursor-pointer ${
-											isActive ? 'bg-amber-500/10' : 'bg-background hover:bg-muted/50'
+
+										className={`group relative flex items-center w-full rounded-lg text-left transition-colors ${
+											isActive ? 'bg-primary/10' : 'hover:bg-muted/50'
 										}`}>
 										{/* Active Marker */}
 										<div
-											className={`absolute left-0 top-0 bottom-0 w-1 ${isActive ? 'bg-primary' : 'bg-transparent'}`}
+											className={`absolute left-0 top-1/2 -translate-y-1/2 h-5 rounded-full w-0.5 ${isActive ? 'bg-primary' : 'bg-transparent'}`}
 										/>
 
-										<div className='flex items-center gap-3 py-2 pl-3 pr-2 flex-1 min-w-0'>
-											<div className='shrink-0 w-9 h-9 rounded bg-muted border border-border overflow-hidden flex items-center justify-center'>
+										<button
+											onClick={() => {
+												library.dismiss();
+												navigate(`/dm/manage/${normalizedType}/${item.id}`);
+											}}
+											className='flex items-center text-left gap-2.5 py-2 pl-3 pr-1 flex-1 min-w-0'>
+											<div className='shrink-0 w-9 h-9 rounded-full bg-muted border border-border overflow-hidden flex items-center justify-center'>
 												{iconSrc ? (
 													<img
 														src={iconSrc}
@@ -207,14 +221,21 @@ export default function SplitPaneManager() {
 
 											<div className='min-w-0 flex-1'>
 												<div
-													className={`font-bold text-sm truncate mb-0.5 leading-none ${
+													className={`font-semibold text-[13px] truncate mb-0.5 leading-snug ${
 														isActive ? 'text-primary' : 'text-foreground'
 													}`}>
 													{item.name || item.title}
 												</div>
 												<div className='flex items-center justify-between gap-2'>
-													<div className='text-[10px] text-muted-foreground truncate opacity-80'>
-														{item.summary || item.narrative || item.description || 'No description'}
+													<div className='text-[11px] text-muted-foreground truncate'>
+														{[item.attributes?.class, item.attributes?.level && 'Lvl ' + item.attributes.level]
+															.filter(Boolean)
+															.join(' · ') ||
+															item.status ||
+															item.summary ||
+															item.narrative ||
+															item.description ||
+															'No description'}
 													</div>
 													{item.status && (
 														<div
@@ -226,13 +247,14 @@ export default function SplitPaneManager() {
 													)}
 												</div>
 											</div>
-										</div>
-
+										</button>
 										{/* Actions */}
 										<div
 											className={`flex flex-col gap-0.5 pr-1 pl-1 border-l border-transparent group-hover:border-border/50 h-full justify-center ${
-												isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-											} transition-opacity bg-gradient-to-l from-background to-transparent`}>
+												isActive
+													? 'opacity-100'
+													: 'pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+											} transition-opacity `}>
 											<button
 												onClick={(e) => handleDuplicate(item.id, e)}
 												className='p-1 text-muted-foreground hover:text-blue-600 hover:bg-blue-100 rounded'
@@ -252,14 +274,15 @@ export default function SplitPaneManager() {
 						</div>
 					)}
 				</div>
-			</div>
-
-			{/* --- RIGHT PANE: EDITOR --- */}
-			<div className='flex-1 overflow-y-auto bg-muted/10 p-4 md:p-8 custom-scrollbar'>
-				<div className='max-w-4xl mx-auto'>
-					<AdminForm key={`${normalizedType}-${id || 'new'}`} type={normalizedType} id={id} />
-				</div>
-			</div>
+			</ConsolePanel>
+			<AdminForm
+				entries={allEntities || []}
+				key={`${normalizedType}-${id || 'new'}`}
+				type={normalizedType}
+				id={id}
+				nav={nav}
+				library={library}
+			/>
 		</div>
 	);
 }

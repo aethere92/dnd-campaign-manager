@@ -64,17 +64,26 @@ export default function QuestObjectiveManager({ questId }) {
 		}
 	};
 
+	const completed = objectives.filter((obj) => obj.status === 'completed').length;
 	return (
 		<div className={ADMIN_SECTION_CLASS}>
 			<div className={`${ADMIN_HEADER_CLASS} flex justify-between`}>
 				<span className='flex items-center gap-2'>
-					<Target size={18} className='text-blue-600' /> Objectives
+					<Target size={18} className='text-primary' /> Objectives{' '}
+					{objectives.length > 0 && (
+						<small className='text-muted-foreground'>
+							{completed} / {objectives.length}
+						</small>
+					)}
 				</span>
 				<Button onClick={addNew} size='sm' variant='secondary' icon={Plus}>
 					Add Objective
 				</Button>
 			</div>
 
+			{objectives.length > 0 && (
+				<progress className='dm-progress' aria-label='Objectives completed' value={completed} max={objectives.length} />
+			)}
 			<div className='space-y-3'>
 				{objectives.map((obj) => (
 					<div key={obj.id} className='group'>
@@ -82,7 +91,7 @@ export default function QuestObjectiveManager({ questId }) {
 							/* --- EDIT MODE --- */
 							<div className='bg-muted/30 border border-blue-300 rounded-lg p-4 space-y-4 animate-in fade-in'>
 								{/* Row 1: Order, Title, Status */}
-								<div className='flex gap-3'>
+								<div className='flex flex-wrap gap-3'>
 									<div className='w-16'>
 										<label className={ADMIN_LABEL_CLASS}>#</label>
 										<input
@@ -92,7 +101,7 @@ export default function QuestObjectiveManager({ questId }) {
 											onChange={(e) => setFormData({ ...formData, order_index: parseInt(e.target.value) })}
 										/>
 									</div>
-									<div className='flex-1'>
+									<div className='flex-1 min-w-32'>
 										<label className={ADMIN_LABEL_CLASS}>Title (Name)</label>
 										<input
 											type='text'
@@ -210,7 +219,7 @@ export default function QuestObjectiveManager({ questId }) {
 									)}
 								</div>
 
-								<div className='flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity'>
+								<div className='flex gap-1 pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity'>
 									<button
 										onClick={() => startEdit(obj)}
 										className='p-2 text-muted-foreground hover:text-blue-600 hover:bg-blue-500/10 rounded-md transition-colors'

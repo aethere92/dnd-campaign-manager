@@ -95,7 +95,7 @@ export default function SessionEventManager({ sessionId }) {
 						{editingId === evt.id ? (
 							/* --- EDIT MODE --- */
 							<div className='bg-muted/30 border border-primary/20 rounded-lg p-4 space-y-4 animate-in fade-in'>
-								<div className='flex gap-3'>
+								<div className='flex flex-wrap gap-3'>
 									<div className='w-16'>
 										<label className={ADMIN_LABEL_CLASS}>Order</label>
 										<input
@@ -105,7 +105,7 @@ export default function SessionEventManager({ sessionId }) {
 											onChange={(e) => setFormData({ ...formData, event_order: parseInt(e.target.value) })}
 										/>
 									</div>
-									<div className='flex-1'>
+									<div className='flex-1 min-w-32'>
 										<label className={ADMIN_LABEL_CLASS}>Title</label>
 										<input
 											type='text'
@@ -179,7 +179,7 @@ export default function SessionEventManager({ sessionId }) {
 									)}
 								</div>
 
-								<div className='flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity'>
+								<div className='flex gap-2 pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity'>
 									<button
 										onClick={() => startEdit(evt)}
 										className='p-2 text-muted-foreground hover:text-blue-600 hover:bg-blue-500/10 rounded-md transition-colors'>

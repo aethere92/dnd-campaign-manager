@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { X, Zap } from 'lucide-react';
 import Button from '@/shared/components/ui/Button';
 import { ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from './AdminFormStyles';
@@ -126,7 +126,18 @@ function ScrollNumberInput({ value, onChange, min = -10, max = 30, step = 1, cla
 
 // --- Grid of all abilities/skills with per-entry modifier inputs ---
 // mode: 'skill' -> "Name (+X)", 'save' -> "NAME +X", 'score' -> "NAME S (+M)"
-function StatGrid({ names, values, onChange, mode }) {
+export function AbilityScores({ value, onChange }) {
+	return (
+		<StatGrid
+			names={ABILITIES}
+			values={parseList(value).filter((v) => typeof v === 'string')}
+			mode='score'
+			onChange={onChange}
+			inline
+		/>
+	);
+}
+function StatGrid({ names, values, onChange, mode, inline }) {
 	const getEntry = (name) => values.find((v) => v && v.toLowerCase().startsWith(name.toLowerCase()));
 
 	const getModifier = (name) => {
@@ -172,39 +183,54 @@ function StatGrid({ names, values, onChange, mode }) {
 	};
 
 	return (
-		<div className='grid grid-cols-2 sm:grid-cols-3 gap-2'>
-			{names.map((name) => (
-				<div key={name} className='flex items-center gap-2 bg-muted/20 border border-border rounded-md px-2 py-1.5'>
-					<span className='text-xs font-bold text-muted-foreground flex-1 truncate' title={name}>
-						{name}
-					</span>
-					{mode === 'score' ? (
-						<>
+		<div className={inline ? 'dm-abilities' : 'grid grid-cols-2 sm:grid-cols-3 gap-2'}>
+			{names.map((name) =>
+				inline ? (
+					<label key={name}>
+						<span>{name}</span>
+						<input
+							type='number'
+							min='1'
+							max='30'
+							value={getScore(name) ?? ''}
+							placeholder='-'
+							onChange={(e) => setScore(name, e.target.valueAsNumber)}
+						/>
+						<output>{getModifier(name) === null ? '?' : formatModifier(getModifier(name))}</output>
+					</label>
+				) : (
+					<div key={name} className='flex items-center gap-2 bg-muted/20 border border-border rounded-md px-2 py-1.5'>
+						<span className='text-xs font-bold text-muted-foreground flex-1 truncate' title={name}>
+							{name}
+						</span>
+						{mode === 'score' ? (
+							<>
+								<ScrollNumberInput
+									className='w-16'
+									value={getScore(name)}
+									onChange={(n) => setScore(name, n)}
+									min={1}
+									max={30}
+								/>
+								<span className='text-[10px] font-mono text-primary w-8 text-right'>
+									{(() => {
+										const m = scoreToModifier(getScore(name));
+										return m === null ? '' : formatModifier(m);
+									})()}
+								</span>
+							</>
+						) : (
 							<ScrollNumberInput
 								className='w-16'
-								value={getScore(name)}
-								onChange={(n) => setScore(name, n)}
-								min={1}
-								max={30}
+								value={getModifier(name)}
+								onChange={(n) => setModifier(name, n)}
+								min={-5}
+								max={15}
 							/>
-							<span className='text-[10px] font-mono text-primary w-8 text-right'>
-								{(() => {
-									const m = scoreToModifier(getScore(name));
-									return m === null ? '' : formatModifier(m);
-								})()}
-							</span>
-						</>
-					) : (
-						<ScrollNumberInput
-							className='w-16'
-							value={getModifier(name)}
-							onChange={(n) => setModifier(name, n)}
-							min={-5}
-							max={15}
-						/>
-					)}
-				</div>
-			))}
+						)}
+					</div>
+				)
+			)}
 		</div>
 	);
 }
@@ -280,52 +306,39 @@ function TagListEditor({ items, onChange, suggestions }) {
 	);
 }
 
-export default function CharacterStatsModal({ open, onClose, initialAttributes = {}, onApply }) {
-	const [initiative, setInitiative] = useState(null);
-	const [proficiency, setProficiency] = useState(null);
-	const [skills, setSkills] = useState([]);
-	const [savingThrows, setSavingThrows] = useState([]);
-	const [abilityScores, setAbilityScores] = useState([]);
-	const [languages, setLanguages] = useState([]);
-	const [passiveSenses, setPassiveSenses] = useState({});
-	const [specialSenses, setSpecialSenses] = useState({});
-
-	// Pre-fill from existing custom attributes each time the modal opens.
-	// Skills/saves default to +0 so every entry is always present.
-	useEffect(() => {
-		if (!open) return;
+export default function CharacterStatsModal({ open, ...props }) {
+	return open ? <StatsDraft {...props} /> : null;
+}
+function StatsDraft({ onClose, initialAttributes = {}, onApply }) {
+	const [initial] = useState(() => {
+		// Pre-fill from existing custom attributes each time the modal opens.
+		// Skills/saves default to +0 so every entry is always present.
 
 		const initMatch = String(initialAttributes.initiative ?? '').match(/[+-]?\d+/);
-		setInitiative(initMatch ? parseInt(initMatch[0], 10) : 0);
+		const initiative = initMatch ? parseInt(initMatch[0], 10) : 0;
 		const profMatch = String(initialAttributes.proficiency ?? '').match(/[+-]?\d+/);
-		setProficiency(profMatch ? parseInt(profMatch[0], 10) : 2);
+		const proficiency = profMatch ? parseInt(profMatch[0], 10) : 2;
 
 		const storedSkills = parseList(initialAttributes.skills);
-		setSkills(
-			STANDARD_SKILLS.map((name) => {
-				const stored = storedSkills.find((s) => s && s.toLowerCase().startsWith(name.toLowerCase()));
-				return `${name} (${formatModifier(stored ? (extractModifier(stored, name) ?? 0) : 0)})`;
-			})
-		);
+		const skills = STANDARD_SKILLS.map((name) => {
+			const stored = storedSkills.find((s) => s && s.toLowerCase().startsWith(name.toLowerCase()));
+			return `${name} (${formatModifier(stored ? (extractModifier(stored, name) ?? 0) : 0)})`;
+		});
 
 		const storedSaves = parseList(initialAttributes['saving throw']);
-		setSavingThrows(
-			ABILITIES.map((ab) => {
-				const stored = storedSaves.find((s) => s && s.toLowerCase().startsWith(ab.toLowerCase()));
-				return `${ab} ${formatModifier(stored ? (extractModifier(stored, ab) ?? 0) : 0)}`;
-			})
-		);
+		const savingThrows = ABILITIES.map((ab) => {
+			const stored = storedSaves.find((s) => s && s.toLowerCase().startsWith(ab.toLowerCase()));
+			return `${ab} ${formatModifier(stored ? (extractModifier(stored, ab) ?? 0) : 0)}`;
+		});
 
 		const storedScores = parseList(initialAttributes['ability score']);
-		setAbilityScores(
-			ABILITIES.map((ab) => {
-				const stored = storedScores.find((s) => s && s.toLowerCase().startsWith(ab.toLowerCase()));
-				const score = stored ? (extractScore(stored, ab) ?? 10) : 10;
-				return `${ab} ${score} (${formatModifier(scoreToModifier(score))})`;
-			})
-		);
+		const abilityScores = ABILITIES.map((ab) => {
+			const stored = storedScores.find((s) => s && s.toLowerCase().startsWith(ab.toLowerCase()));
+			const score = stored ? (extractScore(stored, ab) ?? 10) : 10;
+			return `${ab} ${score} (${formatModifier(scoreToModifier(score))})`;
+		});
 
-		setLanguages(parseList(initialAttributes.languages));
+		const languages = parseList(initialAttributes.languages);
 
 		// Senses: parse "Passive Perception 12" and "Darkvision 60 ft."
 		const storedSenses = parseList(initialAttributes['additional senses']);
@@ -335,7 +348,7 @@ export default function CharacterStatsModal({ open, onClose, initialAttributes =
 			const match = stored ? stored.match(/(\d+)\s*$/) : null;
 			nextPassive[name] = match ? parseInt(match[1], 10) : null;
 		});
-		setPassiveSenses(nextPassive);
+		const passiveSenses = nextPassive;
 
 		const nextSpecial = {};
 		SPECIAL_SENSES.forEach((name) => {
@@ -347,10 +360,17 @@ export default function CharacterStatsModal({ open, onClose, initialAttributes =
 				nextSpecial[name] = { enabled: true, range: match ? match[1] : '' };
 			}
 		});
-		setSpecialSenses(nextSpecial);
-	}, [open, initialAttributes]);
-
-	if (!open) return null;
+		const specialSenses = nextSpecial;
+		return { initiative, proficiency, skills, savingThrows, abilityScores, languages, passiveSenses, specialSenses };
+	});
+	const [initiative, setInitiative] = useState(initial.initiative);
+	const [proficiency, setProficiency] = useState(initial.proficiency);
+	const [skills, setSkills] = useState(initial.skills);
+	const [savingThrows, setSavingThrows] = useState(initial.savingThrows);
+	const [abilityScores, setAbilityScores] = useState(initial.abilityScores);
+	const [languages, setLanguages] = useState(initial.languages);
+	const [passiveSenses, setPassiveSenses] = useState(initial.passiveSenses);
+	const [specialSenses, setSpecialSenses] = useState(initial.specialSenses);
 
 	const handleApply = () => {
 		// Build "additional senses" in D&D Beyond order: passives first, then special senses

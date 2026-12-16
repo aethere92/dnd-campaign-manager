@@ -3,13 +3,41 @@ import { searchEntitiesByName } from '@/features/admin/api/adminService'; // <--
 import { useCampaign } from '@/features/campaign/CampaignContext';
 import { Search, X, Loader2 } from 'lucide-react';
 
-export default function EntitySearch({ onSelect, disabled = false }) {
+export default function EntitySearch({ onSelect, disabled = false, keepFocus = false }) {
 	const { campaignId } = useCampaign();
 	const [query, setQuery] = useState('');
 	const [results, setResults] = useState([]);
 	const [isOpen, setIsOpen] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
 	const wrapperRef = useRef(null);
+	const inputRef = useRef(null);
+	const [highlight, setHighlight] = useState(0);
+	function search(text) {
+		setQuery(text);
+		setHighlight(0);
+		setResults([]);
+		setIsOpen(text.length >= 2);
+		setIsLoading(text.length >= 2);
+	}
+	function navigateResults(e) {
+		if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || disabled) return;
+		if (e.key === 'Escape') {
+			setIsOpen(false);
+			return;
+		}
+		if (!results.length || isLoading) return;
+		if (e.key === 'Enter' && isOpen) {
+			e.preventDefault();
+			handleSelect(results[highlight]);
+			return;
+		}
+		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+		e.preventDefault();
+		const next = isOpen ? (highlight + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length : 0;
+		setIsOpen(true);
+		setHighlight(next);
+		wrapperRef.current.querySelectorAll('[data-result]')[next]?.scrollIntoView({ block: 'nearest' });
+	}
 
 	// Close on click outside
 	useEffect(() => {
@@ -23,6 +51,7 @@ export default function EntitySearch({ onSelect, disabled = false }) {
 	}, [wrapperRef]);
 
 	useEffect(() => {
+		let cancelled = false;
 		const doSearch = async () => {
 			if (query.length < 2) {
 				setResults([]);
@@ -59,23 +88,25 @@ export default function EntitySearch({ onSelect, disabled = false }) {
 					return nameA.length - nameB.length;
 				});
 
-				setResults(flat);
-				setIsOpen(true);
+				if (!cancelled) setResults(flat);
 			} catch (error) {
 				console.error('Search failed', error);
 			} finally {
-				setIsLoading(false);
+				if (!cancelled) setIsLoading(false);
 			}
 		};
 
 		const timeout = setTimeout(doSearch, 300);
-		return () => clearTimeout(timeout);
+		return () => {
+			cancelled = true;
+			clearTimeout(timeout);
+		};
 	}, [query, campaignId]);
 
 	const handleSelect = (item) => {
 		onSelect(item);
-		setQuery('');
-		setIsOpen(false);
+		search('');
+		if (keepFocus) inputRef.current?.focus();
 	};
 
 	return (
@@ -85,13 +116,14 @@ export default function EntitySearch({ onSelect, disabled = false }) {
 			<div className='relative'>
 				<input
 					autoFocus
+					ref={inputRef}
+					aria-label='Search entries by name'
+					onKeyDown={navigateResults}
 					type='text'
 					value={query}
-					disabled={disabled}
-					onChange={(e) => {
-						setQuery(e.target.value);
-						if (!isOpen) setIsOpen(true);
-					}}
+					disabled={disabled && !keepFocus}
+					readOnly={disabled}
+					onChange={(e) => search(e.target.value)}
 					placeholder='Search by name...'
 					className='w-full pl-9 pr-8 py-2 bg-background border border-border rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary shadow-sm transition-shadow disabled:opacity-50 disabled:cursor-not-allowed'
 				/>
@@ -100,8 +132,8 @@ export default function EntitySearch({ onSelect, disabled = false }) {
 				{query && (
 					<button
 						onClick={() => {
-							setQuery('');
-							setIsOpen(false);
+							search('');
+							inputRef.current?.focus();
 						}}
 						className='absolute right-2 top-2 text-muted-foreground hover:text-foreground p-0.5 rounded'>
 						<X size={14} />
@@ -117,12 +149,15 @@ export default function EntitySearch({ onSelect, disabled = false }) {
 							<Loader2 size={14} className='animate-spin' /> Searching...
 						</div>
 					) : (
-						results.map((item) => (
+						results.map((item, index) => (
 							<button
 								key={item.id}
+								data-result=''
+								data-highlight={highlight === index}
+								disabled={disabled}
 								type='button'
 								onClick={() => handleSelect(item)}
-								className='w-full text-left px-3 py-2 hover:bg-primary/5 border-b border-border/50 last:border-0 transition-colors group'>
+								className='w-full text-left px-3 py-2 data-[highlight=true]:bg-primary/10 hover:bg-primary/5 border-b border-border/50 last:border-0 transition-colors group'>
 								<div className='font-bold text-sm text-foreground group-hover:text-primary truncate'>{item.name}</div>
 								<div className='flex items-center gap-2'>
 									<span className='text-[10px] font-bold uppercase tracking-wider text-foreground bg-muted px-1.5 rounded group-hover:bg-primary/50'>

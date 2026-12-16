@@ -1,3 +1,8 @@
+import ConsolePanel from '../components/ConsolePanel';
+import useConsolePanel from '../hooks/useConsolePanel';
+import { resolveImageUrl } from '@/shared/utils/imageUtils';
+import './console.css';
+import { Menu } from 'lucide-react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { useQuery } from '@tanstack/react-query';
@@ -34,7 +39,7 @@ const NavItem = ({ to, icon: Icon, label }) => {
 			className={clsx(
 				'flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-200',
 				isActive
-					? 'bg-card text-primary shadow-sm ring-1 ring-amber'
+					? 'bg-primary/10 text-primary dm-active'
 					: 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
 			)}>
 			<Icon size={15} className={isActive ? 'text-primary' : 'opacity-70'} />
@@ -47,6 +52,8 @@ export default function AdminLayout() {
 	const { campaignId, setCampaignId } = useCampaign();
 	const { theme, cycleTheme } = useTheme(); // Use cycleTheme
 	const navigate = useNavigate();
+	const nav = useConsolePanel('(max-width: 1000px)');
+	const { pathname } = useLocation();
 
 	// Campaign list for the in-console switcher. Same cache key as everywhere else.
 	const { data: campaigns = [] } = useQuery({ queryKey: ['campaigns'], queryFn: getCampaigns });
@@ -71,43 +78,45 @@ export default function AdminLayout() {
 	const ThemeIcon = theme === THEMES.DARK ? Moon : theme === THEMES.DND ? Dice5 : Sun;
 
 	return (
-		<div className='flex h-screen bg-muted/30 text-foreground overflow-hidden font-sans '>
-			{/* Sidebar */}
-			<aside className='w-56 bg-background border-r border-border flex flex-col shrink-0'>
-				<div className='p-4 border-b border-border bg-muted/20 flex items-center justify-between'>
-					<div className='flex items-center gap-2 text-primary'>
-						<div className='p-1.5 bg-primary  rounded-md'>
-							<Database size={18} />
-						</div>
-						<h2 className='font-serif font-bold text-lg leading-none'>DM Console</h2>
-					</div>
-
-					{/* THEME TOGGLE BUTTON */}
-					<button
-						onClick={cycleTheme}
-						className='p-1.5 text-muted-foreground hover:bg-muted rounded-md transition-colors hover:text-foreground'
-						title={`Current Theme: ${theme}`}>
-						<ThemeIcon size={16} />
-					</button>
+		<div className='dm-shell flex h-dvh overflow-hidden bg-background text-foreground font-sans'>
+			<ConsolePanel panel={nav} label='Navigation' side='navigation'>
+				<div className='dm-heading'>
+					<svg
+						width='28'
+						height='32'
+						viewBox='0 0 36 40'
+						fill='none'
+						stroke='currentColor'
+						strokeWidth='1.5'
+						strokeLinejoin='round'
+						className='text-primary'>
+						<path d='M18 1 34 10 34 30 18 39 2 30 2 10Z M18 1V8L2 10 9 26 2 30M18 8 34 10 27 26 34 30M9 26 18 39 27 26 18 8 9 26Z' />
+					</svg>
+					<span className='font-serif font-bold text-lg'>DM Console</span>
 				</div>
-
-				{/* CAMPAIGN SWITCHER — change the active campaign without leaving the console */}
-				<div className='px-3 py-2 border-b border-border bg-muted/10'>
-					<label className='text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60'>Campaign</label>
-					<select
-						value={campaignId || ''}
-						onChange={handleCampaignChange}
-						className='mt-1 w-full text-xs bg-background border border-border rounded-md px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary'>
-						<option value=''>— Select campaign —</option>
+				<label className='dm-campaign'>
+					<img
+						src={
+							resolveImageUrl(campaigns.find((c) => String(c.id) === String(campaignId))?.attributes, 'background') ||
+							import.meta.env.BASE_URL + 'images/c02/locs/vraath_keep_header.webp'
+						}
+						alt=''
+					/>
+					<span>Campaign</span>
+					<select value={campaignId || ''} onChange={handleCampaignChange}>
+						<option value=''>Select campaign</option>
 						{campaigns.map((c) => (
 							<option key={c.id} value={c.id}>
 								{c.name}
 							</option>
 						))}
 					</select>
-				</div>
-
-				<nav className='flex-1 p-3 space-y-0.5 overflow-y-auto'>
+				</label>
+				<nav
+					onClick={(e) => {
+						if (e.target.closest('a')) nav.dismiss();
+					}}
+					className='flex-1 p-3 space-y-0.5 overflow-y-auto'>
 					<div className='px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60'>
 						System
 					</div>
@@ -140,6 +149,12 @@ export default function AdminLayout() {
 				</nav>
 
 				<div className='p-3 border-t border-border space-y-1'>
+					<button
+						onClick={cycleTheme}
+						className='flex items-center px-3 py-2 gap-2 text-sm text-muted-foreground capitalize hover:text-foreground'
+						title='Cycle theme'>
+						<ThemeIcon size={16} /> {theme} mode
+					</button>
 					{campaignId && (
 						<Link
 							to={routes.campaign.root(campaignId)}
@@ -155,13 +170,14 @@ export default function AdminLayout() {
 						<LogOut size={14} /> Sign Out
 					</button>
 				</div>
-			</aside>
-
-			{/* Main Content */}
-			<main className='flex-1 h-full overflow-y-auto custom-scrollba'>
-				<div className='mx-auto'>
-					<Outlet />
-				</div>
+			</ConsolePanel>
+			<main className='min-w-0 flex-1 h-full overflow-y-auto'>
+				{!nav.visible && !pathname.startsWith('/dm/manage/') && (
+					<button className='dm-tool' title='Open navigation' onClick={nav.open}>
+						<Menu size={18} />
+					</button>
+				)}
+				<Outlet context={nav} />
 			</main>
 		</div>
 	);
