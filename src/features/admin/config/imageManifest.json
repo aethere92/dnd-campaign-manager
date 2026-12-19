@@ -164,10 +164,32 @@
     ]
   },
   {
+    "category": "C03 > Arcs",
+    "path": "images/c03/arcs/",
+    "files": [
+      "shattered_underway_header.webp"
+    ]
+  },
+  {
     "category": "C03 > Chars",
     "path": "images/c03/chars/",
     "files": [
       "party_header.webp"
+    ]
+  },
+  {
+    "category": "C03 > Encounters",
+    "path": "images/c03/encounters/",
+    "files": [
+      "deep_roads_header.webp",
+      "deep_roads_map.webp",
+      "giant_bees_header.webp",
+      "giant_bees_map.webp",
+      "killing_fog_header.webp",
+      "killing_fog_map.webp",
+      "nalak_trials_map.webp",
+      "sealed_gate_header.webp",
+      "sealed_gate_map.webp"
     ]
   },
   {
