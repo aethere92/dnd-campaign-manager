@@ -24,6 +24,7 @@ export function useCampaignRoutes() {
 			campaignId,
 			dashboard: () => routes.campaign.dashboard(campaignId),
 			timeline: () => routes.campaign.timeline(campaignId),
+			book: (sessionId) => routes.campaign.book(campaignId, sessionId),
 			relationships: () => routes.campaign.relationships(campaignId),
 			atlas: (mapId) => routes.campaign.atlas(campaignId, mapId),
 			wikiList: (type) => routes.campaign.wikiList(campaignId, type),

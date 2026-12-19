@@ -35,7 +35,7 @@ export default function WikiLandingPage() {
 }
 function Collection({ type }) {
 	const nav = useOutletContext();
-	const { campaignId } = useCampaignRoutes();
+	const { campaignId, book } = useCampaignRoutes();
 	const { data: activeEntries = [] } = useQuery({
 		queryKey: ['activeEntries', campaignId, type],
 		queryFn: () => getActiveEntries(campaignId, type),
@@ -95,7 +95,7 @@ function Collection({ type }) {
 					</div>
 				</div>
 				{(geo || type === 'session') && (
-					<div className='cp-group'>
+					<div className='cp-group flex-wrap'>
 						{type === 'session' ? <BookOpen size={16} /> : <MapPin size={16} />}
 						<select aria-label='Filter by group' value={group} onChange={(e) => changeGroup(e.target.value)}>
 							<option value=''>{type === 'session' ? 'All arcs' : 'All areas'}</option>
@@ -106,6 +106,11 @@ function Collection({ type }) {
 							))}
 						</select>
 						{group && <button onClick={() => changeGroup('')}>Clear</button>}
+						{type === 'session' && (
+							<Link className="ml-auto inline-flex items-center gap-2 min-h-10 px-3 rounded-lg bg-primary/10 text-primary hover:bg-primary/20" to={book()}>
+								<BookOpen size={16} /> Read campaign
+							</Link>
+						)}
 					</div>
 				)}
 				{!!options.length && (

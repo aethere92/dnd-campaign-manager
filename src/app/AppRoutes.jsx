@@ -17,6 +17,7 @@ const GraphPage = lazy(() => import('@/features/graph/GraphPage'));
 const WikiLayout = lazy(() => import('@/features/wiki/WikiLayout'));
 const WikiDetailPage = lazy(() => import('@/features/wiki/pages/WikiDetailPage'));
 const WikiLandingPage = lazy(() => import('@/features/wiki/pages/WikiLandingPage'));
+const CampaignBook = lazy(() => import('@/features/book/CampaignBook'));
 
 // Admin Features
 const AdminLayout = lazy(() => import('@/features/admin/layouts/AdminLayout'));
@@ -63,6 +64,7 @@ export const AppRoutes = () => {
 
 				{/* Campaign-scoped application */}
 				<Route path={routePatterns.campaignScope} element={<CampaignScope />}>
+					<Route path={routePatterns.book} element={<CampaignBook />} />
 					<Route element={<MainLayout />}>
 						<Route index element={<DashboardPage />} />
 

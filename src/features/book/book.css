@@ -1,0 +1,372 @@
+﻿.bk {
+	--heading: 'Cinzel', Georgia, serif;
+	--gold: #a26b26;
+	--red: #792d20;
+	--page: #f6ebd0;
+	height: 100dvh;
+	overflow-y: auto;
+	scroll-padding-top: 62px;
+	background: radial-gradient(ellipse at top, #46332a, transparent 70%), #171311;
+	color: #362416;
+	scrollbar-color: #916b43 #201811;
+}
+.bk-tools {
+	height: 62px;
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	background: #1a1614;
+	color: #ebd9b8;
+	border-bottom: 1px solid #674e32;
+	font: 500 14px system-ui;
+}
+.bk-tools :is(a, label, button) {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 42px;
+	padding: 0 14px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+.bk-tools select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+.bk-tools :is(a, label, button):hover,
+.bk-tools label:focus-within,
+.bk-tools [aria-pressed='true'] {
+	background: #47352a;
+}
+.bk-tools button:first-of-type {
+	font: 22px Georgia;
+}
+.bk-tools button:last-child {
+	background: #e5bf7d;
+	color: #261c10;
+	font-weight: 650;
+}
+.bk-tools button:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+.bk-message {
+	text-align: center;
+	color: #ecd3ac;
+	padding: 15vh 0;
+}
+.bk-paper {
+	max-width: 900px;
+	margin: auto;
+	box-shadow: 0 0 70px #0009;
+	background:
+		linear-gradient(90deg, #ad73262b, transparent 7%, transparent 93%, #ad73262b),
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.56' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23744f21' filter='url(%23t)' opacity='.16' d='M0 0h260v260H0z'/%3E%3C/svg%3E")
+			var(--page);
+	font:
+		22px/1.53 'Crimson Pro Variable',
+		Georgia,
+		serif;
+	overflow-wrap: anywhere;
+}
+.bk-paper button {
+	cursor: pointer;
+}
+.bk-paper :is(h1, h2, h3, h4, h5, h6) {
+	color: var(--red);
+	font: 600 1.18em/1.3 var(--heading);
+	text-wrap: balance;
+}
+.bk-paper h2 {
+	text-align: center;
+	font-size: clamp(30px, 5vw, 47px);
+}
+.bk-flourish {
+	color: var(--gold);
+	width: 190px;
+	margin: 22px auto 0;
+}
+.bk-cover {
+	position: relative;
+	isolation: isolate;
+	background: #252326;
+	min-height: calc(100svh - 62px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 30svh 8% 6%;
+	text-align: center;
+	color: #f8dfac;
+}
+.bk-cover img,
+.bk-cover:before {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	z-index: -2;
+}
+.bk-cover:before {
+	content: '';
+	background: linear-gradient(#130e0b99, #130e0b38 38%, #130e0bbd 78%, #130e0bf2);
+	z-index: -1;
+}
+.bk-cover:after {
+	content: '';
+	position: absolute;
+	inset: 20px;
+	border: 4px double #f5cf8799;
+	pointer-events: none;
+}
+.bk-cover h1 {
+	color: #fff1cf;
+	font-size: clamp(34px, 8vw, 82px);
+	letter-spacing: 0.015em;
+	text-shadow:
+		0 3px 20px #000,
+		0 1px 5px #000;
+	margin-top: 18px;
+}
+.bk-rubric,
+.bk-cover button {
+	font: 600 15px/1.6 var(--heading);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+.bk-cover .bk-rubric {
+	margin-top: auto;
+	text-shadow: 0 1px 6px black;
+}
+.bk-cover .bk-flourish {
+	color: inherit;
+}
+.bk-cover button {
+	margin-top: auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 16px;
+}
+.bk-contents,
+.bk-prose {
+	margin: auto;
+	width: 80%;
+}
+.bk-contents {
+	padding: 9% 0;
+}
+.bk-contents h3 {
+	margin: 2em 0 0.6em;
+	border-bottom: 1px solid #a1734266;
+	padding-bottom: 0.3em;
+}
+.bk-contents a {
+	display: flex;
+	width: 100%;
+	text-align: left;
+	gap: 1em;
+	padding: 0.35em 0;
+	align-items: baseline;
+}
+.bk-contents a span {
+	font: 600 0.85em var(--heading);
+	color: var(--gold);
+}
+.bk-contents a:hover,
+.bk-prose a {
+	color: var(--red);
+	text-decoration: underline;
+}
+.bk-chapter {
+	text-align: left;
+	padding-bottom: 8%;
+}
+.bk-chapter header {
+	text-align: center;
+	padding: 0 0 1.5em;
+}
+.bk-landscape {
+	width: 100%;
+	aspect-ratio: 2.55;
+	object-fit: cover;
+	mask-image: linear-gradient(black 74%, transparent);
+}
+.bk-chapter .bk-rubric {
+	color: #885224;
+	padding: 2em 5% 0.75em;
+}
+.bk-chapter h2 {
+	padding: 0 6%;
+}
+.bk-large .bk-prose {
+	font-size: 1.2em;
+}
+.bk-prose :is(h1, h2, h3, h4, h5, h6) {
+	margin: 1.65em 0 0.55em;
+	font-size: 1.15em;
+	text-align: left;
+	padding: 0;
+}
+.bk-prose > :first-child {
+	margin-top: 0;
+}
+.bk-prose p {
+	margin: 0 0 0.85em;
+}
+.bk-prose > p:first-of-type:not(:has(.bk-plate))::first-letter {
+	float: left;
+	font: 600 3.5em/0.86 var(--heading);
+	color: var(--red);
+	padding: 0.09em 0.1em 0 0;
+}
+.bk-prose blockquote {
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid var(--gold);
+	font-style: italic;
+}
+.bk-prose ul,
+.bk-prose ol {
+	list-style: revert;
+	padding-left: 1.4em;
+	margin-bottom: 1em;
+}
+.bk-plate {
+	display: block;
+	text-align: center;
+	font: 600 0.8em var(--heading);
+	color: var(--red);
+	margin: 2em 0;
+}
+.bk-plate img {
+	width: 100%;
+	max-height: 14em;
+	object-fit: cover;
+	margin-bottom: 0.6em;
+	border: 3px double var(--gold);
+}
+@media (max-width: 600px) {
+	.bk-tools {
+		gap: 3px;
+		font-size: 13px;
+	}
+	.bk-tools :is(a, label, button) {
+		padding: 0 8px;
+		gap: 4px;
+	}
+	.bk-tools a span {
+		display: none;
+	}
+	.bk-paper {
+		font-size: 19px;
+	}
+	.bk-contents,
+	.bk-prose {
+		width: 88%;
+	}
+	.bk-rubric {
+		font-size: 12px;
+	}
+	.bk-cover:after {
+		inset: 12px;
+	}
+	.bk-landscape {
+		aspect-ratio: 1.8;
+	}
+}
+@page campaignBook {
+	size: A4;
+	margin: 18mm 19mm 20mm;
+	background: #f6ebd0;
+	@bottom-center {
+		content: '◆   ' counter(page) '   ◆';
+		color: #90592e;
+		font: 10pt Georgia;
+	}
+}
+@page campaignBook:first {
+	@bottom-center {
+		content: none;
+	}
+}
+@media print {
+	html:has(.bk),
+	body:has(.bk),
+	#root:has(.bk),
+	.bk {
+		height: auto !important;
+		overflow: visible !important;
+		background: #f6ebd0 !important;
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+	.bk {
+		page: campaignBook;
+	}
+	.bk .bk-tools,
+	.bk-cover button {
+		display: none;
+	}
+	.bk-paper {
+		max-width: none;
+		box-shadow: none;
+		background: none;
+		font-size: 13pt;
+		line-height: 1.38;
+	}
+	.bk-cover {
+		height: 255mm;
+		min-height: 0;
+		padding: 110mm 7% 0;
+	}
+	.bk-cover .bk-rubric {
+		margin-top: 0;
+	}
+	.bk-cover h1 {
+		font-size: 40pt;
+	}
+	.bk-contents,
+	.bk-paper > * + .bk-chapter {
+		break-before: page;
+	}
+	.bk-chapter,
+	.bk-contents {
+		padding: 0;
+	}
+	.bk-contents,
+	.bk-prose {
+		width: 100%;
+	}
+	.bk-large .bk-prose {
+		font-size: 1em;
+	}
+	.bk-chapter header,
+	.bk-plate,
+	.bk-contents > div {
+		break-inside: avoid;
+	}
+	.bk-paper :is(h1, h2, h3, h4, h5, h6),
+	.bk-chapter header {
+		break-after: avoid;
+	}
+	.bk-paper h2 {
+		font-size: 25pt;
+	}
+	.bk-prose p {
+		orphans: 3;
+		widows: 3;
+	}
+	.bk-chapter > .bk-flourish {
+		break-before: avoid;
+	}
+}

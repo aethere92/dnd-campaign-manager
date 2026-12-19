@@ -101,6 +101,7 @@ const subtitleFields = {
 };
 
 function Cover({ vm, session }) {
+	const routes = useCampaignRoutes();
 	const { title, imageUrl, avatarUrl, type, status, priority, extraTags } = vm.header;
 	const { icon: Icon, color, label } = getEntityConfig(type);
 	const dialog = useRef(null);
@@ -169,6 +170,9 @@ function Cover({ vm, session }) {
 								</time>
 							)}
 							{session?.arc_title && <span>{session.arc_title}</span>}
+							<Link className="inline-flex items-center gap-2 min-h-10 px-3 rounded-lg border border-current/30 hover:underline" to={routes.book(vm.raw.id)}>
+								<BookOpen size={16} /> Book mode
+							</Link>
 						</div>
 					) : (
 						description && <p>{description}</p>

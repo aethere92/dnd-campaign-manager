@@ -32,6 +32,7 @@ export const routes = {
 		root: (campaignId) => `/${CAMPAIGN_SEGMENT}/${campaignId}`,
 		dashboard: (campaignId) => `/${CAMPAIGN_SEGMENT}/${campaignId}`,
 		timeline: (campaignId) => `/${CAMPAIGN_SEGMENT}/${campaignId}/timeline`,
+		book: (campaignId, sessionId) => `/${CAMPAIGN_SEGMENT}/${campaignId}/book${sessionId ? '/' + sessionId : ''}`,
 		relationships: (campaignId) => `/${CAMPAIGN_SEGMENT}/${campaignId}/relationships`,
 
 		/** Without a mapId the atlas route resolves the campaign's own default. */
@@ -63,6 +64,7 @@ export const routes = {
 export const routePatterns = {
 	campaignScope: `/${CAMPAIGN_SEGMENT}/:campaignId`,
 	timeline: 'timeline',
+	book: 'book/:sessionId?',
 	relationships: 'relationships',
 	atlas: 'atlas',
 	atlasMap: 'atlas/:mapId',

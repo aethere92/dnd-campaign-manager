@@ -16,6 +16,8 @@
 		"backup": "node scripts/backup-db.mjs"
 	},
 	"dependencies": {
+		"@fontsource-variable/crimson-pro": "^5.3.1",
+		"@fontsource/cinzel": "^5.3.1",
 		"@supabase/supabase-js": "^2.87.1",
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.1.18",
