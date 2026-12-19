@@ -164,10 +164,20 @@
     ]
   },
   {
+    "category": "C03 > Chars",
+    "path": "images/c03/chars/",
+    "files": [
+      "party_header.webp"
+    ]
+  },
+  {
     "category": "C03 > Sessions",
     "path": "images/c03/sessions/",
     "files": [
-      "s01_header.webp"
+      "s01_header.webp",
+      "s02_header.webp",
+      "s03_header.webp",
+      "s04_header.webp"
     ]
   },
   {
