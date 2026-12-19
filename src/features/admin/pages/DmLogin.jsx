@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Shield, Loader2, AlertCircle } from 'lucide-react';
 import { setDmPassword, clearDmPassword } from '@/shared/api/dmSession';
 import { verifyDmPassword } from '@/features/campaign/api/campaignService';
@@ -12,12 +12,12 @@ import Button from '@/shared/components/ui/Button';
  * There is no password stored in the app to compare against — the only
  * authoritative copy lives in the database (check_dm_password()). So this stashes
  * whatever is typed into the session, then confirms it by attempting a harmless
- * no-op write (verifyDmPassword). If the database accepts it, we proceed to the
- * campaign picker; if not, we clear it and show an error. The password is never
+ * no-op write (verifyDmPassword). If the database accepts it, we resume the requested page; if not, we clear it and show an error. The password is never
  * bundled and never leaves this browser except as the request header.
  */
 export default function DmLogin() {
 	const navigate = useNavigate();
+	const { state } = useLocation();
 	const [password, setPassword] = useState('');
 	const [checking, setChecking] = useState(false);
 	const [error, setError] = useState('');
@@ -36,9 +36,7 @@ export default function DmLogin() {
 		try {
 			const ok = await verifyDmPassword();
 			if (ok) {
-				// Land on campaign selection, as requested; the DM console's own
-				// switcher takes over from there.
-				navigate(routes.selectCampaign());
+				navigate(state?.destination || routes.admin.root(), { replace: true, state: state?.editor });
 			} else {
 				clearDmPassword();
 				setError('Incorrect password.');
@@ -96,6 +94,19 @@ export default function DmLogin() {
 						'Sign In'
 					)}
 				</Button>
+				<button
+					type='button'
+					className='text-sm text-muted-foreground hover:text-primary min-h-10'
+					disabled={checking}
+					onClick={() =>
+						navigate(
+							state?.editor?.origin ||
+								(state?.destination?.startsWith('/c/') ? state.destination : routes.selectCampaign()),
+							{ replace: true }
+						)
+					}>
+					Cancel
+				</button>
 			</form>
 		</div>
 	);

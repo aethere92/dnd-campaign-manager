@@ -46,6 +46,7 @@ export default function EditorWorkspace({
 	dirty,
 	saving,
 	save,
+	saveAndReturn,
 	reset,
 	children,
 }) {
@@ -123,14 +124,25 @@ export default function EditorWorkspace({
 					</span>
 					{!inspector.visible && <Tool icon={PanelRightOpen} title='Inspector' onClick={inspector.open} />}
 					<div className='dm-actions'>
-						<span aria-live='polite' className={dirty ? 'text-primary' : 'text-muted-foreground'}>
-							{dirty ? 'Unsaved changes' : id ? 'Saved' : 'New entry'}
-						</span>
-						<Tool icon={RotateCcw} title='Reset changes' onClick={reset} />
-						<button className='dm-save' type='button' onClick={save} disabled={saving}>
-							<Check size={16} />
-							{saving ? 'Saving…' : 'Save'}
-						</button>
+						{activeTab === 'events' ? (
+							<span className='text-muted-foreground text-xs'>Save events in their own editor</span>
+						) : (
+							<>
+								<span aria-live='polite' className={dirty ? 'text-primary' : 'text-muted-foreground'}>
+									{dirty ? 'Unsaved changes' : id ? 'Saved' : 'New entry'}
+								</span>
+								<Tool icon={RotateCcw} title='Reset changes' onClick={reset} />
+								<button className='dm-save' type='button' onClick={save} disabled={saving}>
+									<Check size={16} />
+									{saving ? 'Saving…' : 'Save'}
+								</button>
+								{saveAndReturn && (
+									<button className='dm-save' type='button' onClick={saveAndReturn} disabled={saving}>
+										Save &amp; Return
+									</button>
+								)}
+							</>
+						)}
 					</div>
 				</header>
 				<div ref={scroller} className='dm-scroll'>

@@ -1,7 +1,8 @@
+import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useParams } from 'react-router-dom';
-import { Edit3, X, Maximize2 } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { X, Maximize2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import EntityIcon from '@/domain/entity/components/EntityIcon';
 import EntityBadge from '@/domain/entity/components/EntityBadge';
@@ -43,7 +44,6 @@ export const EntityHeader = ({ data }) => {
 	const { title, subtitle, typeLabel, imageUrl, avatarUrl, status, priority, extraTags, type } = data;
 	const { entityId } = useParams();
 	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-	const isDev = import.meta.env.DEV;
 
 	const noImageStyle = !imageUrl
 		? {
@@ -79,17 +79,12 @@ export const EntityHeader = ({ data }) => {
 					</>
 				)}
 
-				{isDev && entityId && (
-					<div
-						className='absolute top-4 right-4 z-30 animate-in fade-in slide-in-from-right-2 duration-500'
-						onClick={(e) => e.stopPropagation()}>
-						<Link
-							to={`/dm/manage/${typeLabel.toLowerCase()}/${entityId}`}
-							className='flex items-center gap-2 px-3 py-1.5 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg text-muted-foreground hover:text-primary hover:border-primary transition-all group/edit'>
-							<Edit3 size={14} className='group-hover/edit:scale-110 transition-transform' />
-							<span className='text-[10px] font-bold uppercase tracking-tight'>Quick Edit</span>
-						</Link>
-					</div>
+				{entityId && (
+					<DmEditLink
+						type={type || typeLabel.toLowerCase()}
+						id={entityId}
+						className='absolute top-4 right-4 z-30 bg-background px-3 min-h-10 border border-border'
+					/>
 				)}
 
 				<div

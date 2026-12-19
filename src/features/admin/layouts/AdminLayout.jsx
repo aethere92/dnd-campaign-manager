@@ -53,7 +53,7 @@ export default function AdminLayout() {
 	const { theme, cycleTheme } = useTheme(); // Use cycleTheme
 	const navigate = useNavigate();
 	const nav = useConsolePanel('(max-width: 1000px)');
-	const { pathname } = useLocation();
+	const { pathname, state } = useLocation();
 
 	// Campaign list for the in-console switcher. Same cache key as everywhere else.
 	const { data: campaigns = [] } = useQuery({ queryKey: ['campaigns'], queryFn: getCampaigns });
@@ -63,14 +63,12 @@ export default function AdminLayout() {
 	const handleCampaignChange = (e) => {
 		const value = e.target.value;
 		setCampaignId(value || null);
+		navigate(routes.admin.root(), { replace: true });
 	};
 
-	// Sign out clears the DM password from the session (the header stops being
-	// sent, so writes revert to being rejected) and returns to the login screen.
 	const handleSignOut = () => {
 		clearDmPassword();
-		setCampaignId(null);
-		navigate(routes.admin.login());
+		navigate(campaignId ? routes.campaign.root(campaignId) : routes.selectCampaign(), { replace: true });
 	};
 
 	// A lookup, not a component. Declaring a component inside a render body makes
@@ -157,17 +155,17 @@ export default function AdminLayout() {
 					</button>
 					{campaignId && (
 						<Link
-							to={routes.campaign.root(campaignId)}
+							to={state?.origin || routes.campaign.root(campaignId)}
 							className='flex items-center gap-2 w-full px-3 py-2 text-xs font-bold uppercase tracking-wide text-emerald-700 hover:bg-emerald-500/10 rounded-md transition-colors dark:text-emerald-400 dark:hover:bg-emerald-900/20'
 							title={`Return to Campaign ID: ${campaignId}`}>
-							<Play size={14} /> Enter Campaign
+							<Play size={14} /> {state?.origin ? 'Return without saving' : 'Enter Campaign'}
 						</Link>
 					)}
 
 					<button
 						onClick={handleSignOut}
 						className='flex items-center gap-2 w-full px-3 py-2 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-red-600 hover:bg-red-500/10 rounded-md transition-colors text-left dark:hover:text-red-400 dark:hover:bg-red-900/20'>
-						<LogOut size={14} /> Sign Out
+						<LogOut size={14} /> Exit DM Mode
 					</button>
 				</div>
 			</ConsolePanel>

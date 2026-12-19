@@ -1,3 +1,4 @@
+import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -110,6 +111,7 @@ export function GraphIndex({
 				</span>
 				<ArrowUpRight size={17} />
 			</Link>
+			<DmEditLink type={focus.type} id={focus.id} graphMode='focus' className='min-h-10 mx-3' />
 			<label className='cn-search'>
 				<ListFilter />
 				<select aria-label='Connection type' value={filter} onChange={(e) => changeFilter(e.target.value)}>

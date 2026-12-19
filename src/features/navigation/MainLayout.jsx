@@ -1,3 +1,4 @@
+import { isDmAuthenticated } from '@/shared/api/dmSession';
 import { useState } from 'react';
 import { useCampaignPins } from './hooks/useCampaignPins';
 import './navigation.css';
@@ -5,7 +6,6 @@ import { Outlet } from 'react-router-dom';
 import { Menu, Search } from 'lucide-react';
 import { useMainLayout } from '@/features/navigation/hooks/useMainLayout';
 import { Sidebar } from './components/Sidebar';
-import DevAdminButton from '@/shared/components/ui/DevAdminButton';
 import Breadcrumbs from '@/shared/components/ui/Breadcrumbs';
 import GlobalSearch from '@/features/search/GlobalSearch';
 import { SearchProvider, useSearch } from '@/features/search/SearchContext';
@@ -24,6 +24,9 @@ const MobileHeaderActions = ({ vm, setSlot }) => {
 
 			<h1 className='text-base font-serif font-bold truncate min-w-0 flex-1'>{vm.campaign?.name || 'Campaign'}</h1>
 
+			{isDmAuthenticated() && (
+				<span className='text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded'>DM</span>
+			)}
 			<button
 				onClick={openSearch}
 				className='p-2.5 text-muted-foreground hover:bg-muted rounded-full active:scale-95 transition-transform'
@@ -62,8 +65,6 @@ function CampaignLayout({ vm }) {
 					<div className='flex-1 overflow-hidden relative w-full'>
 						<Outlet context={{ indexSlot, pins }} />
 					</div>
-
-					<DevAdminButton />
 				</main>
 
 				<GlobalSearch />

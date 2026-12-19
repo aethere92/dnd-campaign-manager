@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { invalidateEntityData } from '@/features/admin/api/invalidateEntityData';
 import { Plus, Trash2, Edit2, Save, X, Calendar } from 'lucide-react';
 import { upsertSessionEvent, fetchSessionEventsWithRelationships } from '@/features/admin/api/adminService';
 import { ADMIN_SECTION_CLASS, ADMIN_HEADER_CLASS, ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from './AdminFormStyles';
@@ -23,7 +26,10 @@ const EVENT_TYPES = [
 	'special_event',
 ];
 
-export default function SessionEventManager({ sessionId }) {
+export default function SessionEventManager({ sessionId, eventId, onReturn }) {
+	const opened = useRef(null);
+	const client = useQueryClient();
+	const [saving, setSaving] = useState(false);
 	// Shared inline-CRUD plumbing (fetch / draft / edit / save / delete).
 	const {
 		rows: events,
@@ -53,11 +59,28 @@ export default function SessionEventManager({ sessionId }) {
 		}),
 	});
 
-	const handleSave = async () => {
+	useEffect(() => {
+		if (!eventId || opened.current === eventId) return;
+		const match = events.find((event) => event.id === eventId);
+		if (match) {
+			opened.current = eventId;
+			startEdit(match);
+		}
+	}, [events, eventId, startEdit]);
+	useEffect(() => {
+		if (editingId && editingId === eventId)
+			document.getElementById('edit-' + eventId)?.scrollIntoView({ block: 'center' });
+	}, [editingId, eventId]);
+	const handleSave = async (goBack = false) => {
+		setSaving(true);
 		try {
 			await save();
+			await invalidateEntityData(client);
+			if (goBack) onReturn();
 		} catch (e) {
 			alert('Error saving event: ' + e.message);
+		} finally {
+			setSaving(false);
 		}
 	};
 
@@ -91,7 +114,7 @@ export default function SessionEventManager({ sessionId }) {
 				)}
 
 				{events.map((evt) => (
-					<div key={evt.id} className='group'>
+					<div id={'edit-' + evt.id} key={evt.id} className='group'>
 						{editingId === evt.id ? (
 							/* --- EDIT MODE --- */
 							<div className='bg-muted/30 border border-primary/20 rounded-lg p-4 space-y-4 animate-in fade-in'>
@@ -142,13 +165,18 @@ export default function SessionEventManager({ sessionId }) {
 
 								<EventTagger eventId={evt.id} />
 
-								<div className='flex justify-end gap-3 border-t border-border/50 pt-3'>
+								<div className='flex flex-wrap justify-end gap-3 border-t border-border/50 pt-3'>
 									<Button onClick={cancelEdit} variant='ghost' icon={X}>
 										Cancel
 									</Button>
-									<Button onClick={handleSave} variant='primary' icon={Save}>
+									<Button disabled={saving} onClick={() => handleSave()} variant='primary' icon={Save}>
 										Save Changes
 									</Button>
+									{onReturn && (
+										<Button disabled={saving} onClick={() => handleSave(true)} variant='primary'>
+											Save &amp; Return
+										</Button>
+									)}
 								</div>
 							</div>
 						) : (

@@ -1,4 +1,5 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { useCampaign } from '@/features/campaign/CampaignContext';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { isDmAuthenticated } from '@/shared/api/dmSession';
 import { routes } from '@/app/routes';
 
@@ -12,8 +13,19 @@ import { routes } from '@/app/routes';
  * the next navigation.
  */
 export const DmGuard = () => {
+	const location = useLocation();
+	const { campaignId } = useCampaign();
 	if (!isDmAuthenticated()) {
-		return <Navigate to={routes.admin.login()} replace />;
+		return (
+			<Navigate
+				to={routes.admin.login()}
+				state={{ destination: location.pathname + location.search + location.hash, editor: location.state }}
+				replace
+			/>
+		);
+	}
+	if (!campaignId && location.pathname === routes.admin.root()) {
+		return <Navigate to={routes.selectCampaign()} state={{ chooseForConsole: true }} replace />;
 	}
 	return <Outlet />;
 };

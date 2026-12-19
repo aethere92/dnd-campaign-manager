@@ -215,6 +215,7 @@
 	font-weight: 600;
 }
 .dm-save {
+	white-space: nowrap;
 	height: 35px;
 	padding: 0 14px;
 	font-size: 13px;
@@ -851,6 +852,20 @@
 	}
 }
 @media (max-width: 480px) {
+	.dm-actions:has(.dm-save + .dm-save) {
+		justify-content: flex-end;
+		padding-inline: 8px;
+	}
+	.dm-actions:has(.dm-save + .dm-save) span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.dm-actions .dm-save {
+		padding-inline: 12px;
+	}
 	.dm-dialog-body {
 		padding: 15px;
 	}

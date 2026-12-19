@@ -164,6 +164,13 @@
     ]
   },
   {
+    "category": "C03 > Sessions",
+    "path": "images/c03/sessions/",
+    "files": [
+      "s01_header.webp"
+    ]
+  },
+  {
     "category": "Global > Backgrounds",
     "path": "images/global/backgrounds/",
     "files": [

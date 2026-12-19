@@ -1,5 +1,6 @@
+import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { useState, useRef, useMemo, useLayoutEffect, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
 	Orbit,
 	Network,
@@ -110,9 +111,10 @@ export default function CampaignNetwork({ nodes, edges, onFocus, active }) {
 		routes = useCampaignRoutes();
 	const layout = useMemo(() => networkLayout(nodes, edges), [nodes, edges]);
 	const { nodes: entries, adj, present } = layout;
+	const { state } = useLocation();
 	const [mode, setMode] = useState(0),
 		[kind, setKind] = useState(-1),
-		[path, setPath] = useState([]),
+		[path, setPath] = useState(state?.graphMode === 'network' ? [state.entryId] : []),
 		[query, setQuery] = useState('');
 	const input = useRef(null);
 	const pick = path.length ? entries.findIndex((n) => n.id === path.at(-1)) : -1,
@@ -249,7 +251,8 @@ export default function CampaignNetwork({ nodes, edges, onFocus, active }) {
 									<h2>{selected.label}</h2>
 								</div>
 							</div>
-							<div className='wg-actions'>
+							<div className='wg-actions flex-wrap'>
+								{selected.t <= 8 && <DmEditLink type={selected.type} id={selected.id} graphMode='network' />}
 								{selected.t === 8 ? (
 									<Link to={routes.timeline()}>
 										Timeline <ArrowUpRight />

@@ -1,9 +1,10 @@
+import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { useMemo, memo } from 'react';
 import { clsx } from 'clsx';
 import SmartMarkdown from '@/features/smart-text/SmartMarkdown';
 import { Diamond } from 'lucide-react';
 
-export const TimelineEvent = memo(({ event, id }) => {
+export const TimelineEvent = memo(({ event, id, sessionId }) => {
 	const { Icon, container } = event.style;
 
 	const groupedTags = useMemo(() => {
@@ -32,6 +33,7 @@ export const TimelineEvent = memo(({ event, id }) => {
 			<div id={id} className='flex-1 -mt-1 pb-2 min-w-0'>
 				<h4 className='text-sm font-bold text-foreground/80 mb-1 flex flex-wrap items-center gap-2'>
 					<span className='mr-auto'>{event.title}</span>
+					{sessionId && <DmEditLink type='session' id={sessionId} eventId={id} compact className='min-h-9 w-9' />}
 					{/* <span className='text-[9px] font-normal uppercase tracking-wider text-foreground border border-border px-1.5 rounded-sm bg-muted whitespace-nowrap'>
 						{event.typeLabel}
 					</span> */}

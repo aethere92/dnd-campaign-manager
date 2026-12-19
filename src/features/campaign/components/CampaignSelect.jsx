@@ -1,4 +1,5 @@
-﻿import { useCampaignSelection } from '@/features/campaign/hooks/useCampaignSelection';
+﻿import { DmAccess } from '@/shared/components/ui/DmAccess';
+import { useCampaignSelection } from '@/features/campaign/hooks/useCampaignSelection';
 import { CampaignCard } from './CampaignCard';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -6,7 +7,7 @@ import './campaign-select.css';
 
 export default function CampaignSelect() {
 	useTheme();
-	const { campaigns, isLoading, selectCampaign, isError, retry } = useCampaignSelection();
+	const { chooseForConsole, campaigns, isLoading, selectCampaign, isError, retry } = useCampaignSelection();
 	return (
 		<main className='realm-picker custom-scrollbar'>
 			<div className='realm-sky' aria-hidden='true'>
@@ -24,7 +25,7 @@ export default function CampaignSelect() {
 						</svg>
 						<img src={import.meta.env.BASE_URL + 'logo_detailed.png'} alt='' />
 					</div>
-					<h1>Choose your campaign</h1>
+					<h1>{chooseForConsole ? 'Choose a campaign to manage' : 'Choose your campaign'}</h1>
 				</header>
 				{isLoading ? (
 					<LoadingSpinner size='lg' text='Opening the archives…' />
@@ -41,6 +42,7 @@ export default function CampaignSelect() {
 				) : (
 					<p>No campaigns in the library yet.</p>
 				)}
+				<DmAccess picker choosing={chooseForConsole} />
 			</div>
 		</main>
 	);

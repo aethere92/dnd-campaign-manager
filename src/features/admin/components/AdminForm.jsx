@@ -1,3 +1,5 @@
+import { useLocation, useNavigate } from 'react-router-dom';
+import { routes } from '@/app/routes';
 import { useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
@@ -29,12 +31,17 @@ import CharacterStatsModal, { AbilityScores } from './CharacterStatsModal';
 
 export default function AdminForm({ type, id, nav, library, entries }) {
 	const strategy = getStrategy(type);
-	const { campaignId } = useCampaign();
+	const { campaignId, setCampaignId } = useCampaign();
 	const queryClient = useQueryClient();
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
 	const [mapKeys, setMapKeys] = useState([]);
-	const [activeTab, setActiveTab] = useState('details');
+	const navigate = useNavigate();
+	const { state } = useLocation();
+	const eventId = type === 'session' && id ? state?.eventId : null;
+	const [activeTab, setActiveTab] = useState(eventId ? 'events' : 'details');
+	const returnToPage = () =>
+		navigate(state.origin, { replace: true, state: { eventId, graphMode: state.graphMode, entryId: state.entryId } });
 	const [showStatsModal, setShowStatsModal] = useState(false);
 
 	const tabs = getTabsForType(type, id);
@@ -57,12 +64,8 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 	const setValue = (path, value, options = {}) => setFormValue(path, value, { shouldDirty: true, ...options });
 	const { fields, append, remove, update } = useFieldArray({ control, name: 'customAttributes' });
 
-	// Reset to details tab when entity changes
 	useEffect(() => {
-		setActiveTab('details');
-	}, [type, id]);
-
-	useEffect(() => {
+		let current = true;
 		const loadEntity = async () => {
 			setIsLoading(true);
 			try {
@@ -72,6 +75,8 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 					return;
 				}
 				const rawData = await fetchRawEntity(type, id);
+				if (!current) return;
+				if (type !== 'campaign' && rawData.campaign_id) setCampaignId(rawData.campaign_id);
 
 				const definedKeys = strategy.defaultAttributes.map((a) => a.key);
 				const standardAttrs = {};
@@ -126,7 +131,10 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 			}
 		};
 		loadEntity();
-	}, [type, id, reset, strategy]);
+		return () => {
+			current = false;
+		};
+	}, [type, id, reset, strategy, setCampaignId]);
 
 	useEffect(() => {
 		if (type === 'map' && campaignId) {
@@ -136,7 +144,7 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 		}
 	}, [type, campaignId]);
 
-	const onSubmit = async (data) => {
+	const onSubmit = async (data, returnAfterSave = false) => {
 		if (!campaignId && type !== 'campaign') {
 			alert('No Campaign Selected!');
 			return;
@@ -174,14 +182,17 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 
 		setIsSaving(true);
 		try {
+			let created;
 			if (id) {
 				await updateEntity(type, id, payload);
 				reset(data, { keepValues: true });
 			} else {
-				await createEntity(type, { ...payload, campaign_id: campaignId });
+				created = await createEntity(type, { ...payload, campaign_id: campaignId });
 				if (!id) reset();
 			}
 			await invalidateEntityData(queryClient);
+			if (returnAfterSave) returnToPage();
+			else if (created?.id) navigate(routes.admin.manage(type, created.id), { replace: true, state });
 		} catch (error) {
 			alert(`Error: ${error.message}`);
 		} finally {
@@ -251,7 +262,17 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 			control={control}
 			dirty={isDirty}
 			saving={isSaving}
-			save={handleSubmit(onSubmit, () => setActiveTab('details'))}
+			save={handleSubmit(
+				(data) => onSubmit(data),
+				() => setActiveTab('details')
+			)}
+			saveAndReturn={
+				state?.origin &&
+				handleSubmit(
+					(data) => onSubmit(data, true),
+					() => setActiveTab('details')
+				)
+			}
 			reset={() => reset()}
 			tabs={tabs}
 			activeTab={activeTab}
@@ -405,7 +426,11 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 			)}
 			{type === 'session' && id && (
 				<div hidden={activeTab !== 'events'}>
-					<SessionEventManager sessionId={id} />
+					<SessionEventManager
+						sessionId={id}
+						eventId={eventId}
+						onReturn={state?.origin && !isDirty ? returnToPage : undefined}
+					/>
 				</div>
 			)}
 			{type === 'character' && (

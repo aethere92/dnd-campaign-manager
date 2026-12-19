@@ -1,3 +1,4 @@
+import { DmAccess } from '@/shared/components/ui/DmAccess';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { useState } from 'react';
 import { PanelLeftOpen, Search } from 'lucide-react';
@@ -48,6 +49,7 @@ export const Sidebar = ({ vm, pins }) => {
 				}}
 			/>
 			<SidebarNav items={items} bookmarks={bookmarks} togglePin={pins.toggle} onNavigate={navigateTo} />
+			<DmAccess />
 			<SidebarFooter {...theme} onSwitch={onSwitchCampaign} />
 		</div>
 	);

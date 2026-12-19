@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Network, Undo2 } from 'lucide-react';
 import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
 import { getEntityConfig } from '@/domain/entity/config/entityConfig';
@@ -36,10 +36,13 @@ export default function GraphPage() {
 	const { map } = useEntityIndex();
 	const [highlight, mark] = useState(null);
 	const r = useCampaignRoutes();
-	const [stack, setStack] = useState([]),
+	const { state } = useLocation();
+	const [stack, setStack] = useState(
+			state?.graphMode === 'focus' ? [{ id: state.entryId, page: 0, filter: '', shown: [] }] : []
+		),
 		[query, search] = useState(''),
 		[page, turn] = useState(0),
-		[full, zoom] = useState(true),
+		[full, zoom] = useState(state?.graphMode !== 'focus'),
 		[filter, setFilter] = useState('');
 	const nodes = useMemo(
 		() =>

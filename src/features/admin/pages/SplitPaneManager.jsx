@@ -277,7 +277,7 @@ export default function SplitPaneManager() {
 			</ConsolePanel>
 			<AdminForm
 				entries={allEntities || []}
-				key={`${normalizedType}-${id || 'new'}`}
+				key={`${campaignId}-${normalizedType}-${id || 'new'}`}
 				type={normalizedType}
 				id={id}
 				nav={nav}

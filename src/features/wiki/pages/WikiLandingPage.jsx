@@ -1,3 +1,4 @@
+import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { getActiveEntries } from '@/features/wiki/api/activeEntries';
 import { useState, useRef, useLayoutEffect } from 'react';
 import { Link, useParams, useOutletContext } from 'react-router-dom';
@@ -75,6 +76,7 @@ function Collection({ type }) {
 						<Icon color={color} />
 						{type === 'session' ? 'Chronicles' : labelPlural}
 						<em>{shown.reduce((sum, g) => sum + g.items.length, 0)}</em>
+						<DmEditLink type={type} className='min-h-10 px-2 border border-border' />
 					</h1>
 					<div className='cp-controls'>
 						<CollectionSearch label={'Search ' + labelPlural.toLowerCase()} value={nav.search} update={nav.setSearch} />

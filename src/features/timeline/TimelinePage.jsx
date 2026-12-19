@@ -1,5 +1,5 @@
-import { useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
 	BookOpen,
 	Calendar,
@@ -84,7 +84,8 @@ function Session({ item, toggle }) {
 			)}
 			{!!events.length && (
 				<div id={'events-' + item.id} className='ht-events' hidden={!isExpanded}>
-					{isExpanded && events.map((event) => <TimelineEvent key={event.id} event={event} id={event.id} />)}
+					{isExpanded &&
+						events.map((event) => <TimelineEvent sessionId={item.id} key={event.id} event={event} id={event.id} />)}
 				</div>
 			)}
 		</section>
@@ -96,6 +97,10 @@ export default function TimelinePage() {
 		useTimeline();
 	const { entities: locations } = useEntityFetching('location');
 	const scroll = useRef(null);
+	const { state } = useLocation();
+	useEffect(() => {
+		if (!isLoading && state?.eventId) document.getElementById(state.eventId)?.scrollIntoView({ block: 'center' });
+	}, [isLoading, state]);
 	const toc = useMemo(
 		() =>
 			timelineItems.flatMap((item) => {

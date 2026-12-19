@@ -1,3 +1,4 @@
+import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { useRef, useState, useLayoutEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -11,7 +12,6 @@ import {
 	List,
 	Maximize2,
 	Network,
-	PenLine,
 	Shield,
 	User,
 	Wind,
@@ -124,11 +124,7 @@ function Cover({ vm, session }) {
 				<Breadcrumbs />
 			</div>
 			<div className='ed-tools'>
-				{import.meta.env.DEV && (
-					<Link to={'/dm/manage/' + type + '/' + vm.raw.id} aria-label='Quick edit' title='Quick edit'>
-						<PenLine size={15} />
-					</Link>
-				)}
+				<DmEditLink type={type} id={vm.raw.id} compact />
 				{art && (
 					<button onClick={() => dialog.current.showModal()} aria-label='View artwork'>
 						<Maximize2 size={15} />
