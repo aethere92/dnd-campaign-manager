@@ -18,10 +18,10 @@ export default function EncounterNarrativeManager({ timeline = [], onChange }) {
 
 	const handleAddNew = () => {
 		const lastEvent = timeline[timeline.length - 1];
-		const nextRound = lastEvent ? lastEvent.round : 1;
+		const group = lastEvent?.phase ? { phase: lastEvent.phase } : { round: lastEvent?.round || 1 };
 		const nextOrder = lastEvent ? lastEvent.order + 1 : 1;
 
-		const newEvent = { round: nextRound, order: nextOrder, description: '' };
+		const newEvent = { ...group, order: nextOrder, description: '' };
 		const newList = [...timeline, newEvent];
 		onChange(newList);
 		setEditingIndex(newList.length - 1);
@@ -38,6 +38,7 @@ export default function EncounterNarrativeManager({ timeline = [], onChange }) {
 		newList[editingIndex] = formData;
 		// Ensure items remain correctly ordered when saved
 		newList.sort((a, b) => {
+			if (a.phase || b.phase) return a.phase && b.phase ? a.order - b.order : a.phase ? 1 : -1;
 			if (a.round !== b.round) return a.round - b.round;
 			return a.order - b.order;
 		});
@@ -51,10 +52,11 @@ export default function EncounterNarrativeManager({ timeline = [], onChange }) {
 		onChange(newList);
 	};
 
-	// Group by round strictly for the UI rendering
+	// Named phases follow numbered rounds when exact turn boundaries are unknown.
 	const grouped = timeline.reduce((acc, curr, idx) => {
-		if (!acc[curr.round]) acc[curr.round] = [];
-		acc[curr.round].push({ ...curr, originalIndex: idx });
+		const key = curr.phase ? 'phase:' + curr.phase : curr.round;
+		if (!acc[key]) acc[key] = [];
+		acc[key].push({ ...curr, originalIndex: idx });
 		return acc;
 	}, {});
 
@@ -78,7 +80,7 @@ export default function EncounterNarrativeManager({ timeline = [], onChange }) {
 				{Object.entries(grouped).map(([roundNum, events]) => (
 					<div key={roundNum} className='space-y-3'>
 						<h4 className='text-[10px] font-bold uppercase tracking-widest text-muted-foreground border-b border-border pb-1'>
-							Round {roundNum}
+							{events[0].phase || `Round ${roundNum}`}
 						</h4>
 
 						{events.map((evt) => (
@@ -88,15 +90,29 @@ export default function EncounterNarrativeManager({ timeline = [], onChange }) {
 										ref={editorRef}
 										className='bg-muted/30 border border-primary/30 rounded-lg p-4 space-y-4 animate-in fade-in shadow-sm'>
 										<div className='flex gap-4'>
-											<div className='w-20'>
-												<label className={ADMIN_LABEL_CLASS}>Round</label>
-												<input
-													type='number'
-													className={ADMIN_INPUT_CLASS}
-													value={formData.round || ''}
-													onChange={(e) => setFormData({ ...formData, round: parseInt(e.target.value) || 1 })}
-												/>
-											</div>
+											{formData.phase ? (
+												<div className='flex-1'>
+													<label className={ADMIN_LABEL_CLASS}>Phase</label>
+													<select
+														className={ADMIN_INPUT_CLASS}
+														value={formData.phase}
+														onChange={(e) => setFormData({ ...formData, phase: e.target.value })}>
+														{[...new Set(timeline.map((item) => item.phase).filter(Boolean))].map((phase) => (
+															<option key={phase}>{phase}</option>
+														))}
+													</select>
+												</div>
+											) : (
+												<div className='w-20'>
+													<label className={ADMIN_LABEL_CLASS}>Round</label>
+													<input
+														type='number'
+														className={ADMIN_INPUT_CLASS}
+														value={formData.round || ''}
+														onChange={(e) => setFormData({ ...formData, round: parseInt(e.target.value) || 1 })}
+													/>
+												</div>
+											)}
 											<div className='w-20'>
 												<label className={ADMIN_LABEL_CLASS}>Order</label>
 												<input

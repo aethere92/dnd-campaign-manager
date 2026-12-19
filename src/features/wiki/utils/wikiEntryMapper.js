@@ -105,7 +105,7 @@ export const transformWikiEntry = (data, type, additionalData = {}) => {
 		if (additionalData.timeline) {
 			const narrativeTimeline = {};
 			additionalData.timeline.forEach((item) => {
-				const round = item.round || 1;
+				const round = item.phase ? 'phase:' + item.phase : item.round || 1;
 				if (!narrativeTimeline[round]) narrativeTimeline[round] = [];
 				narrativeTimeline[round].push(item);
 			});

@@ -18,7 +18,9 @@ export const EncounterNarrativeTimeline = ({ timeline }) => {
 					<div key={roundNum}>
 						{/* Round Header */}
 						<div className='bg-muted/80 border-b border-border px-4 py-2 flex items-center justify-between'>
-							<span className='text-sm font-serif font-bold text-foreground'>Round {roundNum}</span>
+							<span className='text-sm font-serif font-bold text-foreground'>
+								{events[0].phase || `Round ${roundNum}`}
+							</span>
 							<span className='text-[10px] font-bold uppercase text-muted-foreground tracking-wider'>
 								{events.length} {events.length === 1 ? 'Event' : 'Events'}
 							</span>

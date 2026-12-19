@@ -30,6 +30,7 @@ function Flourish() {
 }
 
 function Chapter({ row, art }) {
+	const level = row.attributes?.level_up || row.attributes?.['Level Up'];
 	const banner = resolveImageUrl(row.attributes, 'background');
 	return (
 		<article id={row.session_id} className='bk-chapter'>
@@ -59,6 +60,9 @@ function Chapter({ row, art }) {
 					{row.session_narrative?.trim() || '*This chapter has yet to be written.*'}
 				</Markdown>
 			</div>
+			{level && (
+				<footer className='bk-rubric text-center break-before-avoid'>The party has reached Level {level}.</footer>
+			)}
 			<Flourish />
 		</article>
 	);
