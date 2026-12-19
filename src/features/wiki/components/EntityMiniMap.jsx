@@ -27,12 +27,15 @@ import { MapOverlays } from '@/features/atlas/components/layers/MapOverlays';
 const MapController = ({ bounds, flyToTarget }) => {
 	const map = useMap();
 
-	// Initial Fit
+	// Refit when the panel changes size, including fullscreen and sidebar changes.
 	useEffect(() => {
-		if (bounds && map) {
-			map.invalidateSize();
-			map.fitBounds(bounds, { padding: [20, 20], animate: false });
-		}
+		const observer = new ResizeObserver(([entry]) => {
+			if (!entry.contentRect.width || !entry.contentRect.height) return;
+			map.invalidateSize({ pan: false });
+			map.fitBounds(bounds, { animate: false });
+		});
+		observer.observe(map.getContainer());
+		return () => observer.disconnect();
 	}, [map, bounds]);
 
 	// Fly To Logic
@@ -197,6 +200,7 @@ export const EntityMiniMap = ({ imageUrl, mapData }) => {
 	if (!imageUrl) return null;
 
 	const dimensions = loaded?.url === imageUrl ? loaded.bounds : null;
+	const aspectRatio = dimensions ? dimensions[1][1] / -dimensions[0][0] : 1.5;
 	const isReady = !!dimensions;
 	const loading = !isReady && failedUrl !== imageUrl;
 
@@ -221,16 +225,16 @@ export const EntityMiniMap = ({ imageUrl, mapData }) => {
 			<div
 				className={clsx(
 					'relative overflow-hidden border border-border bg-dot-grid',
-					isFullscreen ? 'h-full w-full rounded-none' : 'h-[500px] rounded-xl shadow-sm'
-				)}>
+					isFullscreen ? 'h-full w-full rounded-none' : 'mx-auto w-full rounded-xl shadow-sm'
+				)}
+				style={isFullscreen ? undefined : { aspectRatio, maxWidth: `${85 * aspectRatio}svh` }}>
 				{isReady ? (
 					<AtlasProvider>
 						<MapContainer
 							crs={L.CRS.Simple}
 							bounds={dimensions}
-							center={[dimensions[0][0] / 2, dimensions[1][1] / 2]}
-							zoom={0}
-							minZoom={-2}
+							zoomSnap={0}
+							minZoom={-5}
 							maxZoom={4}
 							scrollWheelZoom={true}
 							attributionControl={false}
