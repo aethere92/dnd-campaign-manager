@@ -79,7 +79,7 @@ export const transformWikiEntry = (data, type, additionalData = {}) => {
 						id: action.actor?.id,
 						name: action.actor?.name || 'Unknown',
 						type: action.actor?.type || 'default',
-						iconUrl: resolveImageUrl(actorAttrs, 'icon'),
+						iconUrl: resolveImageUrl(actorAttrs, 'icon', action.actor?.id),
 					},
 					target:
 						action.target && (action.target.id || action.target.name)
@@ -87,7 +87,7 @@ export const transformWikiEntry = (data, type, additionalData = {}) => {
 									id: action.target.id,
 									name: action.target.name || 'Unknown Target',
 									type: action.target.type || 'default',
-									iconUrl: resolveImageUrl(targetAttrs, 'icon'),
+									iconUrl: resolveImageUrl(targetAttrs, 'icon', action.target.id),
 								}
 							: null,
 				};

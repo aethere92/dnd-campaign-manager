@@ -50,7 +50,7 @@ export default function GraphPage() {
 				.filter((e) => e.group === 'nodes')
 				.map(({ data }) => {
 					const cached = map.get(data.id);
-					const cover = resolveImageUrl(cached?.attributes, 'background');
+					const cover = resolveImageUrl(cached?.attributes, 'background', data.id);
 					return { ...data, cover, portrait: cached?.iconUrl || data.portrait || cover };
 				})
 				.sort((a, b) => b.degree - a.degree),

@@ -48,7 +48,7 @@ export const MapMarkers = ({ markers }) => {
 						: entityMatch
 							? getAttributeValue(entityAttrs, ['summary', 'narrative']) || entityMatch.description
 							: null,
-					image: entityMatch ? resolveImageUrl(entityAttrs, 'background') : null,
+					image: entityMatch ? resolveImageUrl(entityAttrs, 'background', entityMatch.id) : null,
 				};
 
 				const entityConfig = entityMatch ? getEntityConfig(entityMatch.type) : null;

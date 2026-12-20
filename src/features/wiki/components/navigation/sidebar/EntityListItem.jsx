@@ -7,7 +7,7 @@ import { PinButton } from './PinButton';
 
 export function EntityListItem({ item, controls }) {
 	const { entityId, pins, routes, select } = controls;
-	const image = resolveImageUrl(item.attributes, 'icon') || resolveImageUrl(item.attributes, 'any');
+	const image = resolveImageUrl(item.attributes, 'icon', item.id) || resolveImageUrl(item.attributes, 'any', item.id);
 	const Icon = resolveEntityIcon(item);
 	const status = item.affinity !== 'unknown' ? item.affinity : item.status;
 	const showStatus = ['npc', 'faction', 'quest'].includes(item.type) && status !== 'unknown';

@@ -2,49 +2,35 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 
 export function useTooltipState() {
 	const [activeTooltip, setActiveTooltip] = useState(null);
-	const timeoutRef = useRef(null);
-
-	useEffect(() => {
-		return () => {
-			if (timeoutRef.current) {
-				clearTimeout(timeoutRef.current);
-			}
-		};
-	}, []);
-
-	const openTooltip = useCallback((e, id, type, isPinned = false) => {
-		// If we are opening a new one, clear any pending close
-		if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
-		// Get position from event
-		let x = e.clientX;
-		let y = e.clientY;
-
-		// For touch events on mobile, use touch coordinates
-		if (e.touches && e.touches[0]) {
-			x = e.touches[0].clientX;
-			y = e.touches[0].clientY;
-		}
-
-		setActiveTooltip({ id, type, pos: { x, y }, isPinned });
-	}, []);
-
+	const timer = useRef();
+	const cancelClose = useCallback(() => clearTimeout(timer.current), []);
+	useEffect(() => cancelClose, [cancelClose]);
+	const dismiss = useCallback(() => {
+		cancelClose();
+		setActiveTooltip(null);
+	}, [cancelClose]);
+	const openTooltip = useCallback(
+		(e, id, type, isPinned = false, events) => {
+			cancelClose();
+			const anchor = e.currentTarget;
+			const pos = { anchor, keyboard: e.type === 'keydown' };
+			const show = () =>
+				setActiveTooltip((old) => (old?.isPinned && !isPinned ? old : { id, type, pos, isPinned, events }));
+			if (e.type === 'mouseenter') timer.current = setTimeout(show, 130);
+			else show();
+		},
+		[cancelClose]
+	);
 	const closeTooltip = useCallback(() => {
-		// Add a delay so the user can move their mouse from the link TO the tooltip
-		timeoutRef.current = setTimeout(() => {
-			setActiveTooltip(null);
-		}, 100); // 300ms grace period
-	}, []);
-
-	// Allows the Tooltip Card to say "I'm being hovered, don't close!"
-	const cancelClose = useCallback(() => {
-		if (timeoutRef.current) clearTimeout(timeoutRef.current);
-	}, []);
-
-	return {
-		activeTooltip,
-		openTooltip,
-		closeTooltip,
-		cancelClose,
-	};
+		cancelClose();
+		timer.current = setTimeout(() => setActiveTooltip((old) => (old?.isPinned ? old : null)), 340);
+	}, [cancelClose]);
+	const pin = useCallback(
+		(isPinned) => {
+			cancelClose();
+			setActiveTooltip((old) => old && { ...old, isPinned });
+		},
+		[cancelClose]
+	);
+	return { activeTooltip, openTooltip, closeTooltip, cancelClose, dismiss, pin };
 }

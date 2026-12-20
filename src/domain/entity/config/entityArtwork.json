@@ -1,0 +1,33 @@
+{
+	"icon": {
+		"33c644d0-8412-4e07-aa51-f00d2c0526a7": "images/c03/chars/elbin_icon.webp",
+		"7d4c5070-cd67-4c58-898f-1fc764345267": "images/c03/chars/elenath_icon.webp",
+		"178cc2ee-4422-49db-93b3-2d7a41a60781": "images/c03/chars/gerard_icon.webp",
+		"44056119-a8c7-402f-89f4-b99d897d252e": "images/c03/chars/mara_icon.webp",
+		"c01da282-df14-4190-bb30-5ff73e7fadcb": "images/c03/chars/rowan_icon.webp"
+	},
+	"background": {
+		"bf678595-9927-4b68-b1ec-bf039a135eeb": "images/c03/locs/barak_dor_header.webp",
+		"0f613751-a41f-471e-879b-57424ab5dca1": "images/c03/locs/bracada_header.webp",
+		"897d308d-031c-4d0e-8e19-0fbcc2759396": "images/c03/locs/camp_zedak_header.webp",
+		"c9d846ca-562a-4066-abb9-29adea2e45f7": "images/c03/locs/crystal_tree_chamber_header.webp",
+		"37de96fa-240e-455a-814c-7006f7063749": "images/c03/locs/frozen_river_header.webp",
+		"5c9da9f6-362e-41b0-80ba-89698b9368ac": "images/c03/locs/golden_gates_header.webp",
+		"f0eb251d-7cb7-44e1-b361-f9bb5142b035": "images/c03/locs/gundabad_header.webp",
+		"503a3dcd-9c2d-407f-8be1-84a2207e6d47": "images/c03/locs/karak_kadrin_header.webp",
+		"a7163bc4-41fe-4160-9d78-fb4b8dfa6c0b": "images/c03/locs/kuldahar_header.webp",
+		"831a36ee-81cf-4806-8b9d-800bdc7df75a": "images/c03/locs/marienburg_header.webp",
+		"e8610614-ace0-412b-ac7d-10240bc628ed": "images/c03/locs/nagarath_header.webp",
+		"459fdcbd-a8f6-4ef7-83ce-aa8b37a9b025": "images/c03/locs/portal_chamber_header.webp",
+		"ceb3afae-e05f-47d5-a123-83cc2f5e93f4": "images/c03/locs/riverside_caves_header.webp",
+		"1e6106c6-30c5-4b4a-bbb3-29d7ce097965": "images/c03/locs/sea_of_ice_header.webp",
+		"a88f15da-8f00-41bf-9b79-2594b9e9b68a": "images/c03/locs/soul_forge_header.webp",
+		"49cf93ab-a63c-42f4-9e28-0471879f97b9": "images/c03/locs/spine_of_the_world_header.webp",
+		"57e66b03-0df7-4d81-8570-911a1ad23f86": "images/c03/locs/talivale_header.webp",
+		"466764c6-bff3-48cc-9840-8cdf9f07d76e": "images/c03/locs/the_deep_roads_header.webp",
+		"4ba0e470-42bb-4ce0-996b-1a1838ccf69d": "images/c03/locs/the_temple_header.webp",
+		"b61b1ce6-c83f-4da7-b600-954d32908fc8": "images/c03/locs/the_waste_header.webp",
+		"7b907f34-0794-40c8-a4b2-c31b4be18eb7": "images/c03/locs/thorn_river_header.webp",
+		"fcf5264e-9753-4f64-966f-98579d8c7a16": "images/c03/locs/underway_header.webp"
+	}
+}

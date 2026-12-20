@@ -23,7 +23,7 @@ export function useEntityIndex() {
 				const lightEntity = {
 					...entity,
 					parentId: getParentId(entity),
-					iconUrl: resolveImageUrl(attrs, 'icon'),
+					iconUrl: resolveImageUrl(attrs, 'icon', entity.id),
 					attributes: attrs,
 				};
 

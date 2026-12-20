@@ -174,7 +174,12 @@
     "category": "C03 > Chars",
     "path": "images/c03/chars/",
     "files": [
-      "party_header.webp"
+      "elbin_icon.webp",
+      "elenath_icon.webp",
+      "gerard_icon.webp",
+      "mara_icon.webp",
+      "party_header.webp",
+      "rowan_icon.webp"
     ]
   },
   {
@@ -190,6 +195,34 @@
       "nalak_trials_map.webp",
       "sealed_gate_header.webp",
       "sealed_gate_map.webp"
+    ]
+  },
+  {
+    "category": "C03 > Locs",
+    "path": "images/c03/locs/",
+    "files": [
+      "barak_dor_header.webp",
+      "bracada_header.webp",
+      "camp_zedak_header.webp",
+      "crystal_tree_chamber_header.webp",
+      "frozen_river_header.webp",
+      "golden_gates_header.webp",
+      "gundabad_header.webp",
+      "karak_kadrin_header.webp",
+      "kuldahar_header.webp",
+      "marienburg_header.webp",
+      "nagarath_header.webp",
+      "portal_chamber_header.webp",
+      "riverside_caves_header.webp",
+      "sea_of_ice_header.webp",
+      "soul_forge_header.webp",
+      "spine_of_the_world_header.webp",
+      "talivale_header.webp",
+      "the_deep_roads_header.webp",
+      "the_temple_header.webp",
+      "the_waste_header.webp",
+      "thorn_river_header.webp",
+      "underway_header.webp"
     ]
   },
   {

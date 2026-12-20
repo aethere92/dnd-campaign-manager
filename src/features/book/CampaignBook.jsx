@@ -86,7 +86,7 @@ export default function CampaignBook() {
 		queryFn: () => getEntityIndex(campaignId),
 		enabled: rows.some((row) => row.session_narrative?.includes('::')),
 	});
-	const art = new Map(entities.map((e) => [e.id, resolveImageUrl(e.attributes, 'background')]));
+	const art = new Map(entities.map((e) => [e.id, resolveImageUrl(e.attributes, 'background', e.id)]));
 	const name = campaignRow.name;
 	const cover =
 		resolveImageUrl(campaignRow.attributes, 'background') || resolveImageUrl(rows[0]?.attributes, 'background');

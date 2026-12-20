@@ -68,7 +68,7 @@ export const EntityEmbed = ({ id, type, label }) => {
 	// Resolve Images
 	const attributes = parseAttributes(entity?.attributes);
 	const customIcon = entity?.iconUrl || resolveImageUrl(attributes, 'icon');
-	const bgImage = resolveImageUrl(attributes, 'background_image');
+	const bgImage = resolveImageUrl(attributes, 'background', id) || resolveImageUrl(attributes);
 
 	// Brightness detection. The result is stored together with the image it was
 	// measured from, so "still analyzing" is derived rather than tracked as a

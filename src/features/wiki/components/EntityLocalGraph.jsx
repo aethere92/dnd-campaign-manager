@@ -118,7 +118,7 @@ export const EntityLocalGraph = ({ entity, relationships, className, height = 'h
 		const FALLBACK_ICON_ROOT = 'images/global/icons';
 
 		const resolveNodeIcon = (type, attributes, id) => {
-			let url = resolveImageUrl(attributes, 'icon');
+			let url = resolveImageUrl(attributes, 'icon', id);
 			if (!url && id && entityIndex.has(id)) {
 				const cached = entityIndex.get(id);
 				if (cached.iconUrl) url = cached.iconUrl;

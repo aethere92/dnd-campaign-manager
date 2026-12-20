@@ -1,113 +1,36 @@
-import { useState, useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
-/**
- * Calculates smart positioning for tooltips to keep them onscreen
- * @param {Object} targetPosition - { x, y } coordinates of the trigger element
- * @param {boolean} isOpen - Whether the tooltip is currently visible
- * @returns {Object} - { style, tooltipRef } for positioning
- */
-export function useSmartPosition(targetPosition, isOpen) {
-	const tooltipRef = useRef(null);
-	// The measured position is stored together with the target it was measured
-	// against. That makes "have we positioned yet?" a derived value rather than a
-	// second piece of state that has to be reset in the effect's guard branch —
-	// which is what react-hooks/set-state-in-effect flagged, and which also meant
-	// a stale `isPositioned: true` could survive one render after the target moved.
-	const [placement, setPlacement] = useState(null);
-
-	useEffect(() => {
-		if (!isOpen || !tooltipRef.current || !targetPosition) return;
-
-		const calculatePosition = () => {
-			const tooltip = tooltipRef.current;
-			const rect = tooltip.getBoundingClientRect();
-
-			// Get viewport dimensions
-			const viewportWidth = window.innerWidth;
-			const viewportHeight = window.innerHeight;
-
-			// Configuration
-			const EDGE_PADDING = 10; // Minimum distance from screen edges
-			const OFFSET_Y = 20; // Distance below cursor
-			const TOOLTIP_WIDTH = 300; // Match your tooltip width
-
-			let top = targetPosition.y + OFFSET_Y;
-			let left = targetPosition.x;
-			let transform = 'translateX(-50%)'; // Center by default
-
-			// --- HORIZONTAL POSITIONING ---
-
-			// Calculate where the tooltip would end up with center alignment
-			const leftEdge = left - TOOLTIP_WIDTH / 2;
-			const rightEdge = left + TOOLTIP_WIDTH / 2;
-
-			if (rightEdge > viewportWidth - EDGE_PADDING) {
-				// Tooltip would overflow right side
-				// Align to right edge of viewport with padding
-				left = viewportWidth - EDGE_PADDING;
-				transform = 'translateX(-100%)'; // Right align
-			} else if (leftEdge < EDGE_PADDING) {
-				// Tooltip would overflow left side
-				// Align to left edge of viewport with padding
-				left = EDGE_PADDING;
-				transform = 'translateX(0)'; // Left align
-			}
-
-			// --- VERTICAL POSITIONING ---
-
-			// Check if tooltip would overflow bottom
-			if (top + rect.height > viewportHeight - EDGE_PADDING) {
-				// Position above the cursor instead
-				top = targetPosition.y - rect.height - 10;
-
-				// If it still doesn't fit above, clamp to top
-				if (top < EDGE_PADDING) {
-					top = EDGE_PADDING;
+export function useSmartPosition({ anchor, keyboard }) {
+	const ref = useRef(null);
+	useLayoutEffect(() => {
+		const card = ref.current;
+		const place = () => {
+			const r = anchor.getBoundingClientRect();
+			if (window.matchMedia('(max-width: 720px)').matches) {
+				if (r.bottom > card.getBoundingClientRect().top - 12) {
+					anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
 				}
+				return;
 			}
-
-			// Ensure tooltip doesn't go above viewport
-			if (top < EDGE_PADDING) {
-				top = EDGE_PADDING;
-			}
-
-			setPlacement({ target: targetPosition, top, left, transform });
+			const center = r.left + r.width / 2;
+			const left = Math.max(10, Math.min(innerWidth - card.offsetWidth - 10, center - card.offsetWidth * 0.27));
+			const h = card.offsetHeight;
+			const above = r.top >= h + 26;
+			const top = above ? r.top - h - 14 : r.bottom + 14;
+			card.style.left = left + 'px';
+			card.style.top = Math.max(10, Math.min(innerHeight - h - 10, top)) + 'px';
+			card.style.setProperty('--tip', Math.max(14, Math.min(card.offsetWidth - 24, center - left - 6)) + 'px');
+			card.classList.toggle('above', above);
 		};
-
-		// Initial calculation
-		calculatePosition();
-
-		// Recalculate on resize (debounced)
-		let resizeTimer;
-		const handleResize = () => {
-			clearTimeout(resizeTimer);
-			resizeTimer = setTimeout(calculatePosition, 100);
-		};
-
-		window.addEventListener('resize', handleResize);
-
+		place();
+		if (keyboard) card.querySelector('button')?.focus({ preventScroll: true });
+		const observer = new ResizeObserver(place);
+		observer.observe(card);
+		window.addEventListener('resize', place);
 		return () => {
-			window.removeEventListener('resize', handleResize);
-			clearTimeout(resizeTimer);
+			observer.disconnect();
+			window.removeEventListener('resize', place);
 		};
-	}, [targetPosition, isOpen]);
-
-	// Only treat the tooltip as positioned if the stored placement was measured
-	// against the target currently being shown; otherwise it stays transparent
-	// until the effect re-measures, so it never paints at stale coordinates.
-	const isPositioned = !!placement && placement.target === targetPosition && isOpen;
-
-	const style = {
-		position: 'fixed',
-		top: `${placement?.top ?? 0}px`,
-		left: `${placement?.left ?? 0}px`,
-		transform: placement?.transform ?? '',
-		zIndex: 9999,
-		width: '300px',
-		pointerEvents: 'auto',
-		opacity: isPositioned ? 1 : 0,
-		transition: 'opacity 0.15s ease-out',
-	};
-
-	return { style, tooltipRef, isPositioned };
+	}, [anchor, keyboard]);
+	return ref;
 }

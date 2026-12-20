@@ -1,3 +1,4 @@
+import { resolveImageUrl } from '@/shared/utils/imageUtils';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -27,7 +28,7 @@ export function useMainLayout() {
 			currentCampaignData
 				? {
 						name: currentCampaignData.name || 'Campaign',
-						art: currentCampaignData.attributes?.background_image,
+						art: resolveImageUrl(currentCampaignData.attributes, 'background'),
 					}
 				: null,
 		[currentCampaignData]

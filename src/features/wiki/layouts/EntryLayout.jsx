@@ -1,3 +1,4 @@
+import { SessionEvents } from '@/features/smart-tooltip/sceneContext';
 import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { useRef, useState, useLayoutEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -386,19 +387,21 @@ export default function EntryLayout({ vm }) {
 	const events = content.history || [];
 	const hasSidebar = !!(sidebar.traits.length || sidebar.connections.length);
 	const story = (
-		<div className='ed-story'>
-			<EntityBody
-				summary={isSession ? content.narrative : content.summary}
-				sections={isSession ? [] : content.sections}
-				levelUp={content.levelUp}
-				objectives={content.objectives}
-				combatRounds={content.combatRounds}
-				narrativeTimeline={content.narrativeTimeline}
-				timelineMode={content.timelineMode}
-				mapImageUrl={content.mapImageUrl}
-				mapMarkers={content.mapMarkers}
-			/>
-		</div>
+		<SessionEvents.Provider value={isSession ? vm.raw.events : null}>
+			<div className='ed-story' data-session-prose={isSession || undefined}>
+				<EntityBody
+					summary={isSession ? content.narrative : content.summary}
+					sections={isSession ? [] : content.sections}
+					levelUp={content.levelUp}
+					objectives={content.objectives}
+					combatRounds={content.combatRounds}
+					narrativeTimeline={content.narrativeTimeline}
+					timelineMode={content.timelineMode}
+					mapImageUrl={content.mapImageUrl}
+					mapMarkers={content.mapMarkers}
+				/>
+			</div>
+		</SessionEvents.Provider>
 	);
 	return (
 		<div className={'ed ed-' + type}>

@@ -14,7 +14,7 @@ export function CurrentStage({ location }) {
 	const navigate = useNavigate();
 	if (!location) return null;
 
-	const art = resolveImageUrl(location.attributes, 'background');
+	const art = resolveImageUrl(location.attributes, 'background', location.id);
 	const type = location.attributes?.type || 'Location';
 	const href = routes.wikiEntity('location', location.id);
 

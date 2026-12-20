@@ -24,7 +24,7 @@ import './timeline.css';
 const marker = (item) => 'history-' + item.id;
 function Arc({ item, locations }) {
 	const place = locations.find((l) => l.name && item.title.toLowerCase().includes(l.name.toLowerCase()));
-	const art = resolveImageUrl(place?.attributes, 'background');
+	const art = resolveImageUrl(place?.attributes, 'background', place?.id);
 	return (
 		<section className='ht-arc' id={marker(item)}>
 			<div className='ht-heading'>

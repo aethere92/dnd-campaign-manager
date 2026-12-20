@@ -1,3 +1,5 @@
+import artwork from '@/domain/entity/config/entityArtwork.json';
+
 /**
  * Centralized image URL resolution
  * Used by: EntityViewModel, EntityIndex, TooltipCard
@@ -24,15 +26,16 @@ const extractValue = (val) => {
  * Resolve image URL from attributes object
  * @param {Object} attributes - Entity attributes
  * @param {'background' | 'icon' | 'any'} type - Type of image to find
+ * @param {string} [entityId] - Entity whose artwork is being displayed
  * @returns {string|null} - Resolved URL or null
  */
-export const resolveImageUrl = (attributes, type = 'any') => {
-	if (!attributes) return null;
-
+export const resolveImageUrl = (attributes, type = 'any', entityId) => {
+	// Prefer a saved custom image over bundled art. Generic icons are placeholders.
+	const fallback = type === 'any' ? artwork.background[entityId] || artwork.icon[entityId] : artwork[type]?.[entityId];
 	const keys = IMAGE_KEYS[type] || IMAGE_KEYS.any;
 
 	for (const key of keys) {
-		const val = attributes[key] || attributes[key.toLowerCase()];
+		const val = attributes?.[key] || attributes?.[key.toLowerCase()];
 		const rawUrl = extractValue(val);
 
 		if (rawUrl) {
@@ -42,11 +45,12 @@ export const resolveImageUrl = (attributes, type = 'any') => {
 				.replace(/(\.\.\/)+/g, '')
 				.replace(/^\//, '');
 
+			if (fallback && cleanPath.startsWith('images/global/icons/')) continue;
 			return `${import.meta.env.BASE_URL}${cleanPath}`;
 		}
 	}
 
-	return null;
+	return fallback ? import.meta.env.BASE_URL + fallback : null;
 };
 
 // NOTE: parseAttributes used to live here as a second, weaker implementation

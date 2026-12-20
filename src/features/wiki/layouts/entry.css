@@ -50,6 +50,15 @@
 	object-fit: cover;
 	object-position: center 37%;
 }
+.ed-art[src$='/c03/locs/barak_dor_header.webp'] {
+	object-position: center 4%;
+}
+.ed-art[src$='/c03/locs/spine_of_the_world_header.webp'] {
+	object-position: center 14%;
+}
+.ed-art[src$='/c03/locs/the_waste_header.webp'] {
+	object-position: center 58%;
+}
 .ed-cover.illustrated:after {
 	content: '';
 	background: linear-gradient(90deg, #09090ba8, transparent 76%), linear-gradient(0deg, #09090bed, transparent 75%);

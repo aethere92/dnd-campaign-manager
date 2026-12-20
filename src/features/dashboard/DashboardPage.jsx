@@ -26,7 +26,7 @@ import SmartMarkdown from '@/features/smart-text/SmartMarkdown';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import './dashboard.css';
 
-const image = (entity, kind = 'background') => resolveImageUrl(entity?.attributes, kind);
+const image = (entity, kind = 'background') => resolveImageUrl(entity?.attributes, kind, entity?.id);
 export default function DashboardPage() {
 	const { campaignId } = useCampaignRoutes();
 	const { data, isError, refetch } = useQuery({
@@ -147,7 +147,7 @@ function Discoveries({ recent, place }) {
 }
 
 function Portrait({ c }) {
-	const src = resolveImageUrl({ icon: c.icon }) || image(c, 'icon') || image(c, 'any');
+	const src = resolveImageUrl({ icon: c.icon }, 'icon', c.id) || image(c, 'icon') || image(c, 'any');
 	return src ? <img src={src} alt='' /> : <i>{c.name[0]}</i>;
 }
 

@@ -10,8 +10,8 @@ export const useEntityHeader = (entity, attributes) => {
 		if (!entity) return null;
 
 		const config = getEntityConfig(entity.type);
-		const headerBackgroundUrl = resolveImageUrl(attributes, 'background');
-		const avatarUrl = resolveImageUrl(attributes, 'icon');
+		const headerBackgroundUrl = resolveImageUrl(attributes, 'background', entity.id);
+		const avatarUrl = resolveImageUrl(attributes, 'icon', entity.id);
 
 		// Status
 		let statusRaw = entity.status || getAttributeValue(attributes, ['status']);

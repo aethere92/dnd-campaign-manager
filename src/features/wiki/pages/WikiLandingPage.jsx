@@ -28,7 +28,7 @@ import SmartMarkdown from '@/features/smart-text/SmartMarkdown';
 import { EntityTableGroup } from '@/features/wiki/components/landing/EntityTableGroup';
 import CollectionSearch from '@/shared/components/layout/CollectionSearch';
 
-const art = (entity, kind = 'background') => resolveImageUrl(entity?.attributes, kind);
+const art = (entity, kind = 'background') => resolveImageUrl(entity?.attributes, kind, entity?.id);
 export default function WikiLandingPage() {
 	const { type } = useParams();
 	return <Collection key={type} type={normalizeTypeParam(type)} />;

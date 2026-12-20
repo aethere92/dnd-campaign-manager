@@ -1,86 +1,52 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'react-router-dom';
 import { getTooltipData } from '@/domain/entity/api/entityService';
 import { TooltipCard } from './components/TooltipCard';
-import { getAttributeValue } from '@/domain/entity/utils/attributeParser';
 
-export const TooltipContainer = ({ target, onMouseEnter, onMouseLeave }) => {
-	const targetId = target?.id;
-	const targetType = target?.type;
-	// We need a ref to the card to know if a click was "inside" or "outside"
-	const cardRef = useRef(null);
-
-	const isValidId = targetId ? /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId) : false;
-
+export const TooltipContainer = ({ target, dismiss, ...handlers }) => {
+	const wrapper = useRef(null);
+	const location = useLocation();
+	const id = target?.id,
+		type = target?.type;
 	const { data, isLoading } = useQuery({
-		queryKey: ['tooltip', targetId],
-		queryFn: async () => {
-			if (!targetId) return null;
-			const rawData = await getTooltipData(targetId, targetType);
-
-			if (targetType === 'session') {
-				const attrs = rawData.attributes || {};
-				const synopsis = getAttributeValue(attrs, 'synopsis');
-
-				if (!rawData.description) {
-					return {
-						...rawData,
-						description: synopsis || rawData.narrative || 'No synopsis available.',
-					};
-				}
-			}
-			return rawData;
-		},
-		enabled: !!targetId && isValidId,
-		staleTime: 1000 * 60 * 5,
+		queryKey: ['tooltip', id, type],
+		queryFn: () => getTooltipData(id, type),
+		enabled: !!id && /^[a-f0-9-]{36}$/i.test(id),
+		staleTime: 300000,
 		retry: false,
 	});
-
-	// HANDLE OUTSIDE INTERACTIONS (The "No-Backdrop" Solution)
+	useEffect(() => {
+		dismiss();
+	}, [location, dismiss]);
 	useEffect(() => {
 		if (!target) return;
-
-		// 1. Close on Scroll (User drags screen)
-		const handleScroll = () => {
-			if (onMouseLeave) onMouseLeave();
+		const outside = (e) => {
+			if (!wrapper.current?.contains(e.target) && !target.pos.anchor.contains(e.target)) dismiss();
 		};
-
-		// 2. Close on Outside Tap (User taps background)
-		const handleOutsideTap = (e) => {
-			// If the tap is NOT inside the card, close it
-			if (cardRef.current && !cardRef.current.contains(e.target)) {
-				if (onMouseLeave) onMouseLeave();
+		const scroll = (e) => {
+			if (!target.isPinned && !wrapper.current?.contains(e.target)) dismiss();
+		};
+		const escape = (e) => {
+			if (e.key === 'Escape' && !wrapper.current?.querySelector('dialog[open]')) {
+				if (wrapper.current?.contains(document.activeElement)) target.pos.anchor.focus({ preventScroll: true });
+				dismiss();
 			}
 		};
-
-		// Passive listener for scroll performance
-		window.addEventListener('scroll', handleScroll, { passive: true });
-		// Capture phase ensures we catch the tap before it triggers other buttons
-		document.addEventListener('touchstart', handleOutsideTap, { passive: false });
-		document.addEventListener('mousedown', handleOutsideTap);
-
+		document.addEventListener('keydown', escape);
+		document.addEventListener('pointerdown', outside, true);
+		document.addEventListener('scroll', scroll, true);
 		return () => {
-			window.removeEventListener('scroll', handleScroll);
-			document.removeEventListener('touchstart', handleOutsideTap);
-			document.removeEventListener('mousedown', handleOutsideTap);
+			document.removeEventListener('keydown', escape);
+			document.removeEventListener('pointerdown', outside, true);
+			document.removeEventListener('scroll', scroll, true);
 		};
-	}, [target, onMouseLeave]);
-
+	}, [target, dismiss]);
 	if (!target) return null;
-
 	return createPortal(
-		// Wrap with a simple div to attach the Ref for "contains" checking
-		<div ref={cardRef} style={{ display: 'contents' }}>
-			<TooltipCard
-				data={data}
-				type={target.type}
-				id={target.id}
-				position={target.pos}
-				isLoading={isLoading}
-				onMouseEnter={onMouseEnter}
-				onMouseLeave={onMouseLeave}
-			/>
+		<div ref={wrapper} style={{ display: 'contents' }}>
+			<TooltipCard key={id} target={target} data={data} isLoading={isLoading} dismiss={dismiss} {...handlers} />
 		</div>,
 		document.body
 	);

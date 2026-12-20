@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom';
+import { useContext } from 'react';
+import { SessionEvents } from '@/features/smart-tooltip/sceneContext';
 import { clsx } from 'clsx';
 import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
 import { useTooltip } from '@/features/smart-tooltip/TooltipContext';
@@ -33,7 +34,7 @@ export default function EntityLink({
 	trailing = null,
 	...props
 }) {
-	const navigate = useNavigate();
+	const events = useContext(SessionEvents);
 	const { openTooltip, closeTooltip } = useTooltip();
 	const styles = getEntityStyles(type);
 	const campaignRoutes = useCampaignRoutes();
@@ -45,7 +46,7 @@ export default function EntityLink({
 	const handleMouseEnter = (e) => {
 		// Desktop only: Hover to open
 		if (window.matchMedia('(hover: hover)').matches) {
-			openTooltip(e, id, type);
+			openTooltip(e, id, type, false, events);
 		}
 	};
 
@@ -56,15 +57,10 @@ export default function EntityLink({
 	};
 
 	const handleClick = (e) => {
-		e.preventDefault();
-
-		if (window.matchMedia('(hover: hover)').matches) {
-			// Desktop: Click to navigate
-			navigate(targetPath);
-			closeTooltip();
-		} else {
-			// Mobile: Tap to open tooltip (Sticky mode = true)
-			openTooltip(e, id, type, true);
+		if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+		if (resolvedVariant === 'inline' || !window.matchMedia('(hover: hover)').matches) {
+			e.preventDefault();
+			openTooltip(e, id, type, true, events);
 		}
 	};
 
@@ -73,6 +69,18 @@ export default function EntityLink({
 		// ctrl+click / "open in new tab", which bypass onClick.
 		href: `#${targetPath}`,
 		onClick: handleClick,
+		'aria-haspopup': 'dialog',
+		onFocus: (e) => {
+			if (e.currentTarget.matches(':focus-visible')) openTooltip(e, id, type, false, events);
+		},
+		onBlur: closeTooltip,
+		onKeyDown: (e) => {
+			if (e.key === 'ArrowDown') {
+				e.preventDefault();
+				openTooltip(e, id, type, true, events);
+			}
+		},
+
 		onMouseEnter: handleMouseEnter,
 		onMouseLeave: handleMouseLeave,
 		...props,
