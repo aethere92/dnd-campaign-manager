@@ -2,17 +2,19 @@ import { sessionNumber } from '@/domain/entity/utils/sessionTitle';
 // features/wiki/api/wikiService.js
 import { supabase } from '@/shared/api/supabaseClient';
 
-export const getWikiEntry = async (id, type) => {
+export const getWikiEntry = async (campaignId, id, type) => {
 	// STRATEGY: Session
 	// Uses view_campaign_timeline to get the session + aggregated events + relationship tags
 	if (type === 'session') {
 		const { data: timelineData, error } = await supabase
 			.from('view_campaign_timeline')
 			.select('*')
+			.eq('campaign_id', campaignId)
 			.eq('session_id', id)
-			.single();
+			.maybeSingle();
 
 		if (error) throw error;
+		if (!timelineData) return null;
 
 		// Fetch direct (non-event) relationships for the "Mentions" tab
 		const { data: directRels, error: linkError } = await supabase
@@ -68,9 +70,16 @@ export const getWikiEntry = async (id, type) => {
 
 	// STRATEGY: Standard Entity (Core Data)
 	// Uses the optimized entity_complete_view (JSONB source)
-	const { data, error } = await supabase.from('entity_complete_view').select('*').eq('id', id).single();
+	const { data, error } = await supabase
+		.from('entity_complete_view')
+		.select('*')
+		.eq('campaign_id', campaignId)
+		.eq('type', type)
+		.eq('id', id)
+		.maybeSingle();
 
 	if (error) throw error;
+	if (!data) return null;
 
 	const additional = {};
 

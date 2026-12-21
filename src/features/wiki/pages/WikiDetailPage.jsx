@@ -1,13 +1,18 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getWikiEntry } from '@/features/wiki/api/wikiService';
-import { transformWikiEntry } from '@/features/wiki/utils/wikiEntryMapper'; // Import transform
+import { transformWikiEntry } from '@/features/wiki/utils/wikiEntryMapper';
+import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
+
 import WikiEntryView from '@/features/wiki/components/WikiEntryView';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import { normalizeTypeParam } from '@/domain/entity/utils/entityUtils';
 
+const selectEntry = (res) => (res ? transformWikiEntry(res.data, res.type, res.additional) : null);
+
 export default function WikiDetailPage() {
-	const { type, entityId } = useParams();
+	const routes = useCampaignRoutes();
+	const { campaignId, type, entityId } = useParams();
 	const normalizedType = normalizeTypeParam(type);
 
 	const {
@@ -15,10 +20,10 @@ export default function WikiDetailPage() {
 		isLoading,
 		error,
 	} = useQuery({
-		queryKey: ['entry', normalizedType, entityId],
-		queryFn: () => getWikiEntry(entityId, normalizedType),
-		select: (res) => transformWikiEntry(res.data, res.type, res.additional),
-		enabled: !!entityId && !!normalizedType,
+		queryKey: ['entry', campaignId, normalizedType, entityId],
+		queryFn: () => getWikiEntry(campaignId, entityId, normalizedType),
+		select: selectEntry,
+		enabled: !!campaignId && !!entityId && !!normalizedType,
 		retry: 1,
 	});
 
@@ -30,5 +35,14 @@ export default function WikiDetailPage() {
 			</div>
 		);
 
+	if (!entity)
+		return (
+			<div className='p-8 text-center'>
+				<p>Entry not found in this campaign.</p>
+				<Link className='text-primary underline' to={routes.wikiList(normalizedType)}>
+					Back to the list
+				</Link>
+			</div>
+		);
 	return <WikiEntryView entity={entity} />;
 }
