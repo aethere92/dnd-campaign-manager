@@ -2,7 +2,7 @@
  * Scans narrative text against the entity index and returns mention suggestions.
  * Reuses the same matching logic as the smart-text system.
  */
-import { findEntityMatches } from '@/features/smart-text/hooks/useSmartText';
+import { findEntityMatches } from '../../smart-text/mentions.js';
 
 /**
  * Scan text and return unique entity mentions not already linked.

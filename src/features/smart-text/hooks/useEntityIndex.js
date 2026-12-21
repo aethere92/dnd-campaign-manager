@@ -1,3 +1,4 @@
+import { compileNames } from '../mentions';
 import { createContext, useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getEntityIndex } from '@/domain/entity/api/entityService';
@@ -66,10 +67,7 @@ export function useCampaignIndex(enabled) {
 				map.set(entity.id, lightEntity);
 			});
 
-			// Sort by length DESC so "Captain Soranna" matches before "Soranna"
-			searchTokens.sort((a, b) => b.term.length - a.term.length);
-
-			return { list, map, searchTokens };
+			return { list, map, searchTokens: compileNames(searchTokens) };
 		},
 		staleTime: 1000 * 60 * 30,
 		enabled: enabled && !!campaignId,

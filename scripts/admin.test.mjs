@@ -109,3 +109,27 @@ test('numbering follows the campaign title, including session zero', () => {
 	assert.equal(sessionName('05 \u2014 The Soul Forge'), 'The Soul Forge');
 	assert.equal(sessionNumber({}), null);
 });
+
+import { compileNames, linkMentions } from '../src/features/smart-text/mentions.js';
+import { scanForMentions } from '../src/features/admin/utils/narrativeScanner.js';
+
+test('reader and editor recognise accented names and favour complete names', () => {
+	const map = new Map(
+		['Voss', 'Gerard Voss', '\u0218tefan', 'Mara'].map((name, id) => [id, { name, id, type: 'npc' }])
+	);
+	const tokens = compileNames([...map.values()].map(({ name, id }) => ({ term: name, entityId: id })));
+	const text = 'Gerard Voss, \u0219tefan, Mara\u0219 and Voss.';
+	assert.deepEqual(
+		scanForMentions(text, tokens, map).map((m) => m.entityId),
+		[1, 2, 0]
+	);
+	assert.equal(
+		linkMentions(text, tokens, map),
+		'[Gerard Voss](#entity/1/npc), [\u0219tefan](#entity/2/npc), Mara\u0219 and [Voss](#entity/0/npc).'
+	);
+});
+test('existing links and code survive automatic linking', () => {
+	const tokens = compileNames([{ term: 'Mara', entityId: 'm' }]);
+	const text = '[Mara](https://example.org/Mara_(bard)) and \x60Mara\x60';
+	assert.equal(linkMentions(text, tokens, new Map([['m', { id: 'm', type: 'character' }]])), text);
+});
