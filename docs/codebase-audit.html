@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Campaign Manager | Maintenance review</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--bg: #111314;
+				--ink: #ece7df;
+				--line: #393831;
+				--accent: #edc886;
+				--muted: #bcbbb6;
+				--green: #94d4c0;
+			}
+			html,
+			body {
+				background: var(--bg);
+				color: var(--ink);
+				margin: 0;
+				font: 16px/1.6 system-ui;
+			}
+			main {
+				width: min(90%, 880px);
+				margin: auto;
+				padding: 5vh 0 10vh;
+			}
+			h1,
+			h2 {
+				font: normal clamp(2rem, 6vw, 3.8rem)/1.07 Georgia;
+				margin: 0.4em 0;
+			}
+			h2 {
+				font-size: 2rem;
+				margin-top: 1.55em;
+			}
+			h3 {
+				font-size: 1.08rem;
+				margin-bottom: 0.3rem;
+			}
+			a,
+			summary,
+			b {
+				color: var(--accent);
+			}
+			a {
+				text-underline-offset: 0.2em;
+			}
+			p,
+			li,
+			figcaption {
+				color: var(--muted);
+				margin: 0.4em 0 1em;
+			}
+			header,
+			details,
+			figure {
+				padding: 1em 0;
+				border-bottom: 1px solid var(--line);
+				margin: 0;
+			}
+			small {
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--green);
+			}
+			summary {
+				cursor: pointer;
+				font-weight: 600;
+			}
+			code {
+				overflow-wrap: anywhere;
+				color: var(--green);
+			}
+			svg {
+				width: 100%;
+				max-width: 620px;
+				display: block;
+				margin: auto;
+			}
+			@media print {
+				:root {
+					color-scheme: light;
+					--bg: white;
+					--ink: black;
+					--muted: #333;
+					--accent: #795018;
+					--line: #aaa;
+					--green: #16544a;
+				}
+				main {
+					width: 100%;
+					padding: 0;
+				}
+				figure,
+				details {
+					break-inside: avoid;
+				}
+				details > * {
+					display: block;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<header>
+				<small>Campaign Manager &nbsp; / &nbsp; 21 December 2026</small>
+				<h1>What could go wrong<br />when you save a campaign?</h1>
+				<p>
+					The highest risk was a blank editor opening after a failed read. A second risk was confirmation of a save that
+					changed nothing. Both could go unnoticed until the next session.
+				</p>
+				<code>maintenance/codebase-audit</code> &middot; Local branch from <code>30b1560</code>
+			</header>
+			<h2>What changed</h2>
+			<details open>
+				<summary>Editor and atlas &middot; Protect existing work</summary>
+				<p>
+					Failed entry loads now offer a retry. The atlas fetches by campaign and record ID, requires a valid document
+					and checks its revision when saving. Two atlas editors working from the same revision can no longer silently
+					save over each other through this path. Tactical map edits reach the form without a half-second timer. Saved
+					layers retain names, group membership and extra fields.
+				</p>
+				<p>
+					The <a href="../src/features/admin/api/entityPayload.js">shared save logic</a> keeps zero, false and
+					structured values, rejects duplicate keys and invalid typed input, and leaves omitted attribute sets alone.
+					The <a href="../src/features/atlas/utils/atlasMapper.js">atlas converter</a> preserves path and area
+					precision.
+				</p>
+			</details>
+			<details open>
+				<summary>Bulk edits and links &middot; Report partial success</summary>
+				<p>
+					Changing the inputs clears the preview. The
+					<a href="../src/features/admin/api/bulkReplace.js">replacement logic</a> treats dollar signs literally, skips
+					unchanged fields and repeats the scan before writing. A stale preview stops the operation. If a later write
+					fails, earlier changes remain and the message gives the count confirmed. Rescan before retrying.
+				</p>
+				<p>
+					Entry and link changes refresh cached data, including hover cards and dashboards. Inactive views refresh when
+					reopened. Storage listings stay cached.
+				</p>
+			</details>
+			<details open>
+				<summary>History and search &middot; Correct session numbers</summary>
+				<p>
+					Red Hand of Doom stores its introduction in position 1 and calls it Session 00. Wrathwalker calls position 1
+					Session 01. Subtracting one everywhere put Wrathwalker quest completions and events a session early. Looking
+					up the raw position made Red Hand of Doom searches return the wrong chapter. A
+					<a href="../src/domain/entity/utils/sessionTitle.js">shared helper</a> uses the printed number first and falls
+					back to the stored number.
+				</p>
+				<p>
+					Direct reader queries now exclude hidden links. Graph and wiki readers also filter hidden records when the
+					views supply that flag. Graph failures offer a retry. Session tooltips prefer the synopsis.
+				</p>
+			</details>
+			<details open>
+				<summary>Maintenance &middot; Retire unused layouts and protect artwork</summary>
+				<p>
+					The source scan found 35 unused files among 316. Production module inspection independently confirmed their
+					absence. Commit <code>cbdb1f6</code> removes 2,818 lines, including old dashboards, detail layouts and
+					redundant navigation components. All 285 remaining and newly added source files were reachable in the final
+					scan.
+				</p>
+				<p>
+					Image conversion now keeps originals, leaves animated GIFs intact and skips existing WebP files. If you
+					replace an original, deliberately regenerate its WebP. The
+					<a href="../.github/workflows/deploy.yml">deployment workflow</a> runs tests, import checks, lint and build.
+					Local prototype and generated output directories no longer interfere with lint.
+				</p>
+			</details>
+			<h2>Opening an entry</h2>
+			<figure>
+				<svg viewBox="0 0 540 114" role="img" aria-label="Before 625.10 kilobytes, after 45.24 kilobytes">
+					<g fill="currentColor" font-size="16">
+						<text x="0" y="30">Before</text>
+						<text x="0" y="86">After</text>
+						<rect x="76" y="12" width="350" height="22" rx="3" fill="var(--accent)" />
+						<rect x="76" y="68" width="25.33" height="22" rx="3" fill="var(--green)" />
+						<text x="437" y="30">625.10 kB</text>
+						<text x="114" y="86">45.24 kB</text>
+					</g>
+				</svg>
+				<figcaption>
+					Minified wiki detail JavaScript chunk, before compression. The graph and map code now loads on demand. This is
+					a measurement of one chunk, not total transfer or page speed. The graph, map layers, Markdown editor and main
+					bundle still have large chunks.
+				</figcaption>
+			</figure>
+			<h2>What I would do next</h2>
+			<ol>
+				<li>
+					<b>Test with two editors on a staging copy.</b> Rehearse a simultaneous edit, expired login, hidden link and
+					interrupted replacement. Then add an atomic database operation for bulk edits. The new scan still leaves a
+					window for another writer between reading and saving. Ordinary entry edits still lack a revision guard.
+				</li>
+				<li>
+					<b>Put the database contract under version control.</b> The repository has only part of the deployed schema.
+					Capture the views, policies and functions behind relationship visibility and editor access. Verify hidden
+					links stay out of public responses even when the view omits the visibility flag. Replace the login check that
+					writes a campaign name back to itself with a dedicated verification call.
+				</li>
+				<li>
+					<b>Separate the editor by responsibility.</b> Move attribute loading next to save conversion and test round
+					trips for each entity type. Keep character stats and map editing independent of the form layout. Separate
+					timeline navigation and sticky layout behavior from the entry component. Avoid rewriting the dashboard and
+					router while these contracts settle.
+				</li>
+				<li>
+					<b>Measure on a large campaign.</b> Profile requests after saves. Cache invalidation currently includes all
+					campaigns except storage listings. Narrow it by campaign once every query carries that ID. Search now reads
+					session metadata to resolve printed numbers. Move that lookup into a view if it grows expensive.
+				</li>
+			</ol>
+			<h2>Evidence and scope</h2>
+			<p>
+				Run <code>npm run verify</code> for the <a href="../scripts/admin.test.mjs">ten regression tests</a>, import
+				validation, lint and production build. Separate local Chrome checks covered campaign selection, dashboard,
+				session, character, timeline, relationships, book, sign-in and on-demand graph and map rendering across desktop
+				and mobile widths. The editor simulations used fake responses for a failed load and a denied write. No live data
+				was changed.
+			</p>
+			<p>
+				Code review covered the source dependency graph and selected high-risk paths. It did not exercise every form,
+				production policy, print output, backup restore or multi-user scenario. The production deployment was left
+				alone. Review the changes with <code>git diff 30b1560..HEAD</code>.
+			</p>
+		</main>
+	</body>
+</html>
