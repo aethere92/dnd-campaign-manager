@@ -31,7 +31,10 @@ import { routes } from '@/app/routes';
 
 const NavItem = ({ to, icon: Icon, label }) => {
 	const location = useLocation();
-	const isActive = location.pathname.includes(to);
+	const isActive =
+		location.pathname.includes(to) ||
+		(to === '/dm/tools/atlas' &&
+			(location.pathname.startsWith('/dm/manage/map') || location.pathname === '/dm/tools/migration'));
 
 	return (
 		<Link
@@ -124,9 +127,7 @@ export default function AdminLayout() {
 					<div className='mt-4 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60'>
 						Atlas
 					</div>
-					<NavItem to='/dm/tools/migration' icon={Database} label='Map Migration' />
 					<NavItem to='/dm/tools/atlas' icon={MapPin} label='Atlas Manager' />
-					<NavItem to='/dm/manage/map' icon={MapPin} label='Maps (DB)' />
 
 					<div className='mt-4 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60'>
 						Entities

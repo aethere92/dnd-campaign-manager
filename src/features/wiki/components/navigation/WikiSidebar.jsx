@@ -1,15 +1,14 @@
 import { useState, useMemo, useRef, useLayoutEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { useParams, useOutletContext, useNavigate } from 'react-router-dom';
-import { ListTree, PanelRightOpen, LocateFixed, ChevronLeft, ChevronRight } from 'lucide-react';
+import { LocateFixed, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
-import { NavigationDrawer } from '@/features/navigation/components/NavigationDrawer';
+import { CollectionSidebar } from '@/features/navigation/components/CollectionSidebar';
 import { WikiSidebarHeader } from './WikiSidebarHeader';
 import { WikiSidebarList } from './WikiSidebarList';
 import { buildIndex, visibleIndex, indexOrder, revealEntry } from './indexTree';
 
 export function WikiSidebar({ navigation }) {
-	const { pins, indexSlot } = useOutletContext();
+	const { pins } = useOutletContext();
 	const { entityId } = useParams();
 	const routes = useCampaignRoutes();
 	const navigate = useNavigate();
@@ -108,37 +107,14 @@ export function WikiSidebar({ navigation }) {
 		</div>
 	);
 	return (
-		<>
-			{indexSlot &&
-				createPortal(
-					<button
-						className='cn-browse'
-						style={{ '--cn-tone': config.color }}
-						onClick={() => setMobile(true)}
-						aria-label={'Browse ' + config.label}>
-						<ListTree size={16} />
-						{config.label}
-					</button>,
-					indexSlot
-				)}
-			{mobile ? (
-				<NavigationDrawer side='right' label={config.label} onClose={() => setMobile(false)}>
-					{panel}
-				</NavigationDrawer>
-			) : (
-				<aside className='cn-desktop cn-collection' aria-label={config.label}>
-					{collapsed ? (
-						<div className='cn-rail'>
-							<button className='cn-reopen' title={'Expand ' + config.label} onClick={() => setCollapsed(false)}>
-								<PanelRightOpen />
-								<span>{config.label}</span>
-							</button>
-						</div>
-					) : (
-						panel
-					)}
-				</aside>
-			)}
-		</>
+		<CollectionSidebar
+			label={config.label}
+			color={config.color}
+			mobile={mobile}
+			collapsed={collapsed}
+			setMobile={setMobile}
+			setCollapsed={setCollapsed}>
+			{panel}
+		</CollectionSidebar>
 	);
 }

@@ -259,10 +259,3 @@ export const executeBulkReplace = async (campaignId, find, replace, reviewed) =>
 		)
 	);
 };
-
-export const fetchMapKeys = async (campaignId) => {
-	const { data, error } = await supabase.from('maps').select('key').eq('campaign_id', campaignId).order('key');
-
-	if (error) return [];
-	return data.map((m) => m.key);
-};

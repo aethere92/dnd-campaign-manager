@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { routes } from '@/app/routes';
 import { useQuery } from '@tanstack/react-query';
 import { useCampaign } from '@/features/campaign/CampaignContext';
 import { fetchCampaignMaps, fetchEditableMap } from '@/features/atlas/api/mapService';
 import { Map as MapIcon, Loader2, Edit3, ArrowLeft } from 'lucide-react';
 import Button from '@/shared/components/ui/Button';
-import AtlasEditor from '@/features/admin/atlas-editor/AtlasEditor'; // We will create this next
+
 import { ADMIN_HEADER_CLASS } from '@/features/admin/components/AdminFormStyles';
 
+const AtlasEditor = lazy(() => import('../atlas-editor/AtlasEditor'));
 export default function MapManagerPage() {
 	const { campaignId } = useCampaign();
 	return <CampaignMaps campaignId={campaignId} key={campaignId} />;
@@ -54,7 +57,9 @@ function CampaignMaps({ campaignId }) {
 					<span className='font-bold font-serif text-lg'>{selectedMap.config?.label || selectedMap.key}</span>
 				</div>
 				<div className='flex-1 overflow-hidden relative'>
-					<AtlasEditor initialData={selectedMap} />
+					<Suspense fallback={<p role='status'>Loading editor...</p>}>
+						<AtlasEditor initialData={selectedMap} />
+					</Suspense>
 				</div>
 			</div>
 		);
@@ -62,12 +67,22 @@ function CampaignMaps({ campaignId }) {
 
 	// --- RENDER: LIST MODE ---
 	return (
-		<div className='max-w-5xl mx-auto p-8 space-y-6'>
+		<div className='max-w-5xl mx-auto p-4 sm:p-8 space-y-6'>
 			<h1 className={ADMIN_HEADER_CLASS}>
 				<span className='flex items-center gap-2'>
 					<MapIcon className='text-primary' /> Atlas Manager
 				</span>
 			</h1>
+			<div className='flex flex-wrap gap-3 justify-between items-center text-sm'>
+				<p className='text-muted-foreground'>
+					Select a world map to edit layers. Edit tactical maps inside their entries.
+				</p>
+				<Link
+					className='rounded-md bg-primary text-primary-foreground px-3 py-2 font-semibold'
+					to={routes.admin.manage('map')}>
+					New map
+				</Link>
+			</div>
 
 			{(isLoading || isOpening) && (
 				<div className='text-center py-10'>
@@ -78,19 +93,24 @@ function CampaignMaps({ campaignId }) {
 			<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
 				{!isLoading &&
 					maps.map((m) => (
-						<button
-							key={m.id}
-							disabled={isOpening}
-							onClick={() => handleSelect(m)}
-							className='group flex flex-col items-start p-4 bg-card border border-border rounded-xl hover:border-primary hover:shadow-md transition-all text-left'>
-							<div className='w-full flex justify-between items-start mb-2'>
-								<span className='text-[10px] font-mono bg-muted px-2 py-1 rounded text-muted-foreground group-hover:text-primary transition-colors'>
-									{m.key}
-								</span>
-								<Edit3 size={16} className='opacity-0 group-hover:opacity-100 transition-opacity text-primary' />
+						<article key={m.id} className='rounded-xl border border-border bg-card overflow-hidden'>
+							<button
+								disabled={isOpening}
+								onClick={() => handleSelect(m)}
+								className='group flex w-full flex-col items-start p-4 hover:bg-primary/5 hover:shadow-md transition-all text-left'>
+								<div className='w-full flex justify-between items-start mb-2'>
+									<span className='text-[10px] font-mono bg-muted px-2 py-1 rounded text-muted-foreground group-hover:text-primary transition-colors'>
+										{m.key}
+									</span>
+									<Edit3 size={16} className='text-muted-foreground transition-opacity text-primary' />
+								</div>
+								<h3 className='font-bold text-lg'>{m.title}</h3>
+							</button>
+							<div className='flex justify-between px-4 py-3 border-t border-border text-sm text-primary'>
+								<Link to={routes.campaign.atlas(campaignId, m.key)}>View map</Link>
+								<Link to={routes.admin.manage('map', m.id)}>Map settings</Link>
 							</div>
-							<h3 className='font-bold text-lg'>{m.title}</h3>
-						</button>
+						</article>
 					))}
 			</div>
 
@@ -101,9 +121,16 @@ function CampaignMaps({ campaignId }) {
 			)}
 			{!error && !isLoading && maps.length === 0 && (
 				<div className='text-center py-20 text-muted-foreground italic border-2 border-dashed border-border rounded-xl'>
-					No maps found in database. Run the migration tool first.
+					Create your first world map to start placing markers.
 				</div>
 			)}
+			<details className='border-t border-border pt-4 text-sm text-muted-foreground'>
+				<summary className='cursor-pointer'>Legacy import</summary>
+				<p className='my-3'>Importing local files can overwrite existing maps.</p>
+				<Link className='underline' to={routes.admin.migrationTool()}>
+					Open migration tool
+				</Link>
+			</details>
 		</div>
 	);
 }

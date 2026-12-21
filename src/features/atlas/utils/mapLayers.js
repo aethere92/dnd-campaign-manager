@@ -1,5 +1,11 @@
 import { normalizeMapData } from './atlasMapper.js';
 
+function groupLabel(name) {
+	if (name.toLowerCase() === 'pois') return 'Points of interest';
+	if (name === 'default') return 'Other places';
+	return name.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+}
+
 // Sidebar items and Leaflet features use the same IDs, independent of display names.
 export function buildMapLayers(raw, embedded = false) {
 	if (!raw) return null;
@@ -7,7 +13,13 @@ export function buildMapLayers(raw, embedded = false) {
 	const groups = new Map();
 	const markers = data.markers.map((marker) => {
 		const key = marker.category;
-		if (!groups.has(key)) groups.set(key, { id: 'group-' + key, label: raw.annotations[key].name || key, items: [] });
+		if (!groups.has(key))
+			groups.set(key, {
+				id: 'group-' + key,
+				section: 'places',
+				label: groupLabel(raw.annotations[key].name || key),
+				items: [],
+			});
 		const group = groups.get(key);
 		const item = {
 			...marker,
@@ -34,11 +46,17 @@ export function buildMapLayers(raw, embedded = false) {
 		return { ...overlay, id: 'overlay-' + overlay._id, name, label: name, position: overlay.bounds[0] };
 	});
 	const sidebarGroups = [
-		{ id: 'paths', label: 'Sessions & Paths', items: sessions },
+		{ id: 'paths', section: 'paths', label: 'Sessions & Paths', items: sessions },
 		...groups.values(),
-		{ id: 'overlays', label: 'Overlays', items: overlays },
-		{ id: 'areas', label: 'Regions & Areas', items: areas },
-	].filter((group) => group.items.length);
+		{ id: 'overlays', section: 'layers', label: 'Overlays', items: overlays },
+		{ id: 'areas', section: 'layers', label: 'Regions & Areas', items: areas },
+		data.fog.enabled && {
+			id: 'atmosphere',
+			section: 'layers',
+			label: 'Atmosphere',
+			items: [{ id: 'fog', label: 'Fog of War', visibleOnLoad: false }],
+		},
+	].filter((group) => group && group.items.length);
 	const defaults = { fog: false };
 	for (const group of sidebarGroups) for (const item of group.items) defaults[item.id] = item.visibleOnLoad;
 	return {

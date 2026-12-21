@@ -11,77 +11,20 @@ import { useFullscreen } from '@/shared/hooks/useFullscreen';
 import { useMapCanvas } from '@/features/atlas/hooks/useMapCanvas';
 import { parseMapData } from '@/features/atlas/utils/atlasMapper';
 
-// REUSED ATLAS COMPONENTS
-import { SidebarGroup } from '@/features/atlas/components/sidebar/SidebarGroup';
+import { MapLayerList } from '@/features/atlas/components/MapLayerList';
 import { ReaderLayers } from '@/features/atlas/components/ReaderLayers';
-import { SidebarItem } from '@/features/atlas/components/sidebar/SidebarItem';
-const MiniSidebar = ({ isOpen, setIsOpen, viewModel, onFlyTo }) => {
-	const {
-		mapData: { sidebarGroups, fog },
-		visibility,
-		toggleItem,
-		toggleGroup,
-	} = viewModel;
 
-	return (
-		<div
-			className={clsx(
-				'absolute top-0 left-0 bottom-0 z-[500] flex flex-col transition-all duration-300 ease-in-out border-r border-border shadow-xl',
-				isOpen ? 'w-64 bg-muted/95 backdrop-blur-sm' : 'w-0 overflow-hidden bg-transparent border-none'
-			)}>
-			{/* Header */}
-			<div className='flex items-center justify-between p-3 border-b border-border/50 bg-muted shrink-0 h-12'>
-				<span className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2'>
-					<MapIcon size={14} className='text-primary' />
-					Map Layers
-				</span>
-				<button onClick={() => setIsOpen(false)} className='text-muted-foreground hover:text-foreground'>
-					<PanelLeftClose size={16} />
-				</button>
-			</div>
-
-			{/* Content */}
-			<div className='flex-1 overflow-y-auto custom-scrollbar p-1 space-y-0.5'>
-				{sidebarGroups.map((group) => (
-					<SidebarGroup
-						key={group.id}
-						label={group.label}
-						items={group.items}
-						visibility={visibility}
-						onToggleItem={toggleItem}
-						onToggleGroup={toggleGroup}
-						onFlyTo={onFlyTo}
-					/>
-				))}
-
-				{fog.enabled && (
-					<SidebarItem
-						label='Fog of War'
-						isVisible={visibility.fog}
-						onToggle={() => toggleItem('fog')}
-						onNavigate={() => {}}
-					/>
-				)}
-				{!fog.enabled && sidebarGroups.length === 0 && (
-					<div className='p-4 text-xs text-muted-foreground italic text-center'>No markers or paths found.</div>
-				)}
-			</div>
-		</div>
-	);
-};
-
-// ----------------------------------------------------------------------
-// CONTENT WRAPPER
-// ----------------------------------------------------------------------
-const MiniMapContent = ({ data, bounds }) => {
+const MiniMapContent = ({ data, source }) => {
 	const [isSidebarOpen, setSidebarOpen] = useState(false); // Sidebar closed by default for minimap
 	const [flyToTarget, setFlyToTarget] = useState(null);
 
 	const vm = useMapCanvas(data, true);
 	return (
 		<>
-			<FlyTo position={flyToTarget} zoom={3} />
-			<ReaderLayers mapData={vm.mapData} visibility={vm.visibility} bounds={bounds} />
+			<MapSurface source={source}>
+				<FlyTo position={flyToTarget} zoom={3} />
+				<ReaderLayers mapData={vm.mapData} visibility={vm.visibility} bounds={source.bounds} />
+			</MapSurface>
 			{/* UI: Sidebar Toggle */}
 			<div className='absolute top-3 left-3 z-[400]'>
 				{!isSidebarOpen && (
@@ -95,12 +38,27 @@ const MiniMapContent = ({ data, bounds }) => {
 			</div>
 
 			{/* UI: Sidebar */}
-			<MiniSidebar
-				isOpen={isSidebarOpen}
-				setIsOpen={setSidebarOpen}
-				viewModel={vm}
-				onFlyTo={(pos) => pos && setFlyToTarget([...pos])}
-			/>
+			{isSidebarOpen && (
+				<div
+					className='cn-panel absolute inset-y-0 left-0 z-[500] w-72 max-w-full border-r border-border shadow-xl'
+					style={{ '--cn-tone': 'var(--primary)' }}>
+					<div className='cn-heading'>
+						<MapIcon />
+						Map layers
+						<button aria-label='Close layers' className='cn-icon' onClick={() => setSidebarOpen(false)}>
+							<PanelLeftClose />
+						</button>
+					</div>
+					<MapLayerList
+						groups={vm.mapData.sidebarGroups}
+						viewModel={vm}
+						onFlyTo={(pos) => {
+							setFlyToTarget([...pos]);
+							setSidebarOpen(false);
+						}}
+					/>
+				</div>
+			)}
 		</>
 	);
 };
@@ -144,9 +102,7 @@ export const EntityMiniMap = ({ imageUrl, mapData }) => {
 				)}
 				style={isFullscreen ? undefined : { aspectRatio, maxWidth: `${85 * aspectRatio}svh` }}>
 				{dimensions ? (
-					<MapSurface source={source}>
-						<MiniMapContent bounds={dimensions} data={rawData} />
-					</MapSurface>
+					<MiniMapContent source={source} data={rawData} />
 				) : (
 					<div className='absolute inset-0 flex items-center justify-center text-muted-foreground'>
 						{!source?.error ? <LoadingSpinner text='Loading Tactical Map...' /> : 'Error Loading Map'}

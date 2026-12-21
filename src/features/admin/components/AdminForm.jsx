@@ -38,7 +38,14 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [attempt, retry] = useState(0);
 	const [isSaving, setIsSaving] = useState(false);
-	const [mapKeys, setMapKeys] = useState([]);
+	const mapKeys =
+		type === 'map'
+			? entries
+					.filter((entry) => entry.id !== id)
+					.map((entry) => entry.description)
+					.filter(Boolean)
+					.sort()
+			: [];
 	const navigate = useNavigate();
 	const { state } = useLocation();
 	const eventId = type === 'session' && id ? state?.eventId : null;
@@ -147,14 +154,6 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 			current = false;
 		};
 	}, [type, id, reset, strategy, setCampaignId, attempt]);
-
-	useEffect(() => {
-		if (type === 'map' && campaignId) {
-			import('@/features/admin/api/adminService').then((mod) => {
-				mod.fetchMapKeys(campaignId).then(setMapKeys);
-			});
-		}
-	}, [type, campaignId]);
 
 	const onSubmit = async (data, returnAfterSave = false) => {
 		if (!campaignId && type !== 'campaign') {

@@ -13,14 +13,12 @@ export function AtlasProvider({ children }) {
 		queryFn: () => fetchMapByKey(campaignId, mapId),
 	});
 	const layers = useMapCanvas(data);
-	const [activeTab, setActiveTab] = useState('locations');
 	const [flyToTarget, setTarget] = useState(null);
 	const flyTo = (position) => {
 		if (position) setTarget([...position]);
 	};
 	return (
-		<AtlasContext.Provider
-			value={{ ...layers, isLoading, error, refetch, activeTab, setActiveTab, flyTo, flyToTarget }}>
+		<AtlasContext.Provider value={{ ...layers, isLoading, error, refetch, flyTo, flyToTarget }}>
 			{children}
 		</AtlasContext.Provider>
 	);

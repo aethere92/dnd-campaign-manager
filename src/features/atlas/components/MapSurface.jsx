@@ -3,13 +3,13 @@ import { MapContainer, TileLayer, ImageOverlay, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { MapZoomHandler } from './MapZoomHandler';
 
-function FitImage({ bounds }) {
+function ResizeMap({ bounds }) {
 	const map = useMap();
 	useEffect(() => {
 		const observer = new ResizeObserver(([entry]) => {
 			if (!entry.contentRect.width || !entry.contentRect.height) return;
 			map.invalidateSize({ pan: false });
-			map.fitBounds(bounds, { animate: false });
+			if (bounds) map.fitBounds(bounds, { animate: false });
 		});
 		observer.observe(map.getContainer());
 		return () => observer.disconnect();
@@ -41,10 +41,10 @@ export function MapSurface({ source, children }) {
 			attributionControl={false}
 			zoomControl={false}
 			style={{ height: '100%', width: '100%', background: 'transparent' }}>
+			<ResizeMap bounds={image ? bounds : null} />
 			<MapZoomHandler referenceZoom={image ? 1 : 3} />
 			{image ? (
 				<>
-					<FitImage bounds={bounds} />
 					<ImageOverlay url={url} bounds={bounds} />
 				</>
 			) : (

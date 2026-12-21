@@ -8,7 +8,7 @@ export const fetchMapByKey = async (campaignId, mapKey) => {
 
 	const { data, error } = await supabase
 		.from('maps')
-		.select('*')
+		.select('title,config,data')
 		.eq('campaign_id', campaignId)
 		.eq('key', mapKey)
 		.maybeSingle();
@@ -25,6 +25,7 @@ export const fetchMapByKey = async (campaignId, mapKey) => {
 
 		// Spread the content data (annotations, paths, etc)
 		...data.data,
+		title: data.title || data.config?.title,
 	};
 };
 

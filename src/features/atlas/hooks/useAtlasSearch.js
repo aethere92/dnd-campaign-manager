@@ -1,29 +1,19 @@
 import { useState, useMemo } from 'react';
 
-export const useAtlasSearch = (mapData) => {
-	const [searchTerm, setSearchTerm] = useState('');
-
-	const filteredData = useMemo(() => {
-		if (!mapData) return null;
-
-		const term = searchTerm.toLowerCase();
-		const filterFn = (item) => item.label && item.label.toLowerCase().includes(term);
-
-		return {
-			groups: mapData.groups
-				.map((g) => ({
-					...g,
-					items: g.items.filter(filterFn),
-				}))
-				.filter((g) => g.items.length > 0),
-
-			sessions: mapData.sessions.filter((s) => s.name.toLowerCase().includes(term)),
-
-			overlays: mapData.overlays.filter((o) => o.name.toLowerCase().includes(term)),
-
-			areas: (mapData.areas || []).filter((a) => a.label && a.label.toLowerCase().includes(term)),
-		};
-	}, [mapData, searchTerm]);
-
-	return { searchTerm, setSearchTerm, filteredData };
-};
+export function useAtlasSearch(mapData, tab) {
+	const [search, setSearch] = useState('');
+	const term = search.trim().toLowerCase();
+	const groups = useMemo(() => {
+		const all = mapData?.sidebarGroups ?? [];
+		if (!term) return all.filter((group) => group.section === tab);
+		return all
+			.map((group) => ({
+				...group,
+				items: group.items.filter(
+					(item) => item.label.toLowerCase().includes(term) || group.label.toLowerCase().includes(term)
+				),
+			}))
+			.filter((group) => group.items.length);
+	}, [mapData, tab, term]);
+	return { search, setSearch, groups, count: groups.reduce((sum, g) => sum + g.items.length, 0) };
+}
