@@ -12,7 +12,8 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"check:imports": "node scripts/check-imports.mjs",
-		"verify": "npm run check:imports && npm run lint && npm run build",
+		"test": "node --test scripts/admin.test.mjs",
+		"verify": "npm test && npm run check:imports && npm run lint && npm run build",
 		"backup": "node scripts/backup-db.mjs"
 	},
 	"dependencies": {

@@ -2,13 +2,7 @@ import { supabase } from '@/shared/api/supabaseClient';
 import { getStrategy } from '@/features/admin/config/adminStrategies';
 import { escapeRegex } from '@/shared/utils/textUtils';
 
-/**
- * Helper to determine which column stores JSON attributes.
- */
-const getAttrColumn = (type) => {
-	const strategy = getStrategy(type);
-	return strategy.jsonField || 'attributes';
-};
+import { entityPayload } from './entityPayload';
 
 /**
  * Escape SQL Like wildcards (% and _) for RPC calls
@@ -17,75 +11,9 @@ function escapeSqlLike(string) {
 	return string.replace(/[%_]/g, '\\$&');
 }
 
-const buildMapPayload = (data, jsonStorage) => {
-	// 1. Construct the Config Object (Nested)
-	const config = {
-		path: jsonStorage.path,
-		parentId: jsonStorage.parentId || null, // null if empty string
-		fileExtension: jsonStorage.fileExtension || 'webp',
-		mapId: jsonStorage.key || data.name?.toLowerCase().replace(/\s+/g, '_'),
-		sizes: {
-			maxZoom: parseInt(jsonStorage.maxZoom || 4),
-			imageWidth: parseInt(jsonStorage.imageWidth || 0),
-			imageHeight: parseInt(jsonStorage.imageHeight || 0),
-		},
-	};
-
-	// 2. Construct the Data Object (Skeleton)
-	// Only set this on CREATE, not UPDATE (unless you want to overwrite data)
-	const initialData = {
-		areas: {},
-		paths: [],
-		overlays: [],
-		annotations: {},
-	};
-
-	return { config, initialData };
-};
-
 export const createEntity = async (type, data) => {
 	const strategy = getStrategy(type);
-	const attrCol = getAttrColumn(type);
-	const corePayload = {};
-
-	if (type !== 'campaign' && data.campaign_id) {
-		corePayload.campaign_id = data.campaign_id;
-	}
-
-	// Refactored to loop through all defined mappings dynamically (picks up timeline)
-	if (strategy.colMapping) {
-		Object.entries(strategy.colMapping).forEach(([formField, dbCol]) => {
-			if (dbCol && data[formField] !== undefined) {
-				corePayload[dbCol] = data[formField];
-			}
-		});
-	}
-
-	if (strategy.primaryTable === 'entities') corePayload.type = type;
-
-	const rawAttributes =
-		data.attributesList ||
-		(data.attributes ? Object.entries(data.attributes).map(([k, v]) => ({ name: k, value: v })) : []);
-
-	const jsonStorage = {};
-	rawAttributes.forEach((attr) => {
-		jsonStorage[attr.name] = attr.value;
-	});
-
-	if (type === 'campaign' && jsonStorage.campaign_id !== undefined) {
-		corePayload.campaign_id = parseInt(jsonStorage.campaign_id, 10);
-	}
-
-	if (type === 'map') {
-		corePayload.key = jsonStorage.key || (data.name || '').toLowerCase().replace(/\s+/g, '_');
-		const { config, initialData } = buildMapPayload(data, jsonStorage);
-		corePayload.config = config;
-		corePayload.data = initialData;
-		delete corePayload.attributes;
-	} else {
-		corePayload[attrCol] = jsonStorage;
-	}
-
+	const corePayload = entityPayload(type, data, true);
 	const { data: insertedRecord, error: insertError } = await supabase
 		.from(strategy.primaryTable)
 		.insert(corePayload)
@@ -98,42 +26,9 @@ export const createEntity = async (type, data) => {
 
 export const updateEntity = async (type, id, data) => {
 	const strategy = getStrategy(type);
-	const attrCol = getAttrColumn(type);
-	const corePayload = {};
-
-	// Refactored to loop through all defined mappings dynamically
-	if (strategy.colMapping) {
-		Object.entries(strategy.colMapping).forEach(([formField, dbCol]) => {
-			if (dbCol && data[formField] !== undefined) {
-				corePayload[dbCol] = data[formField];
-			}
-		});
-	}
-
-	const rawAttributes =
-		data.attributesList ||
-		(data.attributes ? Object.entries(data.attributes).map(([k, v]) => ({ name: k, value: v })) : []);
-
-	const jsonStorage = {};
-	rawAttributes.forEach((attr) => {
-		jsonStorage[attr.name] = attr.value;
-	});
-
-	if (type === 'campaign' && jsonStorage.campaign_id !== undefined) {
-		corePayload.campaign_id = parseInt(jsonStorage.campaign_id, 10);
-	}
-
-	if (type === 'map') {
-		if (jsonStorage.key) corePayload.key = jsonStorage.key;
-		const { config } = buildMapPayload(data, jsonStorage);
-		corePayload.config = config;
-	} else {
-		corePayload[attrCol] = jsonStorage;
-	}
-
-	const { error: updateError } = await supabase.from(strategy.primaryTable).update(corePayload).eq('id', id);
-
-	if (updateError) throw updateError;
+	await writeOne(
+		supabase.from(strategy.primaryTable).update(entityPayload(type, data), { count: 'exact' }).eq('id', id)
+	);
 	return { success: true };
 };
 
@@ -206,11 +101,7 @@ export const addRelationship = async (payload) => {
 	return data;
 };
 
-export const deleteRelationship = async (relId) => {
-	const { error } = await supabase.from('entity_relationships').delete().eq('id', relId);
-	if (error) throw error;
-	return true;
-};
+export const deleteRelationship = (id) => deleteRow('entity_relationships', id);
 
 export const fetchChildRows = async (table, foreignKeyCol, parentId, orderBy = 'id') => {
 	const { data, error } = await supabase
@@ -222,40 +113,29 @@ export const fetchChildRows = async (table, foreignKeyCol, parentId, orderBy = '
 	return data;
 };
 
-export const upsertSessionEvent = async (eventData) => {
-	const payload = { ...eventData };
+async function upsertChild(table, row) {
+	const payload = { ...row };
 	if (String(payload.id).startsWith('new')) delete payload.id;
-	const { data, error } = await supabase.from('session_events').upsert(payload).select().single();
+	const { data, error } = await supabase.from(table).upsert(payload).select().single();
 	if (error) throw error;
 	return data;
-};
+}
 
-export const deleteRow = async (table, id) => {
-	const { error } = await supabase.from(table).delete().eq('id', id);
+export const upsertSessionEvent = (row) => upsertChild('session_events', row);
+export const upsertQuestObjective = (row) => upsertChild('quest_objectives', row);
+
+async function writeOne(request) {
+	const { error, count } = await request;
 	if (error) throw error;
+	if (count !== 1)
+		throw new Error('Could not confirm the change. Reload the entry and check your editing permissions.');
 	return true;
-};
+}
 
-export const upsertQuestObjective = async (objectiveData) => {
-	const payload = { ...objectiveData };
-	if (String(payload.id).startsWith('new')) delete payload.id;
-	const { data, error } = await supabase.from('quest_objectives').upsert(payload).select().single();
-	if (error) throw error;
-	return data;
-};
-
-export const deleteEntity = async (type, id) => {
-	const strategy = getStrategy(type);
-	const { error: mainError } = await supabase.from(strategy.primaryTable).delete().eq('id', id);
-	if (mainError) throw mainError;
-	return true;
-};
-
-export const updateRelationship = async (relId, updates) => {
-	const { error } = await supabase.from('entity_relationships').update(updates).eq('id', relId);
-	if (error) throw error;
-	return true;
-};
+export const deleteRow = (table, id) => writeOne(supabase.from(table).delete({ count: 'exact' }).eq('id', id));
+export const deleteEntity = (type, id) => deleteRow(getStrategy(type).primaryTable, id);
+export const updateRelationship = (id, updates) =>
+	writeOne(supabase.from('entity_relationships').update(updates, { count: 'exact' }).eq('id', id));
 
 export const searchEntitiesByName = async (campaignId, query) => {
 	if (!query) return [];

@@ -1,3 +1,4 @@
+import { formAttributes } from '../api/entityPayload';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { routes } from '@/app/routes';
 import { useEffect, useState } from 'react';
@@ -33,7 +34,9 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 	const strategy = getStrategy(type);
 	const { campaignId, setCampaignId } = useCampaign();
 	const queryClient = useQueryClient();
-	const [isLoading, setIsLoading] = useState(false);
+	const [isLoading, setIsLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
+	const [attempt, retry] = useState(0);
 	const [isSaving, setIsSaving] = useState(false);
 	const [mapKeys, setMapKeys] = useState([]);
 	const navigate = useNavigate();
@@ -68,6 +71,7 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 		let current = true;
 		const loadEntity = async () => {
 			setIsLoading(true);
+			setLoadFailed(false);
 			try {
 				if (!id) {
 					reset({ attributes: {}, customAttributes: [], timeline: [] });
@@ -87,7 +91,7 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 					let value = attr.value;
 					let dataType = 'string';
 
-					if (typeof value === 'boolean' || value === 'true' || value === 'false') {
+					if (typeof value === 'boolean') {
 						dataType = 'boolean';
 						value = String(value);
 					} else if (typeof value === 'number') {
@@ -124,17 +128,19 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 					timeline: rawData.timeline || [],
 				});
 			} catch (err) {
-				console.error(err);
-				alert('Error loading entity.');
+				if (current) {
+					console.error(err);
+					setLoadFailed(true);
+				}
 			} finally {
-				setIsLoading(false);
+				if (current) setIsLoading(false);
 			}
 		};
 		loadEntity();
 		return () => {
 			current = false;
 		};
-	}, [type, id, reset, strategy, setCampaignId]);
+	}, [type, id, reset, strategy, setCampaignId, attempt]);
 
 	useEffect(() => {
 		if (type === 'map' && campaignId) {
@@ -150,38 +156,9 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 			return;
 		}
 
-		const attributesList = [];
-
-		Object.entries(data.attributes).forEach(([key, value]) => {
-			if (value && String(value).trim() !== '') {
-				attributesList.push({ name: key, value });
-			}
-		});
-
-		data.customAttributes.forEach((item) => {
-			if (item.key && item.key.trim() !== '') {
-				let finalValue = item.value;
-				if (item.type === 'number') {
-					finalValue = Number(item.value);
-				} else if (item.type === 'boolean') {
-					finalValue = String(item.value) === 'true';
-				} else if (item.type === 'json' || item.type === 'list' || item.type === 'map') {
-					try {
-						finalValue = JSON.parse(item.value);
-					} catch (e) {
-						console.warn(`Failed to parse JSON for ${item.key}, saving as string.`);
-					}
-				}
-				attributesList.push({ name: item.key, value: finalValue });
-			}
-		});
-
-		const payload = { ...data, attributesList };
-		delete payload.attributes;
-		delete payload.customAttributes;
-
 		setIsSaving(true);
 		try {
+			const payload = { ...data, attributesList: formAttributes(data) };
 			let created;
 			if (id) {
 				await updateEntity(type, id, payload);
@@ -202,6 +179,15 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 
 	if (isLoading) return <div className='p-8 text-center text-muted-foreground text-sm'>Loading editor...</div>;
 
+	if (loadFailed)
+		return (
+			<div role='alert' className='p-8 text-center'>
+				Could not load this entry.{' '}
+				<button className='underline' onClick={() => retry((n) => n + 1)}>
+					Try again
+				</button>
+			</div>
+		);
 	const mapImageUrl = watch('attributes.map_image') || watch('attributes.map');
 	const customAttrs = watch('customAttributes') || [];
 
