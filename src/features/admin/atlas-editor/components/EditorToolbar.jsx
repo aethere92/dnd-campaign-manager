@@ -17,6 +17,7 @@ import clsx from 'clsx';
 // Icon Button Component
 const ToolBtn = ({ icon: Icon, active, onClick, title, disabled, className }) => (
 	<button
+		type='button'
 		onClick={onClick}
 		title={title}
 		disabled={disabled}
@@ -32,7 +33,7 @@ const ToolBtn = ({ icon: Icon, active, onClick, title, disabled, className }) =>
 	</button>
 );
 
-export default function EditorToolbar() {
+export default function EditorToolbar({ embedded }) {
 	const { state, actions, saveMap } = useAtlasEditor();
 	const { activeTool, isSaving, selection } = state;
 
@@ -92,22 +93,28 @@ export default function EditorToolbar() {
 					onClick={() => actions.setTool('fog')}
 				/>
 
-				<ToolBtn
-					icon={Settings}
-					title='Map Properties'
-					active={isSettingsActive}
-					onClick={() => actions.selectItem('settings', 'global')}
-				/>
+				{embedded ? (
+					<span className='text-xs px-2 text-muted-foreground'>Save with entry</span>
+				) : (
+					<>
+						<ToolBtn
+							icon={Settings}
+							title='Map Properties'
+							active={isSettingsActive}
+							onClick={() => actions.selectItem('settings', 'global')}
+						/>
 
-				{/* 7. SAVE Button */}
-				<ToolBtn
-					icon={isSaving ? Loader2 : Save}
-					title='Save Map'
-					active={false} // Action button, not a mode
-					onClick={saveMap}
-					disabled={isSaving}
-					className={clsx(isSaving && 'animate-spin')}
-				/>
+						{/* 7. SAVE Button */}
+						<ToolBtn
+							icon={isSaving ? Loader2 : Save}
+							title='Save Map'
+							active={false} // Action button, not a mode
+							onClick={saveMap}
+							disabled={isSaving}
+							className={clsx(isSaving && 'animate-spin')}
+						/>
+					</>
+				)}
 			</div>
 		</div>
 	);

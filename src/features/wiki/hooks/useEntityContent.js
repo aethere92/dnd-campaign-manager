@@ -18,7 +18,6 @@ export const useEntityContent = (entity, attributes, sections) => {
 		}
 
 		const specificMapPath = getAttributeValue(attributes, ['map_image', 'tactical_map', 'map']);
-		const finalMapUrl = specificMapPath ? `${import.meta.env.BASE_URL}${specificMapPath.replace(/^\//, '')}` : null;
 
 		const events = transformEvents(entity.events);
 
@@ -51,7 +50,7 @@ export const useEntityContent = (entity, attributes, sections) => {
 			history: events,
 			mentions,
 			levelUp,
-			mapImageUrl: finalMapUrl,
+			mapImageUrl: specificMapPath,
 			mapMarkers: attributes?.map_markers,
 		};
 	}, [entity, attributes, sections]);

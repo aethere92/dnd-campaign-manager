@@ -3,7 +3,8 @@ import { ArrowRight, BookOpen, Map as MapIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
 import { clsx } from 'clsx';
-import { useAtlas } from '../../context/AtlasContext'; // Import the new Context
+import { markerDestination } from '../../utils/mapSource';
+import { useMemo } from 'react';
 import { resolveMarkerIcon } from '@/features/atlas/utils/markerUtils';
 import { useEntityIndex } from '@/features/smart-text/hooks/useEntityIndex';
 import { getEntityConfig } from '@/domain/entity/config/entityConfig';
@@ -14,10 +15,15 @@ import { getAttributeValue } from '@/domain/entity/utils/attributeParser';
 export const MapMarkers = ({ markers }) => {
 	const navigate = useNavigate();
 	const routes = useCampaignRoutes();
-	const { map: entityMap } = useEntityIndex();
-
-	// Get navigation function directly from context
-	const { navigateToMap } = useAtlas();
+	const { list } = useEntityIndex();
+	const byName = useMemo(() => {
+		const lookup = new Map();
+		for (const entity of list) {
+			const key = entity.name?.toLowerCase();
+			if (key && !lookup.has(key)) lookup.set(key, entity);
+		}
+		return lookup;
+	}, [list]);
 
 	if (!markers || markers.length === 0) return null;
 
@@ -28,10 +34,7 @@ export const MapMarkers = ({ markers }) => {
 				const leafletIcon = resolveMarkerIcon(marker);
 
 				// Attempt to link Marker -> Entity (by Name)
-				const entityMatch = Array.from(entityMap.values()).find(
-					(e) => e.name.toLowerCase() === marker.label.toLowerCase()
-				);
-
+				const entityMatch = byName.get(marker.label?.toLowerCase());
 				const entityAttrs = entityMatch ? parseAttributes(entityMatch.attributes) : {};
 
 				// Prepare Display Data (Merge Marker Data with Entity Data)
@@ -65,12 +68,7 @@ export const MapMarkers = ({ markers }) => {
 				const handleMapNav = (e) => {
 					e.stopPropagation();
 					if (marker.mapLink) {
-						const targetView =
-							marker.targetLat !== undefined && marker.targetLng !== undefined
-								? { lat: marker.targetLat, lng: marker.targetLng, zoom: marker.targetZoom || 2 }
-								: null;
-
-						navigateToMap(marker.mapLink, targetView);
+						navigate(markerDestination(routes.atlas(marker.mapLink), marker));
 					}
 				};
 

@@ -1,23 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { MapContainer, ImageOverlay, useMap } from 'react-leaflet';
-import L from 'leaflet';
+import { EditorCanvas } from '../atlas-editor/AtlasEditor';
+import { useMapImage } from '@/features/atlas/hooks/useMapImage';
 import { useAtlasEditor, AtlasEditorProvider } from '@/features/admin/atlas-editor/AtlasEditorContext';
 import { serializeMapData, parseMapData } from '@/features/atlas/utils/atlasMapper';
-
-// Editor UI
-import EditorToolbar from '@/features/admin/atlas-editor/components/EditorToolbar';
-import EditorSidebar from '@/features/admin/atlas-editor/components/EditorSidebar';
-import EditorLayerList from '@/features/admin/atlas-editor/components/EditorLayerList';
-import EditorMapEvents from '@/features/admin/atlas-editor/components/EditorMapEvents';
-import AtlasContextMenu from '@/features/admin/atlas-editor/components/EditorContextMenu';
-import { MapZoomHandler } from '@/features/admin/atlas-editor/components/MapZoomHandler';
-
-// Layers
-import EditMarkersLayer from '@/features/admin/atlas-editor/layers/EditMarkersLayer';
-import EditPathsLayer from '@/features/admin/atlas-editor/layers/EditPathsLayer';
-import EditAreasLayer from '@/features/admin/atlas-editor/layers/EditAreasLayer';
-import EditOverlaysLayer from '@/features/admin/atlas-editor/layers/EditOverlaysLayer';
 
 import { Target, Maximize, Minimize } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -38,25 +24,7 @@ const StateSyncer = ({ onChange, original }) => {
 	return null;
 };
 
-// 2. FULLSCREEN HANDLER
-// Forces Leaflet to re-calculate its size when the container grows
-// ------------------------------------------------------------------
-const FullscreenHandler = ({ isFullscreen }) => {
-	const map = useMap();
-	useEffect(() => {
-		// Small delay to ensure the DOM transition has finished
-		const timer = setTimeout(() => {
-			map.invalidateSize();
-		}, 100);
-		return () => clearTimeout(timer);
-	}, [map, isFullscreen]);
-	return null;
-};
-
-// ------------------------------------------------------------------
-// 3. INTERNAL CANVAS
-// ------------------------------------------------------------------
-const TacticalEditorCanvas = ({ imageUrl, dimensions }) => {
+const TacticalEditorCanvas = ({ source }) => {
 	const [isFullscreen, setIsFullscreen] = useState(false);
 
 	const toggleFullscreen = (e) => {
@@ -84,46 +52,15 @@ const TacticalEditorCanvas = ({ imageUrl, dimensions }) => {
 					? 'fixed !top-0 !left-0 !right-0 !bottom-0 !m-0 z-[5000] h-screen w-screen'
 					: 'relative h-[600px] rounded-lg'
 			)}>
-			<div className='hidden lg:block shrink-0 relative z-[400] h-full'>
-				<EditorLayerList />
-			</div>
-
-			<div className='flex-1 h-full relative z-0'>
-				<EditorToolbar />
-
+			<EditorCanvas image={source}>
 				<button
+					type='button'
 					onClick={toggleFullscreen}
 					className='absolute top-4 right-4 z-[1000] p-2 bg-background/90 backdrop-blur border border-border shadow-md rounded-md hover:bg-primary hover:text-white transition-colors text-muted-foreground'
 					title={isFullscreen ? 'Exit Fullscreen (ESC)' : 'Enter Fullscreen'}>
 					{isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
 				</button>
-
-				<MapContainer
-					crs={L.CRS.Simple}
-					bounds={dimensions}
-					center={[dimensions[0][0] / 2, dimensions[1][1] / 2]}
-					zoom={0}
-					minZoom={-2}
-					maxZoom={4}
-					scrollWheelZoom={true}
-					attributionControl={false}
-					zoomControl={false}
-					style={{ height: '100%', width: '100%', background: 'transparent' }}>
-					{/* CRITICAL: Listens for resize */}
-					<FullscreenHandler isFullscreen={isFullscreen} />
-
-					<MapZoomHandler referenceZoom={1} />
-					<ImageOverlay url={imageUrl} bounds={dimensions} />
-					<EditorMapEvents />
-					<EditOverlaysLayer />
-					<EditAreasLayer />
-					<EditPathsLayer />
-					<EditMarkersLayer />
-				</MapContainer>
-				<AtlasContextMenu />
-			</div>
-
-			<EditorSidebar />
+			</EditorCanvas>
 		</div>
 	);
 
@@ -134,19 +71,8 @@ const TacticalEditorCanvas = ({ imageUrl, dimensions }) => {
 // 4. MAIN MANAGER
 // ------------------------------------------------------------------
 export default function TacticalMapManager({ imageUrl, value, onChange }) {
-	const [dimensions, setDimensions] = useState(null);
-
-	useEffect(() => {
-		if (!imageUrl) return;
-		const img = new Image();
-		img.src = imageUrl;
-		img.onload = () => {
-			setDimensions([
-				[-img.height, 0],
-				[0, img.width],
-			]);
-		};
-	}, [imageUrl]);
+	const source = useMapImage(imageUrl);
+	const dimensions = source?.bounds;
 
 	// Deliberately seeded once, from the value as it was on mount.
 	//
@@ -161,6 +87,7 @@ export default function TacticalMapManager({ imageUrl, value, onChange }) {
 	}, []);
 
 	if (!imageUrl) return null;
+	if (source?.error) return <p role='alert'>Could not load the tactical map. Check the image path.</p>;
 	if (!dimensions) return <div className='p-4 text-xs text-muted-foreground'>Loading Map Image...</div>;
 
 	return (
@@ -175,7 +102,6 @@ export default function TacticalMapManager({ imageUrl, value, onChange }) {
 			</div>
 
 			<AtlasEditorProvider
-				onSave={() => {}}
 				initialData={{
 					data: initialData,
 					config: {
@@ -188,7 +114,7 @@ export default function TacticalMapManager({ imageUrl, value, onChange }) {
 					},
 				}}>
 				<StateSyncer original={initialData} onChange={onChange} />
-				<TacticalEditorCanvas imageUrl={imageUrl} dimensions={dimensions} />
+				<TacticalEditorCanvas source={source} />
 			</AtlasEditorProvider>
 		</div>
 	);

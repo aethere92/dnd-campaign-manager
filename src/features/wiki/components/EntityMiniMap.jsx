@@ -1,17 +1,14 @@
 /* --- FILE: features/wiki/components/EntityMiniMap.jsx --- */
-import { useEffect, useState, useRef, useMemo } from 'react';
-import { MapContainer, ImageOverlay, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { useState, useRef, useMemo } from 'react';
+import { MapSurface, FlyTo } from '@/features/atlas/components/MapSurface';
+import { useMapImage } from '@/features/atlas/hooks/useMapImage';
 import { Map as MapIcon, Maximize, Minimize, PanelLeftOpen, PanelLeftClose } from 'lucide-react';
 import { clsx } from 'clsx';
-import { AtlasProvider } from '@/features/atlas/context/AtlasContext';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import { useFullscreen } from '@/shared/hooks/useFullscreen';
 
 // REUSED ATLAS LOGIC
 import { useMapCanvas } from '@/features/atlas/hooks/useMapCanvas';
-import { MapZoomHandler } from '@/features/atlas/components/MapZoomHandler';
 import { normalizeMapData, parseMapData } from '@/features/atlas/utils/atlasMapper';
 
 // REUSED ATLAS COMPONENTS
@@ -23,33 +20,6 @@ import { MapOverlays } from '@/features/atlas/components/layers/MapOverlays';
 
 // ----------------------------------------------------------------------
 // MAP CONTROLLER
-// ----------------------------------------------------------------------
-const MapController = ({ bounds, flyToTarget }) => {
-	const map = useMap();
-
-	// Refit when the panel changes size, including fullscreen and sidebar changes.
-	useEffect(() => {
-		const observer = new ResizeObserver(([entry]) => {
-			if (!entry.contentRect.width || !entry.contentRect.height) return;
-			map.invalidateSize({ pan: false });
-			map.fitBounds(bounds, { animate: false });
-		});
-		observer.observe(map.getContainer());
-		return () => observer.disconnect();
-	}, [map, bounds]);
-
-	// Fly To Logic
-	useEffect(() => {
-		if (flyToTarget && map) {
-			map.flyTo(flyToTarget, 3, { animate: true, duration: 1.5 });
-		}
-	}, [flyToTarget, map]);
-
-	return null;
-};
-
-// ----------------------------------------------------------------------
-// MINI SIDEBAR (Exact same structure as AtlasSidebar)
 // ----------------------------------------------------------------------
 const MiniSidebar = ({ isOpen, setIsOpen, viewModel, onFlyTo }) => {
 	const { sidebarGroups, visibility, toggleLayer } = viewModel;
@@ -98,7 +68,7 @@ const MiniSidebar = ({ isOpen, setIsOpen, viewModel, onFlyTo }) => {
 // ----------------------------------------------------------------------
 // CONTENT WRAPPER
 // ----------------------------------------------------------------------
-const MiniMapContent = ({ data, bounds, imageUrl }) => {
+const MiniMapContent = ({ data }) => {
 	const [isSidebarOpen, setSidebarOpen] = useState(false); // Sidebar closed by default for minimap
 	const [flyToTarget, setFlyToTarget] = useState(null);
 
@@ -125,10 +95,7 @@ const MiniMapContent = ({ data, bounds, imageUrl }) => {
 
 	return (
 		<>
-			<MapController bounds={bounds} flyToTarget={flyToTarget} />
-			<MapZoomHandler referenceZoom={1} />
-			<ImageOverlay url={imageUrl} bounds={bounds} />
-
+			<FlyTo position={flyToTarget} zoom={3} />
 			{/* LAYERS */}
 			{/* The hook returns pre-filtered arrays based on visibility state */}
 			<MapOverlays overlays={vm.visibleOverlays} />
@@ -158,52 +125,16 @@ const MiniMapContent = ({ data, bounds, imageUrl }) => {
 // MAIN COMPONENT
 // ----------------------------------------------------------------------
 export const EntityMiniMap = ({ imageUrl, mapData }) => {
-	// The measured bounds are stored together with the URL they came from, so
-	// "still loading" is derived instead of being a second state that has to be
-	// flipped from the effect's guard branch (react-hooks/set-state-in-effect).
-	// This also removes a stale-image bug: if `imageUrl` changed while a previous
-	// image was still decoding, the old dimensions could be applied to the new map.
-	const [loaded, setLoaded] = useState(null);
-	const [failedUrl, setFailedUrl] = useState(null);
+	const source = useMapImage(imageUrl);
 	const containerRef = useRef(null);
 	const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(containerRef);
 
 	// Normalize Data (parse string-or-object, then map to the render shape).
 	const normalizedData = useMemo(() => normalizeMapData(parseMapData(mapData)), [mapData]);
 
-	// Load Image
-	useEffect(() => {
-		if (!imageUrl) return;
-
-		let cancelled = false;
-		const img = new Image();
-		img.onload = () => {
-			if (cancelled) return;
-			setLoaded({
-				url: imageUrl,
-				bounds: [
-					[-img.height, 0],
-					[0, img.width],
-				],
-			});
-		};
-		img.onerror = () => {
-			if (!cancelled) setFailedUrl(imageUrl);
-		};
-		img.src = imageUrl;
-
-		return () => {
-			cancelled = true;
-		};
-	}, [imageUrl]);
-
 	if (!imageUrl) return null;
-
-	const dimensions = loaded?.url === imageUrl ? loaded.bounds : null;
+	const dimensions = source?.bounds;
 	const aspectRatio = dimensions ? dimensions[1][1] / -dimensions[0][0] : 1.5;
-	const isReady = !!dimensions;
-	const loading = !isReady && failedUrl !== imageUrl;
-
 	return (
 		<div
 			ref={containerRef}
@@ -228,24 +159,13 @@ export const EntityMiniMap = ({ imageUrl, mapData }) => {
 					isFullscreen ? 'h-full w-full rounded-none' : 'mx-auto w-full rounded-xl shadow-sm'
 				)}
 				style={isFullscreen ? undefined : { aspectRatio, maxWidth: `${85 * aspectRatio}svh` }}>
-				{isReady ? (
-					<AtlasProvider>
-						<MapContainer
-							crs={L.CRS.Simple}
-							bounds={dimensions}
-							zoomSnap={0}
-							minZoom={-5}
-							maxZoom={4}
-							scrollWheelZoom={true}
-							attributionControl={false}
-							zoomControl={false} // Hidden standard zoom, using custom buttons or wheel
-							style={{ height: '100%', width: '100%', background: 'transparent' }}>
-							<MiniMapContent data={normalizedData} bounds={dimensions} imageUrl={imageUrl} />
-						</MapContainer>
-					</AtlasProvider>
+				{dimensions ? (
+					<MapSurface source={source}>
+						<MiniMapContent data={normalizedData} />
+					</MapSurface>
 				) : (
 					<div className='absolute inset-0 flex items-center justify-center text-muted-foreground'>
-						{loading ? <LoadingSpinner text='Loading Tactical Map...' /> : 'Error Loading Map'}
+						{!source?.error ? <LoadingSpinner text='Loading Tactical Map...' /> : 'Error Loading Map'}
 					</div>
 				)}
 

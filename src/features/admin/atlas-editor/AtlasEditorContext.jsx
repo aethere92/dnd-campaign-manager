@@ -6,7 +6,7 @@ import { updateMapData } from '@/features/atlas/api/mapService';
 
 const AtlasEditorContext = createContext(null);
 
-export const AtlasEditorProvider = ({ initialData, onSave, children }) => {
+export const AtlasEditorProvider = ({ initialData, children }) => {
 	const revision = useRef(initialData.updated_at);
 	const normalizedInitialState = useMemo(() => {
 		return {
@@ -23,25 +23,20 @@ export const AtlasEditorProvider = ({ initialData, onSave, children }) => {
 	// function excluded from the context value's useMemo deps, so consumers could
 	// hold a saveMap closed over an older `state` and persist stale map data.
 	const saveMap = useCallback(async () => {
+		if (!state.mapId || state.isSaving) return;
 		dispatch({ type: 'SET_SAVING', payload: true });
 		try {
 			const payload = serializeMapData(state, initialData.data);
 
-			const configPayload = state.mapConfig;
-
-			if (onSave) {
-				await onSave(payload, configPayload);
-			} else {
-				revision.current = await updateMapData(state.mapId, payload, configPayload, revision.current);
-				alert('Map saved successfully.');
-			}
+			revision.current = await updateMapData(state.mapId, payload, state.mapConfig, revision.current);
+			alert('Map saved successfully.');
 		} catch (e) {
 			console.error(e);
 			alert('Save failed: ' + e.message);
 		} finally {
 			dispatch({ type: 'SET_SAVING', payload: false });
 		}
-	}, [state, onSave, dispatch, initialData.data]);
+	}, [state, dispatch, initialData.data]);
 
 	const value = useMemo(() => ({ state, dispatch, actions, saveMap }), [state, dispatch, actions, saveMap]);
 

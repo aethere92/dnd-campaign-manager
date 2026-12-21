@@ -1,78 +1,40 @@
-import { useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, useMap, Pane } from 'react-leaflet';
+import { useEffect, useRef, useMemo } from 'react';
+import { useMap, Pane } from 'react-leaflet';
+import { MapSurface, FlyTo } from './MapSurface';
+import { tileSource, targetView } from '../utils/mapSource';
 import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+
 import { MapMarkers } from './layers/MapMarkers';
 import { MapRecaps } from './layers/MapRecaps';
 import { MapAreas } from './layers/MapAreas';
 import { MapOverlays } from './layers/MapOverlays';
 import { MapTools } from './MapTools';
-import { MapZoomHandler } from './MapZoomHandler';
+
 import { useAtlas } from '../context/AtlasContext';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import { useSearchParams } from 'react-router-dom';
 import { MapFogLayer } from './layers/MapFogLayer';
 
-const MapController = ({ config, flyToTarget }) => {
+function MapController({ config, bounds }) {
 	const map = useMap();
-	const prevMapId = useRef();
-	const [searchParams] = useSearchParams();
-
-	// Use mapId from DB config, fallback to key if needed
-	const uniqueMapId = config.mapId || config.key;
-
+	const [params] = useSearchParams();
+	const { lat, lng, zoom } = config.initialView ?? {};
+	const key = params.toString();
 	useEffect(() => {
-		if (!config || !config.sizes) return;
-
-		const scaleFactor = Math.pow(2, config.sizes.maxZoom);
-		const bounds = [
-			[-config.sizes.imageHeight / scaleFactor, 0],
-			[0, config.sizes.imageWidth / scaleFactor],
-		];
+		const query = new URLSearchParams(key);
+		const target = targetView(query.get('lat'), query.get('lng'), query.get('z')) ?? targetView(lat, lng, zoom);
 		map.setMaxBounds(L.latLngBounds(bounds).pad(0.1));
-
-		if (prevMapId.current !== uniqueMapId) {
-			let viewSet = false;
-
-			// Leaflet must know the real container size before setView, or the
-			// initial view is computed against a zero-size viewport.
-			map.invalidateSize();
-
-			const urlLat = searchParams.get('lat');
-			const urlLng = searchParams.get('lng');
-			const urlZ = searchParams.get('z');
-
-			if (urlLat && urlLng && urlZ) {
-				map.setView([urlLat, urlLng], urlZ, { animate: false });
-				viewSet = true;
-			} else if (config.initialView) {
-				const { lat, lng, zoom } = config.initialView;
-				map.setView([lat, lng], zoom, { animate: false });
-				viewSet = true;
-			}
-
-			if (!viewSet) {
-				map.fitBounds(bounds, { animate: false });
-			}
-
-			prevMapId.current = uniqueMapId;
-		}
-	}, [map, config, searchParams, uniqueMapId]);
-
-	useEffect(() => {
-		if (flyToTarget) {
-			// Invalidate before flying, so the target lands visually centred.
-			map.invalidateSize();
-			map.flyTo(flyToTarget, config.sizes.maxZoom, { animate: true, duration: 1.5 });
-		}
-	}, [map, flyToTarget, config]);
-
+		map.invalidateSize();
+		if (target) map.setView([target.lat, target.lng], target.zoom, { animate: false });
+		else map.fitBounds(bounds, { animate: false });
+	}, [map, bounds, key, lat, lng, zoom]);
 	return null;
-};
+}
 
 export const MapCanvas = () => {
 	const { mapData, isLoading, visibility, flyToTarget } = useAtlas();
 	const wrapperRef = useRef(null);
+	const source = useMemo(() => tileSource(mapData?.config), [mapData?.config]);
 
 	if (isLoading || !mapData) {
 		return (
@@ -88,34 +50,20 @@ export const MapCanvas = () => {
 	const visibleOverlays = overlays.filter((o) => visibility[`overlay-${o.name}`]);
 	const visibleAreas = areas.filter((a) => visibility[a.id]);
 
-	const isAbsolute = config.path.startsWith('http');
-	const baseUrl = isAbsolute
-		? config.path
-		: `https://raw.githubusercontent.com/aethere92/dnd-campaign-map/main/${config.path}`;
-	const tileUrl = `${baseUrl}/{z}/{x}_{y}.${config.fileExtension || 'png'}`;
-	const scaleFactor = Math.pow(2, config.sizes.maxZoom);
-	const bounds = [
-		[-config.sizes.imageHeight / scaleFactor, 0],
-		[0, config.sizes.imageWidth / scaleFactor],
-	];
+	if (!source)
+		return (
+			<p role='alert' className='p-6'>
+				This map needs a tile path and valid image dimensions.
+			</p>
+		);
+	const { bounds } = source;
 	const showFog = fog && fog.enabled === true && visibility['fog'] === true;
 
 	return (
 		<div ref={wrapperRef} className='flex-1 relative h-full bg-dot-grid'>
-			<MapContainer
-				center={[0, 0]}
-				zoom={Math.ceil(config.sizes.maxZoom / 2)}
-				crs={L.CRS.Simple}
-				minZoom={0}
-				maxZoom={config.sizes.maxZoom}
-				scrollWheelZoom={true}
-				attributionControl={false}
-				zoomControl={false}
-				style={{ height: '100%', width: '100%', background: 'transparent' }}>
-				<MapController config={config} flyToTarget={flyToTarget} />
-				<MapZoomHandler referenceZoom={3} />
-				<TileLayer key={tileUrl} url={tileUrl} noWrap={true} maxNativeZoom={config.sizes.maxZoom} />
-
+			<MapSurface source={source}>
+				<MapController config={config} bounds={bounds} />
+				<FlyTo position={flyToTarget} zoom={source.maxZoom} />
 				<MapOverlays overlays={visibleOverlays} />
 				<MapAreas areas={visibleAreas} />
 				<MapRecaps sessions={visibleSessions} />
@@ -124,7 +72,7 @@ export const MapCanvas = () => {
 					{showFog && <MapFogLayer fogConfig={fog} bounds={bounds} />}
 				</Pane>
 				<MapTools bounds={bounds} containerRef={wrapperRef} />
-			</MapContainer>
+			</MapSurface>
 		</div>
 	);
 };

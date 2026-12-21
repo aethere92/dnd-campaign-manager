@@ -133,3 +133,32 @@ test('existing links and code survive automatic linking', () => {
 	const text = '[Mara](https://example.org/Mara_(bard)) and \x60Mara\x60';
 	assert.equal(linkMentions(text, tokens, new Map([['m', { id: 'm', type: 'character' }]])), text);
 });
+
+import { tileSource, mapImageUrl, markerDestination } from '../src/features/atlas/utils/mapSource.js';
+
+test('world maps share bounds, handle zero zoom, and reject incomplete sizes', () => {
+	const sizes = { imageHeight: 400, imageWidth: 800, maxZoom: 0 };
+	assert.deepEqual(tileSource({ path: 'https://example.com/tiles/', sizes }), {
+		url: 'https://example.com/tiles/{z}/{x}_{y}.png',
+		bounds: [
+			[-400, 0],
+			[0, 800],
+		],
+		maxZoom: 0,
+	});
+	assert.deepEqual(tileSource({ path: 'local', sizes: { ...sizes, maxZoom: 2 } }).bounds, [
+		[-100, 0],
+		[0, 200],
+	]);
+	assert.equal(tileSource({ sizes }), null);
+	assert.equal(tileSource({ path: 'a', sizes: {} }), null);
+});
+test('tactical map and overlay paths get exactly one app prefix', () => {
+	for (const value of ['map.webp', '/map.webp', '/app/map.webp'])
+		assert.equal(mapImageUrl(value, '/app/'), '/app/map.webp');
+	assert.equal(mapImageUrl('https://example.com/a', '/app/'), 'https://example.com/a');
+});
+test('map destinations keep zero coordinates and ignore invalid targets', () => {
+	assert.equal(markerDestination('/atlas', { targetLat: 0, targetLng: 0, targetZoom: 0 }), '/atlas?lat=0&lng=0&z=0');
+	assert.equal(markerDestination('/atlas', { targetLat: '', targetLng: 'bad' }), '/atlas');
+});

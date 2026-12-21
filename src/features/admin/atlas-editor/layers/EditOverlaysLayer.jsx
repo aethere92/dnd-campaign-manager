@@ -1,3 +1,4 @@
+import { mapImageUrl } from '@/features/atlas/utils/mapSource';
 // --- FILE: layers/EditOverlaysLayer.jsx ---
 import React from 'react';
 import { ImageOverlay, Rectangle, Marker } from 'react-leaflet';
@@ -12,19 +13,13 @@ export default function EditOverlaysLayer() {
 	// Universal Select Logic
 	const isInteractive = activeTool === 'overlays' || activeTool === 'select';
 
-	// ... helper
-	const getUrl = (path) => {
-		if (!path || typeof path !== 'string') return '';
-		return path.startsWith('http') ? path : `${import.meta.env.BASE_URL}${path}`;
-	};
-
 	if (!visibility.overlays) return null;
 
 	return (
 		<>
 			{overlays.map((overlay) => {
 				const isSelected = selection?.type === 'overlay' && selection.id === overlay._id;
-				const imagePath = getUrl(overlay.image);
+				const imagePath = mapImageUrl(overlay.image);
 				const b = overlay.bounds;
 				if (!b || b.length < 2 || !b[0] || !b[1]) return null;
 
