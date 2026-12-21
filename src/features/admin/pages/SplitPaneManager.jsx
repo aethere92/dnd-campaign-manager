@@ -1,3 +1,4 @@
+import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import ConsolePanel from '../components/ConsolePanel';
 import useConsolePanel from '../hooks/useConsolePanel';
 import { useOutletContext } from 'react-router-dom';
@@ -39,11 +40,8 @@ export default function SplitPaneManager() {
 	const [isDeleting, setIsDeleting] = useState(null);
 
 	// 1. Fetch Full List
-	const {
-		data: allEntities,
-		isLoading,
-		refetch,
-	} = useQuery({
+	const refetch = useRefreshEntities();
+	const { data: allEntities, isLoading } = useQuery({
 		queryKey: ['admin-list', campaignId, normalizedType],
 		queryFn: () => getEntities(campaignId, normalizedType),
 		enabled: normalizedType === 'campaign' || !!campaignId,

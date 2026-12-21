@@ -41,3 +41,45 @@ test('invalid input cannot silently overwrite values', () => {
 		assert.throws(() => formAttributes({ attributes: { name: 'Mara' }, customAttributes: [{ key: 'test', ...item }] }));
 	}
 });
+
+import { previewChanges, applyReviewed } from '../src/features/admin/api/bulkReplace.js';
+const rows = [1, 2].map((record_id) => ({
+	table_name: 'sessions',
+	record_id,
+	field_name: 'title',
+	current_value: 'A.B axb',
+}));
+test('bulk replacement treats both inputs literally and skips unchanged text', () => {
+	assert.equal(previewChanges(rows, 'A.B', '$&')[0].proposal, '$& axb');
+	assert.deepEqual(previewChanges(rows, 'A.B', 'A.B'), []);
+});
+test('a stale preview stops before any write', async () => {
+	const changes = previewChanges(rows, 'A.B', 'new');
+	let writes = 0;
+	await assert.rejects(
+		applyReviewed(changes, changes.slice(0, 1), () => writes++),
+		/out of date/
+	);
+	assert.equal(writes, 0);
+});
+test('bulk edits count confirmed writes and stop on error', async () => {
+	const changes = previewChanges(rows, 'A.B', 'new');
+	assert.equal(await applyReviewed(changes.slice(0, 1), changes, () => true), 1);
+	await assert.rejects(
+		applyReviewed(changes, changes, ({ id }) => {
+			if (id === 2) throw new Error('denied');
+		}),
+		/Confirmed 1 of 2.*denied/
+	);
+});
+
+import { QueryClient } from '@tanstack/react-query';
+import { invalidateEntityData } from '../src/features/admin/api/invalidateEntityData.js';
+test('inactive tooltip and dashboard caches expire after a save, storage stays fresh', async () => {
+	const client = new QueryClient();
+	for (const key of ['tooltip', 'dashboard_redesign', 'storage-listing']) client.setQueryData([key, 'id'], 'old');
+	await invalidateEntityData(client);
+	for (const key of ['tooltip', 'dashboard_redesign', 'storage-listing'])
+		assert.equal(client.getQueryState([key, 'id']).isInvalidated, key !== 'storage-listing');
+	client.clear();
+});

@@ -1,7 +1,7 @@
+import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import { useState } from 'react';
 import { useCampaign } from '@/features/campaign/CampaignContext';
 import { getBulkReplacePreview, executeBulkReplace } from '@/features/admin/api/adminService';
-import { invalidateEntityData } from '@/features/admin/api/invalidateEntityData';
 import {
 	ADMIN_SECTION_CLASS,
 	ADMIN_HEADER_CLASS,
@@ -10,11 +10,13 @@ import {
 } from '@/features/admin/components/AdminFormStyles';
 import Button from '@/shared/components/ui/Button';
 import { Replace, Eye, ArrowRight, Loader2 } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
 
 export default function BulkReplaceTool() {
 	const { campaignId } = useCampaign();
-	const queryClient = useQueryClient();
+	return <CampaignReplace key={campaignId} campaignId={campaignId} />;
+}
+function CampaignReplace({ campaignId }) {
+	const refresh = useRefreshEntities();
 	const [find, setFind] = useState('');
 	const [replace, setReplace] = useState('');
 	const [preview, setPreview] = useState(null); // null, [], or items
@@ -22,21 +24,30 @@ export default function BulkReplaceTool() {
 
 	const handlePreview = async () => {
 		setIsProcessing(true);
-		const matches = await getBulkReplacePreview(campaignId, find, replace);
-		setPreview(matches);
-		setIsProcessing(false);
-	};
-
-	const handleConfirm = async () => {
-		if (!confirm(`Apply all ${preview.length} changes?`)) return;
-		setIsProcessing(true);
-		await executeBulkReplace(preview);
-		await invalidateEntityData(queryClient);
-		alert('Archive successfully patched.');
 		setPreview(null);
-		setFind('');
-		setReplace('');
-		setIsProcessing(false);
+		try {
+			setPreview(await getBulkReplacePreview(campaignId, find, replace));
+		} catch (error) {
+			alert('Scan failed. ' + error.message);
+		} finally {
+			setIsProcessing(false);
+		}
+	};
+	const handleConfirm = async () => {
+		if (isProcessing || !confirm('Apply all ' + preview.length + ' changes?')) return;
+		setIsProcessing(true);
+		setPreview(null);
+		try {
+			const count = await executeBulkReplace(campaignId, find, replace, preview);
+			alert('Confirmed ' + count + ' changes.');
+			setFind('');
+			setReplace('');
+		} catch (error) {
+			alert(error.message);
+		} finally {
+			setIsProcessing(false);
+			await refresh();
+		}
 	};
 
 	return (
@@ -54,7 +65,11 @@ export default function BulkReplaceTool() {
 						<input
 							className={ADMIN_INPUT_CLASS}
 							value={find}
-							onChange={(e) => setFind(e.target.value)}
+							disabled={isProcessing}
+							onChange={(e) => {
+								setPreview(null);
+								setFind(e.target.value);
+							}}
 							placeholder='Misspelled word...'
 						/>
 					</div>
@@ -63,7 +78,11 @@ export default function BulkReplaceTool() {
 						<input
 							className={ADMIN_INPUT_CLASS}
 							value={replace}
-							onChange={(e) => setReplace(e.target.value)}
+							disabled={isProcessing}
+							onChange={(e) => {
+								setPreview(null);
+								setReplace(e.target.value);
+							}}
 							placeholder='Proper word...'
 						/>
 					</div>
@@ -74,7 +93,7 @@ export default function BulkReplaceTool() {
 						variant='primary'
 						fullWidth
 						icon={isProcessing ? Loader2 : Eye}
-						disabled={isProcessing || !find.trim()}
+						disabled={isProcessing || !campaignId || !find.trim()}
 						onClick={handlePreview}>
 						{isProcessing ? 'Scanning...' : 'Scan for Matches'}
 					</Button>

@@ -1,6 +1,6 @@
 import { supabase } from '@/shared/api/supabaseClient';
 import { getStrategy } from '@/features/admin/config/adminStrategies';
-import { escapeRegex } from '@/shared/utils/textUtils';
+import { previewChanges, applyReviewed } from './bulkReplace';
 
 import { entityPayload } from './entityPayload';
 
@@ -248,29 +248,19 @@ export const getBulkReplacePreview = async (campaignId, findTerm, replaceTerm) =
 		throw error;
 	}
 
-	const escapedTerm = escapeRegex(findTerm.trim());
-	const regex = new RegExp(escapedTerm, 'gi');
-
-	return data.map((row) => ({
-		table: row.table_name,
-		id: row.record_id,
-		field: row.field_name,
-		context: row.context,
-		original: row.current_value,
-		proposal: row.current_value.replace(regex, safeReplace),
-	}));
+	return previewChanges(data, findTerm, safeReplace);
 };
 
-export const executeBulkReplace = async (changeList) => {
-	const results = { count: 0 };
-	for (const change of changeList) {
-		const { error } = await supabase
-			.from(change.table)
-			.update({ [change.field]: change.proposal })
-			.eq('id', change.id);
-		if (!error) results.count++;
-	}
-	return results;
+export const executeBulkReplace = async (campaignId, find, replace, reviewed) => {
+	const current = await getBulkReplacePreview(campaignId, find, replace);
+	return applyReviewed(reviewed, current, (change) =>
+		writeOne(
+			supabase
+				.from(change.table)
+				.update({ [change.field]: change.proposal }, { count: 'exact' })
+				.eq('id', change.id)
+		)
+	);
 };
 
 export const fetchMapKeys = async (campaignId) => {

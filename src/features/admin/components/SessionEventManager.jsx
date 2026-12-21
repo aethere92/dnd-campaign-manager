@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { invalidateEntityData } from '@/features/admin/api/invalidateEntityData';
 import { Plus, Trash2, Edit2, Save, X, Calendar } from 'lucide-react';
 import { upsertSessionEvent, fetchSessionEventsWithRelationships } from '@/features/admin/api/adminService';
 import { ADMIN_SECTION_CLASS, ADMIN_HEADER_CLASS, ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from './AdminFormStyles';
@@ -28,7 +26,6 @@ const EVENT_TYPES = [
 
 export default function SessionEventManager({ sessionId, eventId, onReturn }) {
 	const opened = useRef(null);
-	const client = useQueryClient();
 	const [saving, setSaving] = useState(false);
 	// Shared inline-CRUD plumbing (fetch / draft / edit / save / delete).
 	const {
@@ -75,7 +72,6 @@ export default function SessionEventManager({ sessionId, eventId, onReturn }) {
 		setSaving(true);
 		try {
 			await save();
-			await invalidateEntityData(client);
 			if (goBack) onReturn();
 		} catch (e) {
 			alert('Error saving event: ' + e.message);

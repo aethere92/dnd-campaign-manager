@@ -1,3 +1,4 @@
+import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Loader2 } from 'lucide-react';
@@ -12,11 +13,8 @@ export default function EventTagger({ eventId }) {
 
 	// Tags are server state. Disabled for unsaved (temp) events, which have no row
 	// to relate to yet. `refetch` replaces the old manual reloads after mutations.
-	const {
-		data: tags = [],
-		isLoading: loading,
-		refetch,
-	} = useQuery({
+	const refetch = useRefreshEntities();
+	const { data: tags = [], isLoading: loading } = useQuery({
 		queryKey: ['admin-event-tags', eventId],
 		queryFn: () => fetchRelationships(eventId),
 		enabled: !isTemp && !!eventId,

@@ -1,3 +1,4 @@
+import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import { useState, useMemo, useCallback } from 'react';
 import { Scan, Check, Loader2, CheckCheck, AlertCircle } from 'lucide-react';
 import { useEntityIndex } from '@/features/smart-text/hooks/useEntityIndex';
@@ -71,6 +72,7 @@ function SectionToggle({ label, icon: Icon, checkedCount, totalCount, onSelectAl
 }
 
 export default function NarrativeSuggestionPanel({ sessionId, narrative }) {
+	const refresh = useRefreshEntities();
 	const { searchTokens, map: entityMap } = useEntityIndex();
 
 	// Phase states
@@ -157,14 +159,20 @@ export default function NarrativeSuggestionPanel({ sessionId, narrative }) {
 					});
 			});
 
-			await Promise.all(ops);
+			const results = await Promise.allSettled(ops);
+			await refresh();
+			const failures = results.filter((item) => item.status === 'rejected');
+			if (failures.length) {
+				setCheckedMentions(new Set());
+				throw new Error(failures.length + ' links failed. Scan again before retrying. ' + failures[0].reason?.message);
+			}
 			setApplied(true);
 		} catch (e) {
 			setError('Apply failed: ' + e.message);
 		} finally {
 			setApplying(false);
 		}
-	}, [sessionId, sessionMentions, eventMentions, checkedMentions]);
+	}, [sessionId, sessionMentions, eventMentions, checkedMentions, refresh]);
 
 	// --- Selection helpers (composite keys: "source:entityId") ---
 	const toggleMention = (key) => {

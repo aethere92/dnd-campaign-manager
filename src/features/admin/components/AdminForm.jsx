@@ -1,15 +1,14 @@
+import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import { formAttributes } from '../api/entityPayload';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { routes } from '@/app/routes';
 import { useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
-import { useQueryClient } from '@tanstack/react-query';
 import { getStrategy } from '@/features/admin/config/adminStrategies';
 import { getTabsForType } from '@/features/admin/config/adminTabs';
 import { useCampaign } from '@/features/campaign/CampaignContext';
 
 import { createEntity, fetchRawEntity, updateEntity } from '@/features/admin/api/adminService';
-import { invalidateEntityData } from '@/features/admin/api/invalidateEntityData';
 import Button from '@/shared/components/ui/Button';
 import { Zap } from 'lucide-react';
 
@@ -33,7 +32,7 @@ import CharacterStatsModal, { AbilityScores } from './CharacterStatsModal';
 export default function AdminForm({ type, id, nav, library, entries }) {
 	const strategy = getStrategy(type);
 	const { campaignId, setCampaignId } = useCampaign();
-	const queryClient = useQueryClient();
+	const refresh = useRefreshEntities();
 	const [isLoading, setIsLoading] = useState(true);
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [attempt, retry] = useState(0);
@@ -167,7 +166,7 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 				created = await createEntity(type, { ...payload, campaign_id: campaignId });
 				if (!id) reset();
 			}
-			await invalidateEntityData(queryClient);
+			await refresh();
 			if (returnAfterSave) returnToPage();
 			else if (created?.id) navigate(routes.admin.manage(type, created.id), { replace: true, state });
 		} catch (error) {

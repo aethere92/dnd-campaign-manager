@@ -1,3 +1,4 @@
+import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -229,11 +230,11 @@ function LinkRow({ link, refresh, remove }) {
 	);
 }
 export default function RelationshipManager({ entityId }) {
+	const refetch = useRefreshEntities();
 	const {
 		data: links = [],
 		isLoading,
 		isError,
-		refetch,
 	} = useQuery({
 		queryKey: ['admin-relationships', entityId],
 		queryFn: () => fetchRelationships(entityId),

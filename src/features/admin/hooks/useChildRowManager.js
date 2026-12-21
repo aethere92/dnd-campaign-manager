@@ -1,3 +1,4 @@
+import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { deleteRow } from '@/features/admin/api/adminService';
@@ -34,7 +35,8 @@ import { deleteRow } from '@/features/admin/api/adminService';
  * @param {boolean}  opts.enabled      whether the parent id is present
  */
 export function useChildRowManager({ queryKey, fetchFn, upsertFn, deleteTable, makeDraft, enabled }) {
-	const { data: savedRows = [], isLoading: loading, refetch } = useQuery({ queryKey, queryFn: fetchFn, enabled });
+	const refetch = useRefreshEntities();
+	const { data: savedRows = [], isLoading: loading } = useQuery({ queryKey, queryFn: fetchFn, enabled });
 
 	// Unsaved rows, kept out of the query cache.
 	const [drafts, setDrafts] = useState([]);
@@ -101,6 +103,5 @@ export function useChildRowManager({ queryKey, fetchFn, upsertFn, deleteTable, m
 		cancelEdit,
 		save,
 		remove,
-		refetch,
 	};
 }

@@ -25,7 +25,6 @@ const queryClient = new QueryClient({
 			// silently ignored in v5, so this was falling back to the 5-minute default.
 			gcTime: 1000 * 60 * 60 * 24,
 			refetchOnWindowFocus: false,
-			refetchOnMount: false, // Don't refetch just because component remounted
 			retry: 1,
 		},
 	},
