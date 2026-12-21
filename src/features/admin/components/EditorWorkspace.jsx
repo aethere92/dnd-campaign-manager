@@ -124,8 +124,8 @@ export default function EditorWorkspace({
 					</span>
 					{!inspector.visible && <Tool icon={PanelRightOpen} title='Inspector' onClick={inspector.open} />}
 					<div className='dm-actions'>
-						{activeTab === 'events' ? (
-							<span className='text-muted-foreground text-xs'>Save events in their own editor</span>
+						{['events', 'objectives', 'combat'].includes(activeTab) ? (
+							<span className='text-muted-foreground text-xs'>Save changes in the row you are editing</span>
 						) : (
 							<>
 								<span aria-live='polite' className={dirty ? 'text-primary' : 'text-muted-foreground'}>

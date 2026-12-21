@@ -220,7 +220,6 @@ export const fetchEncounterActions = async (encounterId) => {
 
 export const upsertEncounterAction = async (actionData) => {
 	const payload = { ...actionData };
-	if (String(payload.id).startsWith('new')) delete payload.id;
 	delete payload.actor;
 	delete payload.target;
 	if (payload.round_number) payload.round_number = parseInt(payload.round_number);
@@ -228,9 +227,7 @@ export const upsertEncounterAction = async (actionData) => {
 	if (payload.actor_entity_id === '') payload.actor_entity_id = null;
 	if (payload.target_entity_id === '') payload.target_entity_id = null;
 
-	const { data, error } = await supabase.from('encounter_actions').upsert(payload).select().single();
-	if (error) throw error;
-	return data;
+	return upsertChild('encounter_actions', payload);
 };
 
 export const getBulkReplacePreview = async (campaignId, findTerm, replaceTerm) => {

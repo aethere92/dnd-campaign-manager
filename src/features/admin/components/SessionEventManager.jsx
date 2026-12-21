@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Plus, Trash2, Edit2, Save, X, Calendar } from 'lucide-react';
 import { upsertSessionEvent, fetchSessionEventsWithRelationships } from '@/features/admin/api/adminService';
 import { ADMIN_SECTION_CLASS, ADMIN_HEADER_CLASS, ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from './AdminFormStyles';
@@ -26,11 +26,13 @@ const EVENT_TYPES = [
 
 export default function SessionEventManager({ sessionId, eventId, onReturn }) {
 	const opened = useRef(null);
-	const [saving, setSaving] = useState(false);
 	// Shared inline-CRUD plumbing (fetch / draft / edit / save / delete).
 	const {
 		rows: events,
 		loading,
+		error,
+		refetch,
+		busy,
 		editingId,
 		formData,
 		setFormData,
@@ -68,29 +70,17 @@ export default function SessionEventManager({ sessionId, eventId, onReturn }) {
 		if (editingId && editingId === eventId)
 			document.getElementById('edit-' + eventId)?.scrollIntoView({ block: 'center' });
 	}, [editingId, eventId]);
-	const handleSave = async (goBack = false) => {
-		setSaving(true);
-		try {
-			await save();
-			if (goBack) onReturn();
-		} catch (e) {
-			alert('Error saving event: ' + e.message);
-		} finally {
-			setSaving(false);
-		}
-	};
-
-	const handleDelete = async (id) => {
-		if (!confirm('Delete this event?')) return;
-		try {
-			await remove(id);
-		} catch (e) {
-			alert(e.message);
-		}
-	};
-
+	if (error && !events.length)
+		return (
+			<p role='alert'>
+				Could not load rows.{' '}
+				<button className='underline' onClick={() => refetch()}>
+					Retry
+				</button>
+			</p>
+		);
 	return (
-		<div className={ADMIN_SECTION_CLASS}>
+		<fieldset disabled={busy || loading} aria-busy={busy} className={ADMIN_SECTION_CLASS}>
 			<div className={`${ADMIN_HEADER_CLASS} flex items-center justify-between`}>
 				<span className='flex items-center gap-2'>
 					<Calendar size={18} className='text-primary' /> Session Timeline
@@ -165,11 +155,15 @@ export default function SessionEventManager({ sessionId, eventId, onReturn }) {
 									<Button onClick={cancelEdit} variant='ghost' icon={X}>
 										Cancel
 									</Button>
-									<Button disabled={saving} onClick={() => handleSave()} variant='primary' icon={Save}>
+									<Button onClick={save} variant='primary' icon={Save}>
 										Save Changes
 									</Button>
 									{onReturn && (
-										<Button disabled={saving} onClick={() => handleSave(true)} variant='primary'>
+										<Button
+											onClick={async () => {
+												if (await save()) onReturn();
+											}}
+											variant='primary'>
 											Save &amp; Return
 										</Button>
 									)}
@@ -210,7 +204,7 @@ export default function SessionEventManager({ sessionId, eventId, onReturn }) {
 										<Edit2 size={18} />
 									</button>
 									<button
-										onClick={() => handleDelete(evt.id)}
+										onClick={() => remove(evt.id)}
 										className='p-2 text-muted-foreground hover:text-red-600 hover:bg-red-500/10 rounded-md transition-colors'>
 										<Trash2 size={18} />
 									</button>
@@ -220,6 +214,6 @@ export default function SessionEventManager({ sessionId, eventId, onReturn }) {
 					</div>
 				))}
 			</div>
-		</div>
+		</fieldset>
 	);
 }

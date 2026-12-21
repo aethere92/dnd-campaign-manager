@@ -42,6 +42,12 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 	const { state } = useLocation();
 	const eventId = type === 'session' && id ? state?.eventId : null;
 	const [activeTab, setActiveTab] = useState(eventId ? 'events' : 'details');
+	// Mount independent editors on first use and keep their drafts when switching tabs.
+	const [visited, setVisited] = useState({});
+	const showTab = (tab) => {
+		setVisited((previous) => ({ ...previous, [tab]: true }));
+		setActiveTab(tab);
+	};
 	const returnToPage = () =>
 		navigate(state.origin, { replace: true, state: { eventId, graphMode: state.graphMode, entryId: state.entryId } });
 	const [showStatsModal, setShowStatsModal] = useState(false);
@@ -261,7 +267,7 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 			reset={() => reset()}
 			tabs={tabs}
 			activeTab={activeTab}
-			onTab={setActiveTab}>
+			onTab={showTab}>
 			{/* Tab Content */}
 			<div className='space-y-5' hidden={activeTab !== 'details'}>
 				{activeTab === 'details' && (
@@ -404,12 +410,12 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 				)}{' '}
 			</div>
 
-			{type === 'quest' && id && (
+			{type === 'quest' && id && (activeTab === 'objectives' || visited.objectives) && (
 				<div hidden={activeTab !== 'objectives'}>
 					<QuestObjectiveManager questId={id} />
 				</div>
 			)}
-			{type === 'session' && id && (
+			{type === 'session' && id && (activeTab === 'events' || visited.events || eventId) && (
 				<div hidden={activeTab !== 'events'}>
 					<SessionEventManager
 						sessionId={id}
@@ -436,7 +442,11 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 			)}
 
 			{/* Encounter Combat Log Tab */}
-			{activeTab === 'combat' && id && type === 'encounter' && <EncounterManager encounterId={id} />}
+			{visited.combat && id && type === 'encounter' && (
+				<div hidden={activeTab !== 'combat'}>
+					<EncounterManager encounterId={id} />
+				</div>
+			)}
 
 			{/* Scanner Tab */}
 			{activeTab === 'scanner' && id && type === 'session' && (

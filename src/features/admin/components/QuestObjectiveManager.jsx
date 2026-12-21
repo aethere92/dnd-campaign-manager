@@ -13,6 +13,9 @@ export default function QuestObjectiveManager({ questId }) {
 	const {
 		rows: objectives,
 		loading,
+		error,
+		refetch,
+		busy,
 		editingId,
 		formData,
 		setFormData,
@@ -47,26 +50,18 @@ export default function QuestObjectiveManager({ questId }) {
 		enabled: !!campaignId,
 	});
 
-	const handleSave = async () => {
-		try {
-			await save();
-		} catch (e) {
-			alert(e.message);
-		}
-	};
-
-	const handleDelete = async (id) => {
-		if (!confirm('Delete?')) return;
-		try {
-			await remove(id);
-		} catch (e) {
-			alert(e.message);
-		}
-	};
-
+	if (error && !objectives.length)
+		return (
+			<p role='alert'>
+				Could not load rows.{' '}
+				<button className='underline' onClick={() => refetch()}>
+					Retry
+				</button>
+			</p>
+		);
 	const completed = objectives.filter((obj) => obj.status === 'completed').length;
 	return (
-		<div className={ADMIN_SECTION_CLASS}>
+		<fieldset disabled={busy || loading} aria-busy={busy} className={ADMIN_SECTION_CLASS}>
 			<div className={`${ADMIN_HEADER_CLASS} flex justify-between`}>
 				<span className='flex items-center gap-2'>
 					<Target size={18} className='text-primary' /> Objectives{' '}
@@ -169,7 +164,7 @@ export default function QuestObjectiveManager({ questId }) {
 									<Button onClick={cancelEdit} variant='ghost' size='sm' icon={X}>
 										Cancel
 									</Button>
-									<Button onClick={handleSave} variant='primary' size='sm' icon={Save}>
+									<Button onClick={save} variant='primary' size='sm' icon={Save}>
 										Save Objective
 									</Button>
 								</div>
@@ -227,7 +222,7 @@ export default function QuestObjectiveManager({ questId }) {
 										<Edit2 size={18} />
 									</button>
 									<button
-										onClick={() => handleDelete(obj.id)}
+										onClick={() => remove(obj.id)}
 										className='p-2 text-muted-foreground hover:text-red-600 hover:bg-red-500/10 rounded-md transition-colors'
 										title='Delete Event'>
 										<Trash2 size={18} />
@@ -242,6 +237,6 @@ export default function QuestObjectiveManager({ questId }) {
 					<div className='text-center py-6 text-muted-foreground text-sm italic'>No objectives defined yet.</div>
 				)}
 			</div>
-		</div>
+		</fieldset>
 	);
 }

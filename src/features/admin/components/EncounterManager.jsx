@@ -10,6 +10,9 @@ export default function EncounterManager({ encounterId }) {
 	const {
 		rows: actions,
 		loading,
+		error,
+		refetch,
+		busy,
 		editingId,
 		formData,
 		setFormData,
@@ -40,30 +43,22 @@ export default function EncounterManager({ encounterId }) {
 		},
 	});
 
-	const handleSave = async () => {
-		try {
-			await save();
-		} catch (e) {
-			alert('Error saving action: ' + e.message);
-		}
-	};
-
-	const handleDelete = async (id) => {
-		if (!confirm('Delete this turn?')) return;
-		try {
-			await remove(id);
-		} catch (e) {
-			alert(e.message);
-		}
-	};
-
+	if (error && !actions.length)
+		return (
+			<p role='alert'>
+				Could not load rows.{' '}
+				<button className='underline' onClick={() => refetch()}>
+					Retry
+				</button>
+			</p>
+		);
 	const setActor = (entity) =>
 		setFormData((prev) => ({ ...prev, actor_entity_id: entity.id, actor_name: entity.name }));
 	const setTarget = (entity) =>
 		setFormData((prev) => ({ ...prev, target_entity_id: entity.id, target_name: entity.name }));
 
 	return (
-		<div className={ADMIN_SECTION_CLASS}>
+		<fieldset disabled={busy || loading} aria-busy={busy} className={ADMIN_SECTION_CLASS}>
 			<div className={`${ADMIN_HEADER_CLASS} flex items-center justify-between`}>
 				<span className='flex items-center gap-2'>
 					<Swords size={18} className='text-red-600' /> Combat Tracker
@@ -247,7 +242,7 @@ export default function EncounterManager({ encounterId }) {
 										<Button onClick={cancelEdit} variant='ghost' size='sm' icon={X}>
 											Cancel
 										</Button>
-										<Button onClick={handleSave} variant='primary' size='sm' icon={Save}>
+										<Button onClick={save} variant='primary' size='sm' icon={Save}>
 											Save Turn
 										</Button>
 									</div>
@@ -306,7 +301,7 @@ export default function EncounterManager({ encounterId }) {
 											<Edit2 size={16} />
 										</button>
 										<button
-											onClick={() => handleDelete(action.id)}
+											onClick={() => remove(action.id)}
 											className='p-2 text-muted-foreground hover:text-red-600 hover:bg-red-500/10 rounded-md transition-colors'>
 											<Trash2 size={16} />
 										</button>
@@ -321,6 +316,6 @@ export default function EncounterManager({ encounterId }) {
 					<div className='text-center py-8 text-muted-foreground text-sm italic'>No combat turns recorded yet.</div>
 				)}
 			</div>
-		</div>
+		</fieldset>
 	);
 }
