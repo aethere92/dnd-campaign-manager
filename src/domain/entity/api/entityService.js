@@ -1,31 +1,36 @@
+import { sessionPreviews } from './sessionPreviews';
 import { supabase } from '@/shared/api/supabaseClient';
 import { getCampaigns } from '@/features/campaign/api/campaignService';
 
 // --- API METHODS ---
 
-// Navigation and the DM library need session text and attributes, not event trees.
+// DM filters use full narratives. Public chapter lists use short previews.
 // Sort by the stored order (the printed session number may start at zero).
-export const getSessions = async (campaignId) => {
+async function loadSessions(campaignId, preview) {
 	const { data, error } = await supabase
 		.from('sessions')
-		.select('id,title,narrative,attributes,created_at')
+		.select(preview ? 'id,title,attributes,created_at' : 'id,title,narrative,attributes,created_at')
 		.eq('campaign_id', campaignId);
 	if (error) throw error;
-	return data
-		.map(({ id, title, narrative, attributes, created_at }) => ({
-			id,
-			name: title,
-			type: 'session',
-			description: narrative,
-			attributes: attributes ?? {},
-			created_at,
-		}))
-		.sort(
-			(a, b) =>
-				Number(a.attributes.session_number ?? Infinity) - Number(b.attributes.session_number ?? Infinity) ||
-				a.name.localeCompare(b.name)
-		);
-};
+	const rows = preview
+		? await sessionPreviews(campaignId, data)
+		: data.map(({ id, title, narrative, attributes, created_at }) => ({
+				id,
+				name: title,
+				type: 'session',
+				description: narrative,
+				attributes: attributes ?? {},
+				created_at,
+			}));
+	return rows.sort(
+		(a, b) =>
+			Number(a.attributes.session_number ?? Infinity) - Number(b.attributes.session_number ?? Infinity) ||
+			a.name.localeCompare(b.name)
+	);
+}
+
+const getSessions = (campaignId) => loadSessions(campaignId, false);
+export const getSessionIndex = (campaignId) => loadSessions(campaignId, true);
 
 const getCompleteEntities = async (campaignId, type) => {
 	// Uses the detailed view for full entity pages

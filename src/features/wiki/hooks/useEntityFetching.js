@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCampaign } from '@/features/campaign/CampaignContext';
-import { getEntities, getCampaignArcs } from '@/domain/entity/api/entityService';
+import { getEntities, getSessionIndex, getCampaignArcs } from '@/domain/entity/api/entityService';
 import { useMemo } from 'react';
 import { normalizeTypeParam } from '@/domain/entity/utils/entityUtils';
 
@@ -10,8 +10,9 @@ export function useEntityFetching(type) {
 
 	// 1. Primary Query
 	const mainQuery = useQuery({
-		queryKey: ['entities', campaignId, normalizedType],
-		queryFn: () => getEntities(campaignId, normalizedType),
+		queryKey: normalizedType === 'session' ? ['sessionIndex', campaignId] : ['entities', campaignId, normalizedType],
+		queryFn: () =>
+			normalizedType === 'session' ? getSessionIndex(campaignId) : getEntities(campaignId, normalizedType),
 		enabled: !!campaignId && !!normalizedType,
 		staleTime: 1000 * 60 * 5,
 	});
@@ -63,6 +64,6 @@ export function useEntityFetching(type) {
 		entities,
 		context,
 		isLoading: mainQuery.isLoading || (needsLocations && locationQuery.isLoading) || (needsArcs && arcQuery.isLoading),
-		error: mainQuery.error || locationQuery.error,
+		error: mainQuery.error || (needsLocations && locationQuery.error) || (needsArcs && arcQuery.error),
 	};
 }

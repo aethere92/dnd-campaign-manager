@@ -1,3 +1,4 @@
+import { sessionPreviews } from '@/domain/entity/api/sessionPreviews';
 import { supabase } from '@/shared/api/supabaseClient';
 import { tokenize } from '@/features/search/utils/queryParser';
 
@@ -7,7 +8,7 @@ export async function globalSearch(campaignId, query, signal) {
 	const terms = [...new Set(words.length ? words : (query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []))];
 	if (!terms.length) return [];
 	async function matches(table, field, limit) {
-		const columns = table === 'sessions' ? 'id,title,narrative,attributes' : 'id,name,type,description';
+		const columns = table === 'sessions' ? 'id,title,attributes' : 'id,name,type,description';
 		const filter = terms.map((term) => field + '.ilike.%' + term + '%').join(',');
 		const { data, error } = await supabase
 			.from(table)
@@ -25,16 +26,8 @@ export async function globalSearch(campaignId, query, signal) {
 		matches('sessions', 'title', 5),
 		matches('sessions', 'narrative', 5),
 	]);
-	const rows = new Map();
-	for (const row of [...titles, ...narratives]) {
-		const summary = row.attributes?.Summary || row.attributes?.summary;
-		rows.set(row.id, {
-			id: row.id,
-			name: row.title,
-			type: 'session',
-			description: (typeof summary === 'string' && summary) || row.narrative?.slice(0, 150) || '',
-		});
-	}
+	const previews = await sessionPreviews(campaignId, [...titles, ...narratives], signal);
+	const rows = new Map(previews.map(({ id, name, type, description }) => [id, { id, name, type, description }]));
 	for (const row of [...names, ...descriptions]) if (!rows.has(row.id)) rows.set(row.id, row);
 	return [...rows.values()];
 }
