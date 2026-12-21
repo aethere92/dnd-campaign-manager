@@ -143,13 +143,13 @@ export const AtlasSidebar = () => {
 					{/* JOURNAL TAB */}
 					{activeTab === 'journal' && (
 						<div className='space-y-0.5'>
-							{filteredData.sessions.map((session, idx) => (
+							{filteredData.sessions.map((session) => (
 								<SidebarItem
-									key={`session-${idx}`}
+									key={session.id}
 									label={session.name}
 									icon={Navigation}
-									isVisible={visibility[`session-${session.name}`]}
-									onToggle={() => toggleItem(`session-${session.name}`)}
+									isVisible={visibility[session.id]}
+									onToggle={() => toggleItem(session.id)}
 									onNavigate={() => handleFlyTo(session.points?.[0]?.coordinates)}
 								/>
 							))}
@@ -202,13 +202,13 @@ export const AtlasSidebar = () => {
 								<div className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2 px-2'>
 									<Layers size={12} /> Overlays
 								</div>
-								{filteredData.overlays.map((o, idx) => (
+								{filteredData.overlays.map((o) => (
 									<SidebarItem
-										key={`overlay-${idx}`}
+										key={o.id}
 										label={o.name}
 										icon={Layers}
-										isVisible={visibility[`overlay-${o.name}`]}
-										onToggle={() => toggleItem(`overlay-${o.name}`)}
+										isVisible={visibility[o.id]}
+										onToggle={() => toggleItem(o.id)}
 										onNavigate={() => handleFlyTo(o.bounds?.[0])}
 									/>
 								))}

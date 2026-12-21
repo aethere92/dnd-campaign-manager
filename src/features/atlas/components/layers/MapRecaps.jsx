@@ -12,7 +12,7 @@ const PathRenderer = ({ session }) => {
 
 	// 1. Calculate Geometry
 	// Handle both {coordinates:[]} objects and raw arrays
-	const rawPositions = (session.points || []).map((p) => p.coordinates || p);
+	const rawPositions = useMemo(() => (session.points || []).map((p) => p.coordinates || p), [session.points]);
 
 	const positions = useMemo(() => {
 		if (session.curviness > 0 && rawPositions.length > 1) {
@@ -25,7 +25,7 @@ const PathRenderer = ({ session }) => {
 
 	const color = session.color || '#d97706';
 	const weight = session.weight || 4;
-	const opacity = session.opacity || 0.8;
+	const opacity = session.opacity ?? 0.8;
 	const dashArray = session.dashArray || null;
 
 	const hasTextAlongLine = !!session.textAlongLine;

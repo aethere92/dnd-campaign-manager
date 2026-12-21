@@ -27,7 +27,12 @@ export default function AtlasDefaultRedirect() {
 	const { campaignId } = useParams();
 	const { campaignRow } = useCampaign();
 
-	const { data: maps, isLoading } = useQuery({
+	const {
+		data: maps,
+		isLoading,
+		error,
+		refetch,
+	} = useQuery({
 		queryKey: ['campaign_maps', campaignId],
 		queryFn: () => fetchCampaignMaps(campaignId),
 		enabled: !!campaignId,
@@ -35,6 +40,15 @@ export default function AtlasDefaultRedirect() {
 
 	if (isLoading) return <RouteLoading text='Loading atlas...' />;
 
+	if (error)
+		return (
+			<div className='p-6' role='alert'>
+				Could not load the atlas.{' '}
+				<button className='underline' onClick={() => refetch()}>
+					Retry
+				</button>
+			</div>
+		);
 	const keys = (maps || []).map((m) => m.key);
 
 	if (keys.length === 0) {

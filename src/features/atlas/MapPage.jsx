@@ -1,22 +1,17 @@
+import { useParams } from 'react-router-dom';
 // features/atlas/MapPage.jsx
 import { AtlasProvider } from './context/AtlasContext';
 import { MapCanvas } from './components/MapCanvas';
 import { AtlasSidebar } from './components/AtlasSidebar';
 
-const MapView = () => {
-	return (
-		// relative is CRITICAL here for the absolute sidebar positioning on mobile
-		<div className='flex h-full w-full relative overflow-hidden bg-background'>
-			<MapCanvas />
-			<AtlasSidebar />
-		</div>
-	);
-};
-
 export default function MapPage() {
+	const { campaignId, mapId } = useParams();
 	return (
-		<AtlasProvider>
-			<MapView />
+		<AtlasProvider key={campaignId + '/' + mapId}>
+			<div className='flex h-full w-full relative overflow-hidden bg-background'>
+				<MapCanvas />
+				<AtlasSidebar />
+			</div>
 		</AtlasProvider>
 	);
 }

@@ -25,7 +25,7 @@ function CampaignMaps({ campaignId }) {
 		error,
 		refetch,
 	} = useQuery({
-		queryKey: ['admin-maps', campaignId],
+		queryKey: ['campaign_maps', campaignId],
 		queryFn: () => fetchCampaignMaps(campaignId),
 		enabled: !!campaignId,
 	});

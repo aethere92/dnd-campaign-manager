@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
 import { useAtlasReducer } from './hooks/useAtlasReducer';
 import { useAtlasActions } from './hooks/useAtlasActions';
@@ -7,6 +8,7 @@ import { updateMapData } from '@/features/atlas/api/mapService';
 const AtlasEditorContext = createContext(null);
 
 export const AtlasEditorProvider = ({ initialData, children }) => {
+	const client = useQueryClient();
 	const revision = useRef(initialData.updated_at);
 	const normalizedInitialState = useMemo(() => {
 		return {
@@ -29,6 +31,7 @@ export const AtlasEditorProvider = ({ initialData, children }) => {
 			const payload = serializeMapData(state, initialData.data);
 
 			revision.current = await updateMapData(state.mapId, payload, state.mapConfig, revision.current);
+			await client.invalidateQueries({ queryKey: ['atlas'] });
 			alert('Map saved successfully.');
 		} catch (e) {
 			console.error(e);
@@ -36,7 +39,7 @@ export const AtlasEditorProvider = ({ initialData, children }) => {
 		} finally {
 			dispatch({ type: 'SET_SAVING', payload: false });
 		}
-	}, [state, dispatch, initialData.data]);
+	}, [client, state, dispatch, initialData.data]);
 
 	const value = useMemo(() => ({ state, dispatch, actions, saveMap }), [state, dispatch, actions, saveMap]);
 

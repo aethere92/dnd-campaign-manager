@@ -162,3 +162,34 @@ test('map destinations keep zero coordinates and ignore invalid targets', () => 
 	assert.equal(markerDestination('/atlas', { targetLat: 0, targetLng: 0, targetZoom: 0 }), '/atlas?lat=0&lng=0&z=0');
 	assert.equal(markerDestination('/atlas', { targetLat: '', targetLng: 'bad' }), '/atlas');
 });
+
+import { buildMapLayers } from '../src/features/atlas/utils/mapLayers.js';
+test('reader controls distinguish repeated names and respect individual layer settings', () => {
+	const raw = {
+		annotations: {
+			towns: {
+				name: 'Towns',
+				items: [
+					{ id: 'a', label: 'Inn' },
+					{ id: 'b', label: 'Inn', visibleOnLoad: false },
+				],
+			},
+		},
+		areas: [
+			{ id: 'a', name: 'Hall', points: [[1, 2]] },
+			{ id: 'b', name: 'Hall' },
+		],
+		paths: [
+			{ id: 'a', name: 'Road' },
+			{ id: 'b', name: 'Road' },
+		],
+	};
+	for (const embedded of [false, true]) {
+		const { defaults, sidebarGroups, areas, markers, sessions } = buildMapLayers(raw, embedded);
+		assert.equal(new Set(sidebarGroups.flatMap((group) => group.items.map((item) => item.id))).size, 6);
+		assert.equal(defaults[markers[0].id], true);
+		assert.equal(defaults[markers[1].id], false);
+		assert.deepEqual(areas[0].position, [1, 2]);
+		assert.equal(defaults[sessions[0].id], embedded);
+	}
+});

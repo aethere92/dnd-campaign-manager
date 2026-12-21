@@ -13,11 +13,7 @@ export const fetchMapByKey = async (campaignId, mapKey) => {
 		.eq('key', mapKey)
 		.maybeSingle();
 
-	if (error) {
-		console.error('[MapService] Error fetching map:', error);
-		return null;
-	}
-
+	if (error) throw error;
 	if (!data) return null;
 
 	// Reconstruct the object structure

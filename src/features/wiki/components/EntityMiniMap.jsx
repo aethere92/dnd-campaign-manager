@@ -9,20 +9,19 @@ import { useFullscreen } from '@/shared/hooks/useFullscreen';
 
 // REUSED ATLAS LOGIC
 import { useMapCanvas } from '@/features/atlas/hooks/useMapCanvas';
-import { normalizeMapData, parseMapData } from '@/features/atlas/utils/atlasMapper';
+import { parseMapData } from '@/features/atlas/utils/atlasMapper';
 
 // REUSED ATLAS COMPONENTS
 import { SidebarGroup } from '@/features/atlas/components/sidebar/SidebarGroup';
-import { MapMarkers } from '@/features/atlas/components/layers/MapMarkers';
-import { MapAreas } from '@/features/atlas/components/layers/MapAreas';
-import { MapRecaps } from '@/features/atlas/components/layers/MapRecaps';
-import { MapOverlays } from '@/features/atlas/components/layers/MapOverlays';
-
-// ----------------------------------------------------------------------
-// MAP CONTROLLER
-// ----------------------------------------------------------------------
+import { ReaderLayers } from '@/features/atlas/components/ReaderLayers';
+import { SidebarItem } from '@/features/atlas/components/sidebar/SidebarItem';
 const MiniSidebar = ({ isOpen, setIsOpen, viewModel, onFlyTo }) => {
-	const { sidebarGroups, visibility, toggleLayer } = viewModel;
+	const {
+		mapData: { sidebarGroups, fog },
+		visibility,
+		toggleItem,
+		toggleGroup,
+	} = viewModel;
 
 	return (
 		<div
@@ -49,15 +48,21 @@ const MiniSidebar = ({ isOpen, setIsOpen, viewModel, onFlyTo }) => {
 						label={group.label}
 						items={group.items}
 						visibility={visibility}
-						// Adapter: SidebarGroup gives specific ID, ViewModel expects it
-						onToggleItem={toggleLayer}
-						// Adapter: Group toggle gives array of IDs
-						onToggleGroup={(ids) => ids.forEach((id) => toggleLayer(id))}
+						onToggleItem={toggleItem}
+						onToggleGroup={toggleGroup}
 						onFlyTo={onFlyTo}
 					/>
 				))}
 
-				{sidebarGroups.length === 0 && (
+				{fog.enabled && (
+					<SidebarItem
+						label='Fog of War'
+						isVisible={visibility.fog}
+						onToggle={() => toggleItem('fog')}
+						onNavigate={() => {}}
+					/>
+				)}
+				{!fog.enabled && sidebarGroups.length === 0 && (
 					<div className='p-4 text-xs text-muted-foreground italic text-center'>No markers or paths found.</div>
 				)}
 			</div>
@@ -68,41 +73,15 @@ const MiniSidebar = ({ isOpen, setIsOpen, viewModel, onFlyTo }) => {
 // ----------------------------------------------------------------------
 // CONTENT WRAPPER
 // ----------------------------------------------------------------------
-const MiniMapContent = ({ data }) => {
+const MiniMapContent = ({ data, bounds }) => {
 	const [isSidebarOpen, setSidebarOpen] = useState(false); // Sidebar closed by default for minimap
 	const [flyToTarget, setFlyToTarget] = useState(null);
 
-	// 1. Adapt Data for ViewModel
-	const viewModelData = useMemo(() => {
-		if (!data) return null;
-
-		const safePaths = (data.paths || []).map((p, idx) => ({
-			...p,
-			name: p.name || `Path ${idx + 1}`,
-		}));
-
-		return {
-			...data,
-			sessions: safePaths,
-		};
-	}, [data]);
-
-	// 2. Use Standard Atlas Hook
-	// This hook initializes sessions to FALSE by default.
-	const vm = useMapCanvas(viewModelData);
-
-	if (!viewModelData) return null;
-
+	const vm = useMapCanvas(data, true);
 	return (
 		<>
 			<FlyTo position={flyToTarget} zoom={3} />
-			{/* LAYERS */}
-			{/* The hook returns pre-filtered arrays based on visibility state */}
-			<MapOverlays overlays={vm.visibleOverlays} />
-			{vm.showAreas && <MapAreas areas={viewModelData.areas} />}
-			<MapRecaps sessions={vm.visibleSessions} />
-			<MapMarkers markers={vm.visibleMarkers} />
-
+			<ReaderLayers mapData={vm.mapData} visibility={vm.visibility} bounds={bounds} />
 			{/* UI: Sidebar Toggle */}
 			<div className='absolute top-3 left-3 z-[400]'>
 				{!isSidebarOpen && (
@@ -116,7 +95,12 @@ const MiniMapContent = ({ data }) => {
 			</div>
 
 			{/* UI: Sidebar */}
-			<MiniSidebar isOpen={isSidebarOpen} setIsOpen={setSidebarOpen} viewModel={vm} onFlyTo={setFlyToTarget} />
+			<MiniSidebar
+				isOpen={isSidebarOpen}
+				setIsOpen={setSidebarOpen}
+				viewModel={vm}
+				onFlyTo={(pos) => pos && setFlyToTarget([...pos])}
+			/>
 		</>
 	);
 };
@@ -130,7 +114,7 @@ export const EntityMiniMap = ({ imageUrl, mapData }) => {
 	const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(containerRef);
 
 	// Normalize Data (parse string-or-object, then map to the render shape).
-	const normalizedData = useMemo(() => normalizeMapData(parseMapData(mapData)), [mapData]);
+	const rawData = useMemo(() => parseMapData(mapData), [mapData]);
 
 	if (!imageUrl) return null;
 	const dimensions = source?.bounds;
@@ -161,7 +145,7 @@ export const EntityMiniMap = ({ imageUrl, mapData }) => {
 				style={isFullscreen ? undefined : { aspectRatio, maxWidth: `${85 * aspectRatio}svh` }}>
 				{dimensions ? (
 					<MapSurface source={source}>
-						<MiniMapContent data={normalizedData} />
+						<MiniMapContent bounds={dimensions} data={rawData} />
 					</MapSurface>
 				) : (
 					<div className='absolute inset-0 flex items-center justify-center text-muted-foreground'>

@@ -17,7 +17,7 @@ export const parseMapData = (raw) => {
 	}
 };
 
-export const normalizeMapData = (dbData) => {
+export const normalizeMapData = (dbData, { embedded = false } = {}) => {
 	const data = dbData || {};
 
 	// 1. EXTRACT CONFIG (Metadata)
@@ -53,7 +53,7 @@ export const normalizeMapData = (dbData) => {
 		_id: p._id || p.id || generateId(),
 		textAlongLine: !!p.textAlongLine,
 		labelDisplay: p.labelDisplay || 'hover',
-		visibleOnLoad: p.visibleOnLoad ?? false, // Default Hidden
+		visibleOnLoad: p.visibleOnLoad ?? embedded,
 		points: (Array.isArray(p.points) ? p.points : []).map((pt) => {
 			if (Array.isArray(pt)) return { coordinates: pt, text: '' };
 			return pt;
@@ -79,7 +79,7 @@ export const normalizeMapData = (dbData) => {
 	const overlays = (data.overlays || []).map((o) => ({
 		...o,
 		_id: o._id || o.id || generateId(),
-		visibleOnLoad: o.visibleOnLoad ?? false, // Default Hidden
+		visibleOnLoad: o.visibleOnLoad ?? embedded,
 		bounds:
 			Array.isArray(o.bounds) && o.bounds.length === 2
 				? o.bounds
