@@ -12,7 +12,7 @@ export const AtlasEditorProvider = ({ initialData, children }) => {
 	const revision = useRef(initialData.updated_at);
 	const normalizedInitialState = useMemo(() => {
 		return {
-			...normalizeMapData(initialData.data),
+			...normalizeMapData(initialData.data, { embedded: !initialData.id }),
 			mapId: initialData.id,
 			mapConfig: initialData.config || {},
 		};

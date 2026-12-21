@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorCanvas } from '../atlas-editor/AtlasEditor';
 import { useMapImage } from '@/features/atlas/hooks/useMapImage';
@@ -74,17 +74,8 @@ export default function TacticalMapManager({ imageUrl, value, onChange }) {
 	const source = useMapImage(imageUrl);
 	const dimensions = source?.bounds;
 
-	// Deliberately seeded once, from the value as it was on mount.
-	//
-	// `value` is intentionally omitted: the editor below is what *produces* new
-	// values (via StateSyncer -> onChange), so recomputing this when `value` changes
-	// would feed the editor's own output back in as fresh initial data and reset the
-	// canvas mid-edit. The name says it — initial data, not current data.
-	const initialData = useMemo(() => {
-		return parseMapData(value);
-		// The rule reports at the dependency array, so the directive belongs here.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	// Capture the original document once per mounted editor, including after an image change.
+	const [initialData] = useState(() => parseMapData(value));
 
 	if (!imageUrl) return null;
 	if (source?.error) return <p role='alert'>Could not load the tactical map. Check the image path.</p>;

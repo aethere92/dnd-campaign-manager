@@ -98,11 +98,12 @@ export const getEntityIndex = async (campaignId) => {
 		.sort((a, b) => b.name.length - a.name.length);
 };
 
-export const getTooltipData = async (id, type) => {
+export const getTooltipData = async (campaignId, id, type) => {
 	if (type === 'session') {
 		const { data, error } = await supabase
 			.from('sessions')
 			.select('title, narrative, attributes')
+			.eq('campaign_id', campaignId)
 			.eq('id', id)
 			.single();
 		if (error) throw error;
@@ -118,6 +119,7 @@ export const getTooltipData = async (id, type) => {
 	const { data, error } = await supabase
 		.from('entity_complete_view') // Could optimize to view_entity_index if attributes aren't needed
 		.select('name, type, description, attributes')
+		.eq('campaign_id', campaignId)
 		.eq('id', id)
 		.single();
 

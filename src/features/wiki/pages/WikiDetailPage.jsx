@@ -19,6 +19,7 @@ export default function WikiDetailPage() {
 		data: entity,
 		isLoading,
 		error,
+		refetch,
 	} = useQuery({
 		queryKey: ['entry', campaignId, normalizedType, entityId],
 		queryFn: () => getWikiEntry(campaignId, entityId, normalizedType),
@@ -31,7 +32,10 @@ export default function WikiDetailPage() {
 	if (error)
 		return (
 			<div className='p-8 text-center text-red-600'>
-				<p>Failed to load entry</p>
+				<p role='alert'>Failed to load entry</p>
+				<button className='underline' onClick={() => refetch()}>
+					Try again
+				</button>
 			</div>
 		);
 

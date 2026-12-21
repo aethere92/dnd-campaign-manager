@@ -1,3 +1,4 @@
+import { useCampaign } from '@/features/campaign/CampaignContext';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -6,14 +7,15 @@ import { getTooltipData } from '@/domain/entity/api/entityService';
 import { TooltipCard } from './components/TooltipCard';
 
 export const TooltipContainer = ({ target, dismiss, ...handlers }) => {
+	const { campaignId } = useCampaign();
 	const wrapper = useRef(null);
 	const location = useLocation();
 	const id = target?.id,
 		type = target?.type;
 	const { data, isLoading } = useQuery({
-		queryKey: ['tooltip', id, type],
-		queryFn: () => getTooltipData(id, type),
-		enabled: !!id && /^[a-f0-9-]{36}$/i.test(id),
+		queryKey: ['tooltip', campaignId, id, type],
+		queryFn: () => getTooltipData(campaignId, id, type),
+		enabled: !!campaignId && !!id && /^[a-f0-9-]{36}$/i.test(id),
 		staleTime: 300000,
 		retry: false,
 	});

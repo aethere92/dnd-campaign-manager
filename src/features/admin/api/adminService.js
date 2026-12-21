@@ -1,3 +1,4 @@
+import { updateMapRevision } from '@/features/atlas/api/mapService';
 import { supabase } from '@/shared/api/supabaseClient';
 import { getStrategy } from '@/features/admin/config/adminStrategies';
 import { previewChanges, applyReviewed } from './bulkReplace';
@@ -25,6 +26,11 @@ export const createEntity = async (type, data) => {
 };
 
 export const updateEntity = async (type, id, data) => {
+	if (type === 'map') {
+		const changes = entityPayload(type, data);
+		const updated_at = await updateMapRevision(id, changes, data.updated_at);
+		return { success: true, updated_at, config: changes.config };
+	}
 	const strategy = getStrategy(type);
 	await writeOne(
 		supabase.from(strategy.primaryTable).update(entityPayload(type, data), { count: 'exact' }).eq('id', id)

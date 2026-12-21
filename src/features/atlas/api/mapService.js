@@ -72,10 +72,14 @@ export const fetchCampaignMaps = async (campaignId) => {
 };
 
 // A second editor must reload if another atlas save has moved the revision.
-export async function updateMapData(mapId, content, config, revision) {
+export function updateMapData(mapId, content, config, revision) {
+	return updateMapRevision(mapId, { data: content, config }, revision);
+}
+
+export async function updateMapRevision(mapId, changes, revision) {
 	const request = supabase
 		.from('maps')
-		.update({ data: content, config, updated_at: new Date().toISOString() })
+		.update({ ...changes, updated_at: new Date().toISOString() })
 		.eq('id', mapId);
 	const guarded = revision == null ? request.is('updated_at', null) : request.eq('updated_at', revision);
 	const { data, error } = await guarded.select('updated_at').maybeSingle();

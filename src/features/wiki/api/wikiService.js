@@ -81,62 +81,57 @@ export const getWikiEntry = async (campaignId, id, type) => {
 	if (error) throw error;
 	if (!data) return null;
 
-	const additional = {};
-
-	// STRATEGY: Quest Objectives
-	// Single query with nested session attributes
-	if (type === 'quest') {
-		const { data: objectives } = await supabase
-			.from('quest_objectives')
-			.select(
-				`
-                *,
-                session:sessions ( id, title, attributes )
-            `
-			)
-			.eq('quest_id', id)
-			.order('order_index', { ascending: true });
-
-		additional.objectives = objectives || [];
-	}
-
-	// STRATEGY: Encounter Actions
-	// Uses the hydrated view to avoid N+1 attribute lookups
-	if (type === 'encounter') {
-		// 1. Fetch Legacy Actions
-		const { data: actions } = await supabase
-			.from('view_encounter_actions_hydrated')
-			.select('*')
-			.eq('encounter_id', id)
-			.order('round_number', { ascending: true })
-			.order('action_order', { ascending: true });
-
-		additional.encounterActions = actions || [];
-
-		// 2. Fetch New Timeline (in case entity_complete_view doesn't include it yet)
-		const { data: encData } = await supabase.from('encounters').select('timeline').eq('id', id).single();
-
-		additional.timeline = encData?.timeline || [];
-	}
-
-	// STRATEGY: Event Session Resolution
-	// (Only needed if the entity has historical events)
-	// We optimize this by fetching only the needed session attributes
-	if (data.events && Object.keys(data.events).length > 0) {
-		const flatEvents = Object.values(data.events).flat();
-		const sessionIds = [...new Set(flatEvents.map((e) => e.session_id).filter(Boolean))];
-
-		if (sessionIds.length > 0) {
-			const { data: sessions } = await supabase.from('sessions').select('id, title, attributes').in('id', sessionIds);
-
-			const sessionMap = new Map();
-			(sessions || []).forEach((s) => {
-				// Access JSONB column directly
-				sessionMap.set(s.id, sessionNumber(s));
-			});
-			additional.sessionMap = sessionMap;
-		}
-	}
-
-	return { data, type, additional };
+	// These reads depend only on the confirmed entry, not on each other.
+	const sessionIds = [
+		...new Set(
+			Object.values(data.events ?? {})
+				.flat()
+				.map((event) => event.session_id)
+				.filter(Boolean)
+		),
+	];
+	const [details, sessions] = await Promise.all([
+		loadDetails(type, id),
+		sessionIds.length
+			? readData(
+					supabase.from('sessions').select('id,title,attributes').eq('campaign_id', campaignId).in('id', sessionIds)
+				)
+			: [],
+	]);
+	if (sessions.length) details.sessionMap = new Map(sessions.map((s) => [s.id, sessionNumber(s)]));
+	return { data, type, additional: details };
 };
+
+async function readData(request) {
+	const { data, error } = await request;
+	if (error) throw error;
+	return data;
+}
+
+async function loadDetails(type, id) {
+	if (type === 'quest') {
+		const objectives = await readData(
+			supabase
+				.from('quest_objectives')
+				.select('*,session:sessions(id,title,attributes)')
+				.eq('quest_id', id)
+				.order('order_index')
+		);
+		return { objectives };
+	}
+	if (type === 'encounter') {
+		const [encounterActions, encounter] = await Promise.all([
+			readData(
+				supabase
+					.from('view_encounter_actions_hydrated')
+					.select('*')
+					.eq('encounter_id', id)
+					.order('round_number')
+					.order('action_order')
+			),
+			readData(supabase.from('encounters').select('timeline').eq('id', id).single()),
+		]);
+		return { encounterActions, timeline: encounter.timeline ?? [] };
+	}
+	return {};
+}

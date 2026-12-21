@@ -166,8 +166,14 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 			const payload = { ...data, attributesList: formAttributes(data) };
 			let created;
 			if (id) {
-				await updateEntity(type, id, payload);
-				reset(data, { keepValues: true });
+				const saved = await updateEntity(type, id, payload);
+				if (type === 'map') {
+					setFormValue('updated_at', saved.updated_at);
+					setFormValue('config', saved.config);
+				}
+				reset(type === 'map' ? { ...data, updated_at: saved.updated_at, config: saved.config } : data, {
+					keepValues: true,
+				});
 			} else {
 				created = await createEntity(type, { ...payload, campaign_id: campaignId });
 				if (!id) reset();
@@ -396,7 +402,12 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 						)}
 						{mapImageUrl && (
 							<Suspense fallback={<p role='status'>Loading map editor...</p>}>
-								<TacticalMapManager imageUrl={mapImageUrl} value={activeMarkersValue} onChange={handleMarkersChange} />
+								<TacticalMapManager
+									key={mapImageUrl}
+									imageUrl={mapImageUrl}
+									value={activeMarkersValue}
+									onChange={handleMarkersChange}
+								/>
 							</Suspense>
 						)}
 						<CustomAttributes
