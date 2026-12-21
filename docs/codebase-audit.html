@@ -162,7 +162,7 @@
 				<p>
 					The source scan found 35 unused files among 316. Production module inspection independently confirmed their
 					absence. Commit <code>cbdb1f6</code> removes 2,818 lines, including old dashboards, detail layouts and
-					redundant navigation components. All 285 remaining and newly added source files were reachable in the final
+					redundant navigation components. All 286 remaining and newly added source files were reachable in the final
 					scan.
 				</p>
 				<p>
@@ -190,34 +190,65 @@
 					bundle still have large chunks.
 				</figcaption>
 			</figure>
+			<h2>Everyday performance</h2>
+			<figure>
+				<svg
+					viewBox="0 0 540 115"
+					role="img"
+					aria-label="Median timeline toggle time dropped from 246.5 to 37.5 milliseconds">
+					<g fill="currentColor" font-size="16">
+						<text x="0" y="30">Before</text>
+						<text x="0" y="86">After</text>
+						<rect x="76" y="12" width="350" height="22" rx="3" fill="var(--accent)" />
+						<rect x="76" y="68" width="53" height="22" rx="3" fill="var(--green)" />
+						<text x="437" y="30">246.5 ms</text>
+						<text x="138" y="86">37.5 ms</text>
+					</g>
+				</svg>
+				<figcaption>
+					Red Hand of Doom in local Chrome. Median of six toggles of the same session, measured from click through two
+					animation frames. This is a local interaction sample. Other devices will vary.
+				</figcaption>
+			</figure>
+			<p>
+				Expanding a chapter now leaves the other sessions alone. The timeline and book share the campaign index. Opening
+				Wrathwalker Session 1 reused the sidebar list for navigation, cutting database response bodies from 290,359 to
+				149,866 bytes in the local check. These are decoded sizes, excluding artwork and app files.
+			</p>
+			<p>
+				The <a href="../src/features/smart-text/mentions.js">shared matcher</a> compiles names once and recognises
+				accented letters and names ending in parentheses. The whole entry for Megatherium now takes precedence over
+				separate matches within its name.
+			</p>
+			<p>
+				The <a href="../src/features/admin/hooks/useChildRowManager.js">shared editor</a> loads rows on first use, keeps
+				drafts across tab switches, and prevents duplicate submissions. A simulated double-click sent one write. When
+				the write failed, the draft remained. Opening a session under a different campaign now shows a missing entry
+				message, even if the original session is cached.
+			</p>
 			<h2>What I would do next</h2>
 			<ol>
 				<li>
-					<b>Test with two editors on a staging copy.</b> Rehearse a simultaneous edit, expired login, hidden link and
-					interrupted replacement. Then add an atomic database operation for bulk edits. The new scan still leaves a
-					window for another writer between reading and saving. Ordinary entry edits still lack a revision guard.
+					<b>Protect unsaved work on navigation.</b> The row guard covers switches inside the editor. Test leaving the
+					entry entirely, using Back and closing the browser, then add draft recovery where needed.
 				</li>
 				<li>
-					<b>Put the database contract under version control.</b> The repository has only part of the deployed schema.
-					Capture the views, policies and functions behind relationship visibility and editor access. Verify hidden
-					links stay out of public responses even when the view omits the visibility flag. Replace the login check that
-					writes a campaign name back to itself with a dedicated verification call.
+					<b>Keep the main form manageable.</b> Move attribute loading next to save conversion, then check round trips
+					for each type. Split chapter navigation and sticky layout behavior out of the shared entry layout.
 				</li>
 				<li>
-					<b>Separate the editor by responsibility.</b> Move attribute loading next to save conversion and test round
-					trips for each entity type. Keep character stats and map editing independent of the form layout. Separate
-					timeline navigation and sticky layout behavior from the entry component. Avoid rewriting the dashboard and
-					router while these contracts settle.
+					<b>Make interrupted edits recoverable.</b> Bulk replacements can still stop midway. An atomic database
+					operation would let a failed batch leave the original text intact. Ordinary entry edits still lack a revision
+					guard.
 				</li>
 				<li>
-					<b>Measure on a large campaign.</b> Profile requests after saves. Cache invalidation currently includes all
-					campaigns except storage listings. Narrow it by campaign once every query carries that ID. Search now reads
-					session metadata to resolve printed numbers. Move that lookup into a view if it grows expensive.
+					<b>Check hidden links at their source.</b> The repository contains only part of the deployed database schema.
+					Verify public views omit hidden links and replace the login check that writes a campaign name back to itself.
 				</li>
 			</ol>
 			<h2>Evidence and scope</h2>
 			<p>
-				Run <code>npm run verify</code> for the <a href="../scripts/admin.test.mjs">ten regression tests</a>, import
+				Run <code>npm run verify</code> for the <a href="../scripts/admin.test.mjs">twelve regression tests</a>, import
 				validation, lint and production build. Separate local Chrome checks covered campaign selection, dashboard,
 				session, character, timeline, relationships, book, sign-in and on-demand graph and map rendering across desktop
 				and mobile widths. The editor simulations used fake responses for a failed load and a denied write. No live data
