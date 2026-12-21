@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { transformEntityToViewModel } from '../utils/wikiUtils';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getEntityConfig } from '@/domain/entity/config/entityConfig';
 import { useEntityFetching } from '@/features/wiki/hooks/useEntityFetching';
@@ -20,9 +21,13 @@ export function useWikiNavigation() {
 	const { entities, context, isLoading } = useEntityFetching(normalizedType);
 
 	// 2. Group and filter entities
-	const indexGroups = useEntityGrouping(entities, normalizedType, '', context);
+	const items = useMemo(
+		() => entities.map((entity) => transformEntityToViewModel(entity, normalizedType)),
+		[entities, normalizedType]
+	);
+	const indexGroups = useEntityGrouping(items, normalizedType, '', context);
 	const query = search.trim();
-	const results = useEntityGrouping(query ? entities : null, normalizedType, query, context);
+	const results = useEntityGrouping(query ? items : null, normalizedType, query, context);
 
 	// 3. Build UI config
 	const entityConfig = getEntityConfig(normalizedType);
@@ -44,6 +49,7 @@ export function useWikiNavigation() {
 		config,
 		isLoading,
 		indexGroups,
+		sessions: normalizedType === 'session' ? entities : [],
 		group,
 		changeGroup,
 		groups: query ? results : indexGroups,

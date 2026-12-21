@@ -2,8 +2,8 @@ import { lazy, Suspense } from 'react';
 import { SessionEvents } from '@/features/smart-tooltip/sceneContext';
 import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { useRef, useState, useLayoutEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { Link, useSearchParams, useOutletContext } from 'react-router-dom';
+import { sessionLabel, sessionName } from '@/domain/entity/utils/sessionTitle';
 import {
 	BookOpen,
 	Calendar,
@@ -28,7 +28,7 @@ import { PriorityIcon } from '@/features/wiki/components/navigation/sidebar/Prio
 import { getEntityConfig } from '@/domain/entity/config/entityConfig';
 import { formatDate, stripMarkdown } from '@/shared/utils/textUtils';
 import { extractHeaders } from '@/shared/utils/markdownUtils';
-import { getTimeline } from '@/features/timeline/api/timelineService';
+
 import { EntityBody, EntityHistory } from '@/features/wiki/components/EntityBody';
 import { EntitySidebar } from '@/features/wiki/components/EntitySidebar';
 import { CharacterSidebar } from '@/features/wiki/components/character/CharacterSidebar';
@@ -112,10 +112,10 @@ function Cover({ vm, session }) {
 	const dialog = useRef(null);
 	const isSession = type === 'session';
 	const hero = type === 'character';
-	const index = title.match(/^(\d+)\s*[-–]/)?.[1];
-	const date = session?.session_date || vm.raw.attributes.session_date;
+	const index = sessionLabel(title, vm.raw.attributes.session_number);
+	const date = session?.attributes?.session_date || vm.raw.attributes.session_date;
 	const art = imageUrl || avatarUrl;
-	const name = isSession ? title.replace(/^\d+\s*[-–]\s*/, '') : title;
+	const name = isSession ? sessionName(title) : title;
 	const attrs = vm.raw.attributes;
 	const affinity = ['npc', 'faction'].includes(type) ? getAttributeValue(attrs, ['affinity', 'disposition']) : null;
 	const facts = (subtitleFields[type] || [])
@@ -305,9 +305,9 @@ function SessionTools({ sessions, index, headings, body, large, resize }) {
 					return s ? (
 						<Link
 							key={n}
-							title={s.session_title}
-							aria-label={name + ' session, ' + s.session_title}
-							to={routes.wikiEntity('session', s.session_id)}>
+							title={s.name}
+							aria-label={name + ' session, ' + s.name}
+							to={routes.wikiEntity('session', s.id)}>
 							<Icon size={17} />
 							<span>{name}</span>
 						</Link>
@@ -347,18 +347,13 @@ function PersonalQuests({ quests }) {
 export default function EntryLayout({ vm }) {
 	const { raw, content, sidebar } = vm;
 	const { type, attributes: a } = raw;
-	const routes = useCampaignRoutes();
 	const isSession = type === 'session';
 	const [params, setParams] = useSearchParams();
 	const list = tabs[type] ?? overviewTabs;
 	const [sheetOpen, setSheetOpen] = useState(() => params.get('tab') === 'sheet');
 	const active = list.find((t) => t[0] === params.get('tab'))?.[0] || list[0][0];
-	const { data: sessions = [] } = useQuery({
-		queryKey: ['timeline', routes.campaignId],
-		queryFn: () => getTimeline(routes.campaignId),
-		enabled: isSession,
-	});
-	const index = sessions.findIndex((s) => s.session_id === raw.id);
+	const { sessions = [] } = useOutletContext();
+	const index = sessions.findIndex((s) => s.id === raw.id);
 	const panel = useRef(null),
 		nav = useRef(null);
 	const positions = useRef({});

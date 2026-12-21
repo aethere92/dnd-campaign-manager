@@ -42,7 +42,7 @@ export default function SplitPaneManager() {
 	// 1. Fetch Full List
 	const refetch = useRefreshEntities();
 	const { data: allEntities, isLoading } = useQuery({
-		queryKey: ['admin-list', campaignId, normalizedType],
+		queryKey: ['entities', campaignId, normalizedType],
 		queryFn: () => getEntities(campaignId, normalizedType),
 		enabled: normalizedType === 'campaign' || !!campaignId,
 	});

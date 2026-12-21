@@ -19,21 +19,14 @@ export function useEntityView(entity) {
 	const sidebar = useEntitySidebar(entity, traits);
 	const content = useEntityContent(entity, attributes, sections);
 
-	const layoutMode = useMemo(() => {
-		if (entity?.type === 'session') return 'tabs';
-		if (entity?.type === 'character') return 'character';
-		return 'standard';
-	}, [entity]);
-
 	return useMemo(() => {
 		if (!entity) return null;
 
 		return {
-			layoutMode,
 			header,
 			sidebar,
 			content,
 			raw: { ...entity, attributes },
 		};
-	}, [entity, layoutMode, header, sidebar, content, attributes]);
+	}, [entity, header, sidebar, content, attributes]);
 }

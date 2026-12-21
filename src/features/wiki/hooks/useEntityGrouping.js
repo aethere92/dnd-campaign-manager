@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { GROUPING_CONFIG } from '@/features/wiki/config/groupingConfig';
-import { transformEntityToViewModel } from '@/features/wiki/utils/wikiUtils';
 
 // Helper to build hierarchy trees (unchanged)
 const buildTree = (items, sortFn) => {
@@ -17,8 +16,8 @@ const buildTree = (items, sortFn) => {
 		}
 	});
 
+	const hasMixedTypes = items.some((i) => i.type !== 'location');
 	const prune = (nodes) => {
-		const hasMixedTypes = items.some((i) => i.type !== 'location');
 		if (!hasMixedTypes) return nodes;
 
 		return nodes.filter((node) => {
@@ -51,11 +50,8 @@ export function useEntityGrouping(entities, type, searchQuery = '', context = {}
 	return useMemo(() => {
 		if (!entities || entities.length === 0) return [];
 
-		const filtered = searchQuery
-			? entities.filter((e) => e.name.toLowerCase().includes(searchQuery.toLowerCase()))
-			: entities;
-
-		const items = filtered.map((entity) => transformEntityToViewModel(entity, type));
+		const query = searchQuery.toLowerCase();
+		const items = query ? entities.filter((e) => e.name.toLowerCase().includes(query)) : [...entities];
 		const strategy = GROUPING_CONFIG[type];
 
 		// TREE STRATEGY
@@ -73,7 +69,7 @@ export function useEntityGrouping(entities, type, searchQuery = '', context = {}
 
 		// CATEGORY STRATEGY
 		if (strategy && strategy.groupBy) {
-			const grouped = {};
+			const grouped = Object.create(null);
 			const metadataMap = new Map(); // Store metadata for the group keys
 
 			items.forEach((item) => {

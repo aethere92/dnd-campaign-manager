@@ -3,29 +3,28 @@ import { getCampaigns } from '@/features/campaign/api/campaignService';
 
 // --- API METHODS ---
 
+// Navigation and the DM library need session text and attributes, not event trees.
+// Sort by the stored order (the printed session number may start at zero).
 export const getSessions = async (campaignId) => {
 	const { data, error } = await supabase
-		.from('view_campaign_timeline')
-		.select('*')
-		.eq('campaign_id', campaignId)
-		.order('session_number', { ascending: true });
-
+		.from('sessions')
+		.select('id,title,narrative,attributes,created_at')
+		.eq('campaign_id', campaignId);
 	if (error) throw error;
-
-	// Map View structure to Domain structure
-	return (data || []).map((s) => ({
-		id: s.session_id,
-		name: s.session_title,
-		type: 'session',
-		session_number: s.session_number,
-		session_date: s.session_date,
-		narrative: s.session_narrative,
-		// Ensure generic attributes object exists for compatibility
-		attributes: {
-			session_number: s.session_number,
-			session_date: s.session_date,
-		},
-	}));
+	return data
+		.map(({ id, title, narrative, attributes, created_at }) => ({
+			id,
+			name: title,
+			type: 'session',
+			description: narrative,
+			attributes: attributes ?? {},
+			created_at,
+		}))
+		.sort(
+			(a, b) =>
+				Number(a.attributes.session_number ?? Infinity) - Number(b.attributes.session_number ?? Infinity) ||
+				a.name.localeCompare(b.name)
+		);
 };
 
 const getCompleteEntities = async (campaignId, type) => {
