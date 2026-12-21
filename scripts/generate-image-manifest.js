@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import sharp from 'sharp'; // Requires: npm install sharp
+import sharp from 'sharp';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,63 +11,24 @@ const IMAGE_ROOT = path.resolve(__dirname, '../public/images');
 const OUTPUT_FILE = path.resolve(__dirname, '../src/features/admin/config/imageManifest.json');
 
 // Files to process (we will convert these to .webp)
-const INPUT_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif'];
+const INPUT_EXTENSIONS = ['.png', '.jpg', '.jpeg'];
 // Files to include in the manifest
 const VALID_EXTENSIONS = ['.webp', '.svg', '.gif'];
 
-// Set to TRUE to delete the original .png/.jpg after successful conversion
-const DELETE_ORIGINALS = true;
-
-/**
- * 1. RECURSIVE CONVERSION
- * Finds images, converts to WebP using Sharp, and optionally deletes originals.
- */
+// Keep original art and animated GIFs intact. Never overwrite an existing WebP.
 async function processDirectory(dir) {
-	const items = fs.readdirSync(dir);
-
-	for (const item of items) {
-		const fullPath = path.join(dir, item);
-		const stat = fs.statSync(fullPath);
-
-		if (stat.isDirectory()) {
+	for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+		const fullPath = path.join(dir, item.name);
+		if (item.isDirectory()) {
 			await processDirectory(fullPath);
-		} else {
-			const ext = path.extname(item).toLowerCase();
-
-			// If it's a target image format (PNG/JPG), convert it
-			if (INPUT_EXTENSIONS.includes(ext)) {
-				const outputPath = fullPath.replace(ext, '.webp');
-
-				// Skip if the webp version already exists to save time/cpu
-				if (!fs.existsSync(outputPath)) {
-					console.log(`⚙️ Converting: ${item} -> .webp`);
-
-					try {
-						await sharp(fullPath)
-							.webp({
-								quality: 80, // 0-100. 80 is a great balance of size/quality
-								lossless: false, // false = smaller size, slightly lossy. true = bit-exact but larger
-								effort: 6, // 0-6. 6 = slowest encoding but best compression
-								smartSubsample: true, // High quality chroma subsampling
-							})
-							.toFile(outputPath);
-
-						if (DELETE_ORIGINALS) {
-							fs.unlinkSync(fullPath);
-						}
-					} catch (err) {
-						console.error(`❌ Failed to convert ${item}:`, err);
-					}
-				} else {
-					// Logic check: If we have both .png and .webp and DELETE_ORIGINALS is true,
-					// we should clean up the old .png even if we didn't convert it just now.
-					if (DELETE_ORIGINALS) {
-						fs.unlinkSync(fullPath);
-						console.log(`🗑️ Removed redundant original: ${item}`);
-					}
-				}
-			}
+			continue;
 		}
+		const ext = path.extname(item.name);
+		if (!item.isFile() || !INPUT_EXTENSIONS.includes(ext.toLowerCase())) continue;
+		const output = fullPath.slice(0, -ext.length) + '.webp';
+		if (fs.existsSync(output)) continue;
+		const bytes = await sharp(fullPath).webp({ quality: 80, effort: 6, smartSubsample: true }).toBuffer();
+		fs.writeFileSync(output, bytes, { flag: 'wx' });
 	}
 }
 

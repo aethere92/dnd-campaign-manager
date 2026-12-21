@@ -8,6 +8,8 @@ import jsxUsesVars from './eslint-rules/jsx-uses-vars.js';
 export default defineConfig([
 	globalIgnores([
 		'dist',
+		'.probe/**',
+		'future_work/**',
 		// One-off migration/split scripts, kept for reference outside src/.
 		'tools/**',
 		'scripts/legacy/**',
