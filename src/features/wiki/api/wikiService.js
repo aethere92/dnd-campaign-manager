@@ -1,3 +1,4 @@
+import { sessionNumber } from '@/domain/entity/utils/sessionTitle';
 // features/wiki/api/wikiService.js
 import { supabase } from '@/shared/api/supabaseClient';
 
@@ -14,17 +15,21 @@ export const getWikiEntry = async (id, type) => {
 		if (error) throw error;
 
 		// Fetch direct (non-event) relationships for the "Mentions" tab
-		const { data: directRels } = await supabase
+		const { data: directRels, error: linkError } = await supabase
 			.from('entity_relationships')
 			.select(`target:entities!to_entity_id ( id, name, type ), relationship_type`)
+			.or('is_hidden.is.null,is_hidden.eq.false')
 			.eq('from_entity_id', id);
+		if (linkError) throw linkError;
 
-		const sessionRelationships = (directRels || []).map((rel) => ({
-			entity_id: rel.target.id,
-			entity_name: rel.target.name,
-			entity_type: rel.target.type,
-			type: rel.relationship_type,
-		}));
+		const sessionRelationships = (directRels || [])
+			.filter((rel) => rel.target)
+			.map((rel) => ({
+				entity_id: rel.target.id,
+				entity_name: rel.target.name,
+				entity_type: rel.target.type,
+				type: rel.relationship_type,
+			}));
 
 		// Transform Tags (from View) into EventRelMap format for the Mapper
 		const eventRelMap = new Map();
@@ -32,12 +37,14 @@ export const getWikiEntry = async (id, type) => {
 			if (event.tags && event.tags.length > 0) {
 				eventRelMap.set(
 					event.id,
-					event.tags.map((tag) => ({
-						entity_id: tag.entity_id,
-						entity_name: tag.name,
-						entity_type: tag.type,
-						type: 'mention',
-					}))
+					event.tags
+						.filter((tag) => !tag.is_hidden)
+						.map((tag) => ({
+							entity_id: tag.entity_id,
+							entity_name: tag.name,
+							entity_type: tag.type,
+							type: 'mention',
+						}))
 				);
 			}
 		});
@@ -111,13 +118,12 @@ export const getWikiEntry = async (id, type) => {
 		const sessionIds = [...new Set(flatEvents.map((e) => e.session_id).filter(Boolean))];
 
 		if (sessionIds.length > 0) {
-			const { data: sessions } = await supabase.from('sessions').select('id, attributes').in('id', sessionIds);
+			const { data: sessions } = await supabase.from('sessions').select('id, title, attributes').in('id', sessionIds);
 
 			const sessionMap = new Map();
 			(sessions || []).forEach((s) => {
 				// Access JSONB column directly
-				const num = s.attributes?.session_number || s.attributes?.session;
-				sessionMap.set(s.id, num ? Number(num) : null);
+				sessionMap.set(s.id, sessionNumber(s));
 			});
 			additional.sessionMap = sessionMap;
 		}

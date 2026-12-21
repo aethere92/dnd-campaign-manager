@@ -1,3 +1,4 @@
+import { sessionNumber } from '@/domain/entity/utils/sessionTitle';
 import { supabase } from '@/shared/api/supabaseClient';
 
 /**
@@ -9,16 +10,11 @@ import { supabase } from '@/shared/api/supabaseClient';
  * renders, or null when the question can't be answered (e.g. no such session).
  */
 
-/** Resolve a session by its human number (stored in sessions.attributes). */
-const findSessionByNumber = async (campaignId, sessionNumber) => {
-	const { data, error } = await supabase
-		.from('sessions')
-		.select('id, title, attributes')
-		.eq('campaign_id', campaignId)
-		.eq('attributes->>session_number', String(sessionNumber))
-		.maybeSingle();
+// Match the session players see, including campaigns with an introduction numbered 00.
+const findSessionByNumber = async (campaignId, requested) => {
+	const { data, error } = await supabase.from('sessions').select('id,title,attributes').eq('campaign_id', campaignId);
 	if (error) throw error;
-	return data;
+	return data.find((row) => sessionNumber(row) === requested) ?? null;
 };
 
 /**
@@ -78,6 +74,7 @@ export const answerCharacterInSession = async (campaignId, { entityName, session
 		.from('entity_relationships')
 		.select('from_entity_id')
 		.eq('to_entity_id', entity.id)
+		.or('is_hidden.is.null,is_hidden.eq.false')
 		.in('from_entity_id', eventIds);
 	if (relErr) throw relErr;
 
@@ -108,6 +105,7 @@ export const answerSessionSummary = async (campaignId, { sessionNumber }) => {
 		const { data: rels, error: relErr } = await supabase
 			.from('entity_relationships')
 			.select('to:entities!to_entity_id ( id, name, type )')
+			.or('is_hidden.is.null,is_hidden.eq.false')
 			.in('from_entity_id', eventIds);
 		if (relErr) throw relErr;
 

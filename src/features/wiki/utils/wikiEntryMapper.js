@@ -1,17 +1,14 @@
+import { sessionNumber } from '@/domain/entity/utils/sessionTitle';
 import { resolveImageUrl } from '@/shared/utils/imageUtils';
 
 export const transformWikiEntry = (data, type, additionalData = {}) => {
 	// --- SESSION ---
 	if (type === 'session') {
 		// Data comes from view_campaign_timeline
-		const sortedEvents = (data.events || []).sort((a, b) => (a.order || 0) - (b.order || 0));
-
-		const eventRelMap = additionalData.eventRelMap || new Map();
-
-		// 1. Attach tags to specific events
-		sortedEvents.forEach((evt) => {
-			evt.relationships = eventRelMap.get(evt.id) || [];
-		});
+		const eventRelMap = additionalData.eventRelMap ?? new Map();
+		const sortedEvents = (data.events ?? [])
+			.map((evt) => ({ ...evt, relationships: eventRelMap.get(evt.id) ?? [] }))
+			.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 		// 2. Aggregate ALL unique entities from events to show in the Session Graph
 		const allRelationships = [...(additionalData.sessionRelationships || [])];
@@ -44,15 +41,15 @@ export const transformWikiEntry = (data, type, additionalData = {}) => {
 	}
 
 	// --- STANDARD ENTITY ---
-	let entity = { ...data };
+	const entity = { ...data };
+	if (Array.isArray(data.relationships)) entity.relationships = data.relationships.filter((rel) => !rel.is_hidden);
 
 	// Quest Objectives
 	if (type === 'quest' && additionalData.objectives) {
 		entity.objectives = additionalData.objectives.map((obj) => {
-			const sessionAttrs = obj.session?.attributes || {};
 			return {
 				...obj,
-				completed_session_number: sessionAttrs.session_number,
+				completed_session_number: obj.session ? sessionNumber(obj.session) : null,
 				completed_session_title: obj.session?.title,
 			};
 		});
@@ -129,7 +126,7 @@ export const transformWikiEntry = (data, type, additionalData = {}) => {
 			...event,
 			session_number:
 				event.session_id && additionalData.sessionMap.has(event.session_id)
-					? additionalData.sessionMap.get(event.session_id) - 1
+					? additionalData.sessionMap.get(event.session_id)
 					: null,
 		}));
 

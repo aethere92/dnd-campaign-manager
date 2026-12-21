@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react';
+import { sessionLabel, sessionName } from '@/domain/entity/utils/sessionTitle';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import Markdown from 'react-markdown';
@@ -13,8 +14,9 @@ import '@fontsource-variable/crimson-pro';
 import '@fontsource-variable/crimson-pro/wght-italic.css';
 import './book.css';
 
-const title = (row) => row.session_title.replace(/^\d+\s*[-–—]\s*/, '');
-const number = (row) => String(row.session_title.match(/^\d+(?=\s*[-–—])/)?.[0] ?? row.session_number).padStart(2, '0');
+const title = (row) => sessionName(row.session_title);
+const number = (row) => String(sessionLabel(row.session_title, row.session_number)).padStart(2, '0');
+
 const jump = (id) => document.getElementById(id)?.scrollIntoView();
 
 function Flourish() {

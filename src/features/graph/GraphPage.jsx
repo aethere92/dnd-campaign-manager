@@ -31,7 +31,7 @@ function Steps({ index, length, move, label }) {
 }
 
 export default function GraphPage() {
-	const { elements, isLoading } = useGraph();
+	const { elements, isLoading, error, refetch } = useGraph();
 	const graph = useRef(null);
 	const { map } = useEntityIndex();
 	const [highlight, mark] = useState(null);
@@ -62,6 +62,15 @@ export default function GraphPage() {
 		nodes.find((n) => n.type === 'character' && n.label.toLowerCase() !== 'party') ||
 		nodes[0];
 	if (isLoading) return <LoadingSpinner text='Loading connections…' />;
+	if (error && !focus)
+		return (
+			<div role='alert' className='cp-empty'>
+				Could not load connections.{' '}
+				<button className='underline' onClick={() => refetch()}>
+					Retry
+				</button>
+			</div>
+		);
 	if (!focus) return <div className='cp-empty'>No connections recorded.</div>;
 	const edgesById = new Map(
 		edges

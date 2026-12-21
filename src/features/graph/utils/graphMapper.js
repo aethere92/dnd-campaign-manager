@@ -28,7 +28,7 @@ export const transformGraphData = (rawEntities) => {
 	entities.forEach((entity) => {
 		(entity.relationships || []).forEach((rel) => {
 			// Ensure target exists in our visible dataset
-			if (entity.id === rel.target || !entityIds.has(rel.target)) return;
+			if (rel.is_hidden || entity.id === rel.target || !entityIds.has(rel.target)) return;
 
 			// Sort IDs to treat A->B and B->A as the same visual edge
 			const [id1, id2] = [entity.id, rel.target].sort();
@@ -76,7 +76,8 @@ export const transformGraphData = (rawEntities) => {
 
 		// Use pre-fetched icon string via compatibility wrapper
 		const mockAttributes = { icon: entity.icon };
-		const finalIconUrl = resolveImageUrl(mockAttributes, 'icon', entity.id) || `${FALLBACK_ICON_PATH}/${entity.type}.webp`;
+		const finalIconUrl =
+			resolveImageUrl(mockAttributes, 'icon', entity.id) || `${FALLBACK_ICON_PATH}/${entity.type}.webp`;
 
 		const isMinor = degree < 3;
 

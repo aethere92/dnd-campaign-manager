@@ -24,7 +24,7 @@ const QuestObjectiveItem = ({ obj }) => {
 	const rowTint = isCompleted || isFailed ? getStatusColors(obj.status).bg : 'hover:bg-muted/30';
 
 	const hasUpdate = !!obj.objective_update;
-	const hasSession = isCompleted && obj.completed_session_number;
+	const hasSession = isCompleted && obj.completed_session_number != null;
 	const hasContent = hasUpdate || (hasSession && obj.completed_session_title);
 
 	const toggle = () => hasContent && setIsOpen(!isOpen);
@@ -60,9 +60,9 @@ const QuestObjectiveItem = ({ obj }) => {
 						{hasSession && (
 							<div
 								className='ml-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground border border-border/60'
-								title={`Completed in Session ${obj.completed_session_number - 1}`}>
+								title={`Completed in Session ${obj.completed_session_number}`}>
 								<Calendar size={13} />
-								Session {obj.completed_session_number - 1}
+								Session {obj.completed_session_number}
 							</div>
 						)}
 					</div>

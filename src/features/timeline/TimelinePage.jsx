@@ -1,3 +1,4 @@
+import { sessionLabel, sessionName } from '@/domain/entity/utils/sessionTitle';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -47,8 +48,8 @@ function Arc({ item, locations }) {
 function Session({ item, toggle }) {
 	const r = useCampaignRoutes();
 	const { title, events, isExpanded, hasActiveSearch, synopsis } = item;
-	const number = title.match(/^\d+(?=\s*[-–])/)?.[0] ?? item.number - 1;
-	const name = title.replace(/^\d+\s*[-–]\s*/, '');
+	const number = sessionLabel(title, item.number);
+	const name = sessionName(title);
 	const href = r.wikiEntity('session', item.id);
 	const canToggle = !hasActiveSearch && !!events.length;
 	return (

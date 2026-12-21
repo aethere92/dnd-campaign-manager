@@ -1,3 +1,4 @@
+import { sessionLabel, sessionName } from '@/domain/entity/utils/sessionTitle';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -176,7 +177,7 @@ function Chronicle({ data }) {
 						<BookOpen size={15} />
 						{s?.arc_title || data.campaign.name}
 					</span>
-					<h1>{title.replace(/^\d+\s*[-–]\s*/, '')}</h1>
+					<h1>{sessionName(title)}</h1>
 					{s && (
 						<div className='dp-date'>
 							<Calendar size={14} />
@@ -202,7 +203,7 @@ function Chronicle({ data }) {
 										aria-label={entry.title}
 										aria-pressed={index === id}
 										onClick={() => select(id)}>
-										{entry.title?.match(/^\d+(?=\s*[-–])/)?.[0] || entry.session_number}
+										{sessionLabel(entry.title, entry.session_number)}
 									</button>
 								);
 							})}

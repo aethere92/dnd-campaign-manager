@@ -60,6 +60,7 @@ export const getCampaignArcs = async (campaignId) => {
 		.from('entity_relationships')
 		.select('from_entity_id, to_entity_id')
 		.eq('relationship_type', 'part_of')
+		.or('is_hidden.is.null,is_hidden.eq.false')
 		.in(
 			'to_entity_id',
 			arcs.map((a) => a.id)
@@ -81,7 +82,7 @@ export const getEntityIndex = async (campaignId) => {
 		.select('*') // Selects: id, name, type, description, icon_url, status, affinity
 		.eq('campaign_id', campaignId);
 
-	if (error) return [];
+	if (error) throw error;
 
 	// Remap flat columns to expected 'attributes' object for UI compatibility
 	return data
@@ -100,12 +101,17 @@ export const getEntityIndex = async (campaignId) => {
 
 export const getTooltipData = async (id, type) => {
 	if (type === 'session') {
-		const { data } = await supabase.from('sessions').select('title, narrative').eq('id', id).single();
+		const { data, error } = await supabase
+			.from('sessions')
+			.select('title, narrative, attributes')
+			.eq('id', id)
+			.single();
+		if (error) throw error;
 		return {
 			name: data.title,
 			type: 'session',
-			description: data.narrative,
-			attributes: {},
+			description: data.attributes?.synopsis || data.narrative,
+			attributes: data.attributes ?? {},
 		};
 	}
 

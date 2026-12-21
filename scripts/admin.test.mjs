@@ -98,3 +98,14 @@ test('atlas round trip preserves layer names, area groups, precision and custom 
 	assert.equal(saved.areas.towns.items[0].id, 'a');
 	assert.ok(!('_group' in saved.areas.towns.items[0]));
 });
+
+import { sessionNumber, sessionName, sessionLabel } from '../src/domain/entity/utils/sessionTitle.js';
+test('numbering follows the campaign title, including session zero', () => {
+	const attributes = { session_number: '1' };
+	assert.equal(sessionNumber({ title: '00 - Introduction', attributes }), 0);
+	assert.equal(sessionNumber({ title: '01 - Beneath', attributes }), 1);
+	assert.equal(sessionNumber({ title: 'Untitled', attributes }), 1);
+	assert.equal(sessionLabel('05 \u2013 The Soul Forge', 6), '05');
+	assert.equal(sessionName('05 \u2014 The Soul Forge'), 'The Soul Forge');
+	assert.equal(sessionNumber({}), null);
+});

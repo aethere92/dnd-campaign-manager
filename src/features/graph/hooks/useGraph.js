@@ -7,7 +7,12 @@ import { transformGraphData } from '@/features/graph/utils/graphMapper'; // Impo
 export function useGraph() {
 	const { campaignId } = useCampaign();
 
-	const { data: rawEntities, isLoading } = useQuery({
+	const {
+		data: rawEntities,
+		isLoading,
+		error,
+		refetch,
+	} = useQuery({
 		queryKey: ['graph', campaignId],
 		queryFn: () => getGraphData(campaignId),
 		enabled: !!campaignId,
@@ -18,5 +23,5 @@ export function useGraph() {
 		return transformGraphData(rawEntities);
 	}, [rawEntities]);
 
-	return { elements, isLoading };
+	return { elements, isLoading, error, refetch };
 }
