@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getEntityIndex } from '@/domain/entity/api/entityService';
 import { useCampaign } from '@/features/campaign/CampaignContext';
@@ -5,10 +6,15 @@ import { resolveImageUrl } from '@/shared/utils/imageUtils';
 import { parseAttributes } from '@/domain/entity/utils/attributeParser';
 import { getParentId } from '@/domain/entity/utils/entityUtils';
 
-export function useEntityIndex() {
+const emptyIndex = { list: [], map: new Map(), searchTokens: [] };
+export const EntityIndexContext = createContext(emptyIndex);
+export const useEntityIndex = () => useContext(EntityIndexContext);
+
+// One query observer per screen, even for thousands of inline links.
+export function useCampaignIndex(enabled) {
 	const { campaignId } = useCampaign();
 
-	const { data } = useQuery({
+	const { data = emptyIndex, isLoading } = useQuery({
 		queryKey: ['entityIndex', campaignId],
 		queryFn: async () => {
 			const rawData = await getEntityIndex(campaignId);
@@ -66,8 +72,8 @@ export function useEntityIndex() {
 			return { list, map, searchTokens };
 		},
 		staleTime: 1000 * 60 * 30,
-		enabled: !!campaignId,
+		enabled: enabled && !!campaignId,
 	});
 
-	return data || { list: [], map: new Map(), searchTokens: [] };
+	return { index: data, isLoading };
 }

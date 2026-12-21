@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useSmartText } from '@/features/smart-text/hooks/useSmartText';
 import { SmartEntityLink } from './components/SmartEntityLink';
@@ -7,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { getEntityStyles } from '@/domain/entity/config/entityStyles';
 import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
 
-export default function SmartMarkdown({ children, inline = false, disableTooltips = false, ...props }) {
+function SmartMarkdown({ children, inline = false, disableTooltips = false, ...props }) {
 	const routes = useCampaignRoutes();
 	let safeText = children;
 	if (Array.isArray(children)) {
@@ -82,3 +83,5 @@ export default function SmartMarkdown({ children, inline = false, disableTooltip
 		</ReactMarkdown>
 	);
 }
+
+export default memo(SmartMarkdown);

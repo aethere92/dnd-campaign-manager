@@ -9,7 +9,7 @@ export function useTimeline() {
 	const [searchQuery, setSearchQuery] = useState('');
 	const [collapsedSessions, setCollapsedSessions] = useState(new Set());
 
-	const { data, isLoading } = useQuery({
+	const { data, isLoading, error, refetch } = useQuery({
 		queryKey: ['timeline', campaignId],
 		queryFn: () => getTimeline(campaignId),
 		enabled: !!campaignId,
@@ -41,53 +41,27 @@ export function useTimeline() {
 
 	// --- Filtering & Processing ---
 
+	const query = searchQuery.toLowerCase().trim();
 	const timelineItems = useMemo(() => {
 		if (!data) return [];
 
 		const items = [];
 		let currentArcId = null;
 
-		// Normalize Search
-		const query = searchQuery.toLowerCase().trim();
 		const isSearching = query.length > 0;
-
 		// Process each session from the DB
 		data.forEach((session) => {
-			// 1. Filter Logic
-			let matchingEvents = [];
-			const sessionMatches = session.session_title.toLowerCase().includes(query);
-
-			// Map events to view model first
-			const allEvents = (session.events || []).map((event) => ({
-				id: event.id,
-				title: event.title,
-				typeLabel: event.type?.replace(/_/g, ' ') || 'Event',
-				description: event.description,
-				tags: event.tags || [],
-				style: getEventStyle(event.type),
-			}));
-
-			if (isSearching) {
-				if (sessionMatches) {
-					// Match on Session Title -> Show all events
-					matchingEvents = allEvents;
-				} else {
-					// Match on Event Content -> Show only matching events
-					matchingEvents = allEvents.filter(
-						(e) =>
-							e.title.toLowerCase().includes(query) ||
-							(e.description && e.description.toLowerCase().includes(query)) ||
-							e.tags.some((t) => t.name.toLowerCase().includes(query))
-					);
-				}
-			} else {
-				matchingEvents = allEvents;
-			}
-
-			// If searching and nothing matches, skip this session entirely
-			if (isSearching && !sessionMatches && matchingEvents.length === 0) {
-				return;
-			}
+			const sessionMatches = session.session_title?.toLowerCase().includes(query);
+			const matches = (value) => value?.toLowerCase().includes(query);
+			const events = session.events ?? [];
+			const matchingEvents =
+				!isSearching || sessionMatches
+					? events
+					: events.filter(
+							(event) =>
+								matches(event.title) || matches(event.description) || event.tags?.some((tag) => matches(tag?.name))
+						);
+			if (isSearching && !sessionMatches && !matchingEvents.length) return;
 
 			// 2. Arc Logic (Only add Arc header if we are adding a session under it)
 			if (session.arc_id && session.arc_id !== currentArcId) {
@@ -103,28 +77,33 @@ export function useTimeline() {
 				currentArcId = null;
 			}
 
-			// 3. Determine Expansion State
-			// If searching, always expand. Otherwise, check state.
-			const isExpanded = isSearching ? true : !collapsedSessions.has(session.session_id);
-
 			items.push({
 				type: 'session',
 				id: session.session_id,
 				number: session.session_number ?? 999,
 				dateLabel: session.session_date || 'Unknown Date',
 				title: session.session_title,
-				events: matchingEvents,
+				events: matchingEvents.map((event) => ({
+					id: event.id,
+					title: event.title ?? '',
+					typeLabel: event.type?.replace(/_/g, ' ') || 'Event',
+					description: event.description,
+					tags: event.tags?.filter((tag) => tag && !tag.is_hidden) ?? [],
+					style: getEventStyle(event.type),
+				})),
 				synopsis: session?.attributes?.synopsis || null,
-				isExpanded,
 				hasActiveSearch: isSearching, // Pass this down to disable toggles during search if desired
 			});
 		});
 
 		return items;
-	}, [data, searchQuery, collapsedSessions]);
+	}, [data, query]);
 
 	return {
 		timelineItems,
+		collapsedSessions,
+		error,
+		refetch,
 		isLoading,
 		searchQuery,
 		setSearchQuery,

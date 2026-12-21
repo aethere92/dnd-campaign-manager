@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMatch } from 'react-router-dom';
+import { routePatterns } from './routes';
+import { EntityIndexContext, useCampaignIndex } from '@/features/smart-text/hooks/useEntityIndex';
 import { TooltipProvider } from '@/features/smart-tooltip/TooltipContext';
 import { CampaignProvider, useCampaign } from '@/features/campaign/CampaignContext';
 import ErrorBoundary from '@/shared/components/ErrorBoundary';
@@ -7,7 +9,12 @@ import { AppRoutes } from './AppRoutes';
 
 function AppContent() {
 	const { campaignId } = useCampaign();
-	const queryClient = useQueryClient();
+	const reader = useMatch(routePatterns.campaignScope + '/*');
+	const editor = useMatch('/dm/*');
+	const { index } = useCampaignIndex(
+		(reader?.params.campaignId === campaignId && !reader?.params['*']?.startsWith('book')) ||
+			(!!editor && editor.params['*'] !== 'login')
+	);
 
 	// 1. Set global texture
 	useEffect(() => {
@@ -20,22 +27,12 @@ function AppContent() {
 		document.title = 'D&D Campaign Manager';
 	}, []);
 
-	// 3. Clear cache when campaign changes
-	useEffect(() => {
-		if (campaignId) {
-			queryClient.invalidateQueries({
-				predicate: (query) => {
-					const key = query.queryKey[0];
-					return ['entities', 'entry', 'timeline', 'graph', 'entityIndex', 'globalSearch'].includes(key);
-				},
-			});
-		}
-	}, [campaignId, queryClient]);
-
 	return (
-		<TooltipProvider>
-			<AppRoutes />
-		</TooltipProvider>
+		<EntityIndexContext.Provider value={index}>
+			<TooltipProvider>
+				<AppRoutes />
+			</TooltipProvider>
+		</EntityIndexContext.Provider>
 	);
 }
 

@@ -1,5 +1,5 @@
 import { sessionLabel, sessionName } from '@/domain/entity/utils/sessionTitle';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import Markdown from 'react-markdown';
@@ -7,7 +7,7 @@ import { ArrowLeft, ChevronDown, Printer, BookOpen } from 'lucide-react';
 import { useCampaign } from '@/features/campaign/CampaignContext';
 import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
 import { getTimeline } from '@/features/timeline/api/timelineService';
-import { getEntityIndex } from '@/domain/entity/api/entityService';
+import { useCampaignIndex } from '@/features/smart-text/hooks/useEntityIndex';
 import { resolveImageUrl } from '@/shared/utils/imageUtils';
 import '@fontsource/cinzel/latin-600.css';
 import '@fontsource-variable/crimson-pro';
@@ -83,12 +83,11 @@ export default function CampaignBook() {
 		refetch,
 	} = useQuery({ queryKey: ['timeline', campaignId], queryFn: () => getTimeline(campaignId) });
 	const rows = sessionId ? data.filter((row) => row.session_id === sessionId) : data;
-	const { data: entities = [], isLoading } = useQuery({
-		queryKey: ['book-art', campaignId],
-		queryFn: () => getEntityIndex(campaignId),
-		enabled: rows.some((row) => row.session_narrative?.includes('::')),
-	});
-	const art = new Map(entities.map((e) => [e.id, resolveImageUrl(e.attributes, 'background', e.id)]));
+	const { index, isLoading } = useCampaignIndex(rows.some((row) => row.session_narrative?.includes('::')));
+	const art = useMemo(
+		() => new Map(index.list.map((e) => [e.id, resolveImageUrl(e.attributes, 'background', e.id)])),
+		[index]
+	);
 	const name = campaignRow.name;
 	const cover =
 		resolveImageUrl(campaignRow.attributes, 'background') || resolveImageUrl(rows[0]?.attributes, 'background');

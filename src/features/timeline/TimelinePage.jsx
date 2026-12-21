@@ -1,5 +1,5 @@
 import { sessionLabel, sessionName } from '@/domain/entity/utils/sessionTitle';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
 	BookOpen,
@@ -18,7 +18,7 @@ import SmartMarkdown from '@/features/smart-text/SmartMarkdown';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
 import { formatDate } from '@/shared/utils/textUtils';
-import { useEntityFetching } from '@/features/wiki/hooks/useEntityFetching';
+import { useEntityIndex } from '@/features/smart-text/hooks/useEntityIndex';
 import { resolveImageUrl } from '@/shared/utils/imageUtils';
 import './timeline.css';
 
@@ -45,9 +45,9 @@ function Arc({ item, locations }) {
 	);
 }
 
-function Session({ item, toggle }) {
+const Session = memo(function Session({ item, toggle, isExpanded }) {
 	const r = useCampaignRoutes();
-	const { title, events, isExpanded, hasActiveSearch, synopsis } = item;
+	const { title, events, hasActiveSearch, synopsis } = item;
 	const number = sessionLabel(title, item.number);
 	const name = sessionName(title);
 	const href = r.wikiEntity('session', item.id);
@@ -65,7 +65,7 @@ function Session({ item, toggle }) {
 			<div className='ht-row'>
 				<h3>
 					{canToggle ? (
-						<button onClick={toggle} aria-expanded={isExpanded} aria-controls={'events-' + item.id}>
+						<button onClick={() => toggle(item.id)} aria-expanded={isExpanded} aria-controls={'events-' + item.id}>
 							{name}
 							<ChevronDown size={18} />
 						</button>
@@ -91,12 +91,23 @@ function Session({ item, toggle }) {
 			)}
 		</section>
 	);
-}
+});
 
 export default function TimelinePage() {
-	const { timelineItems, searchQuery, setSearchQuery, isLoading, toggleSession, expandAll, collapseAll } =
-		useTimeline();
-	const { entities: locations } = useEntityFetching('location');
+	const {
+		timelineItems,
+		collapsedSessions,
+		error,
+		refetch,
+		searchQuery,
+		setSearchQuery,
+		isLoading,
+		toggleSession,
+		expandAll,
+		collapseAll,
+	} = useTimeline();
+	const { list } = useEntityIndex();
+	const locations = useMemo(() => list.filter((e) => e.type === 'location'), [list]);
 	const scroll = useRef(null);
 	const { state } = useLocation();
 	useEffect(() => {
@@ -108,15 +119,26 @@ export default function TimelinePage() {
 				if (item.type === 'arc_header') return [{ id: marker(item), text: item.title, depth: 1 }];
 				return [
 					{ id: marker(item), text: item.title, depth: 2 },
-					...(item.isExpanded ? item.events.map((e) => ({ id: e.id, text: e.title, depth: 3 })) : []),
+					...(item.hasActiveSearch || !collapsedSessions.has(item.id)
+						? item.events.map((e) => ({ id: e.id, text: e.title, depth: 3 }))
+						: []),
 				];
 			}),
-		[timelineItems]
+		[timelineItems, collapsedSessions]
 	);
 	const sessions = timelineItems.filter((i) => i.type === 'session');
 	const filtering = !!searchQuery.trim();
-	const expanded = sessions.every((s) => s.isExpanded || !s.events.length);
+	const expanded = sessions.every((s) => !collapsedSessions.has(s.id) || !s.events.length);
 	if (isLoading) return <LoadingSpinner text='Loading campaign history…' />;
+	if (error && !timelineItems.length)
+		return (
+			<p role='alert'>
+				Could not load campaign history.{' '}
+				<button className='underline' onClick={() => refetch()}>
+					Retry
+				</button>
+			</p>
+		);
 	function jump() {
 		const last = sessions.at(-1);
 		if (last) document.getElementById(marker(last))?.scrollIntoView({ block: 'start' });
@@ -167,7 +189,12 @@ export default function TimelinePage() {
 							item.type === 'arc_header' ? (
 								<Arc key={item.id} item={item} locations={locations} />
 							) : (
-								<Session key={item.id} item={item} toggle={() => toggleSession(item.id)} />
+								<Session
+									key={item.id}
+									item={item}
+									toggle={toggleSession}
+									isExpanded={filtering || !collapsedSessions.has(item.id)}
+								/>
 							)
 						)}
 					</article>
