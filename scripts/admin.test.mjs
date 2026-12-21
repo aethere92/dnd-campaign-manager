@@ -193,3 +193,28 @@ test('reader controls distinguish repeated names and respect individual layer se
 		assert.equal(defaults[sessions[0].id], embedded);
 	}
 });
+
+test('legacy region coordinates survive edits without a stale second geometry', () => {
+	const original = {
+		areas: [
+			{
+				id: 'old',
+				positions: [
+					[0, 1],
+					[2, 3],
+					[4, 5],
+				],
+				points: [],
+			},
+		],
+	};
+	const state = normalizeMapData(original);
+	assert.deepEqual(
+		state.areas[0].points.map((p) => p.coordinates),
+		original.areas[0].positions
+	);
+	state.areas[0].points[0].coordinates = [8, 9];
+	const saved = serializeMapData(state, original);
+	assert.ok(!('positions' in saved.areas.regions.items[0]));
+	assert.deepEqual(normalizeMapData(saved).areas[0].points[0].coordinates, [8, 9]);
+});

@@ -66,12 +66,14 @@ export const normalizeMapData = (dbData, { embedded = false } = {}) => {
 	const areaList = Array.isArray(rawAreas)
 		? rawAreas
 		: Object.entries(rawAreas).flatMap(([group, cat]) => (cat.items || []).map((area) => ({ ...area, _group: group })));
-	areaList.forEach((a) => {
+	areaList.forEach(({ positions, ...a }) => {
+		// Older polygons stored coordinate pairs in positions. Keep a single editable geometry.
+		const points = a.points?.length ? a.points : (positions ?? []);
 		areas.push({
 			...a,
 			_id: a._id || a.id || generateId(),
 			visibleOnLoad: a.visibleOnLoad ?? false, // Default Hidden
-			points: (a.points ?? []).map((pt) => (Array.isArray(pt) ? { coordinates: pt } : pt)),
+			points: points.map((pt) => (Array.isArray(pt) ? { coordinates: pt } : pt)),
 		});
 	});
 

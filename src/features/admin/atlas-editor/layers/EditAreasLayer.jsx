@@ -3,11 +3,11 @@ import React, { useMemo, useState, useCallback, useRef } from 'react';
 import { Polygon, Marker } from 'react-leaflet';
 import L from 'leaflet';
 import { useAtlasEditor } from '../AtlasEditorContext';
-import { createHandleIcon, createMidpointIcon, createLabelIcon } from '@/features/atlas/utils/markerUtils';
+import { createHandleIcon, createMidpointIcon } from '@/features/atlas/utils/markerUtils';
 import { createMoveHandleIcon } from '../components/VertexHandle';
 import { getRoundedPath, getCentroid } from '@/features/atlas/utils/pathUtils';
 import { PatternDefs } from '@/features/atlas/components/layers/PatternDefs';
-import { getAreaPatternId, isPatternFill } from '@/features/atlas/utils/areaPattern';
+import { useAreaDisplay } from '@/features/atlas/hooks/useAreaDisplay';
 
 const getMidpoint = (p1, p2) => [
 	(p1.coordinates[0] + p2.coordinates[0]) / 2,
@@ -34,63 +34,10 @@ const AreaItem = React.memo(
 		const labelRef = useRef(null);
 		const dragStartRef = useRef(null);
 
-		const rawPoints = (area.points || []).map((p) => p.coordinates);
-
-		// Geometry
-		const positions = useMemo(() => {
-			if (rawPoints.length < 3) return rawPoints;
-			if (area.curviness > 0) return getRoundedPath(rawPoints, area.curviness, true);
-			return rawPoints;
-		}, [rawPoints, area.curviness]);
-
-		// Geometric Center
-		const geometricCenter = useMemo(() => getCentroid(area.points), [area.points]);
-
-		// Label Position
-		const labelCenter = useMemo(() => area.labelPosition || geometricCenter, [area.labelPosition, geometricCenter]);
-
-		// Styles
-		// Depends on `area` as a whole: getAreaPatternId reads the whole object, so
-		// listing individual fields would under-specify what this actually reads
-		// (the React Compiler flags the mismatch). `area` is a stable reference from
-		// the reducer between edits, so this doesn't recompute needlessly.
-		const fillStyle = useMemo(() => {
-			let fillColor = area.interiorColor || '#ff0000';
-			let fillOpacity = area.fillOpacity ?? 0.2;
-
-			// Shared id builder, so the editor references exactly the pattern PatternDefs
-			// registers (previously the id string was inlined and could drift).
-			if (isPatternFill(area)) {
-				fillColor = `url(#${getAreaPatternId(area).id})`;
-				fillOpacity = 1;
-			}
-			return { fillColor, fillOpacity };
-		}, [area]);
-
-		const labelOpacity = useMemo(() => {
-			if (!area.name) return 0;
-			if (area.labelDisplay === 'always') return 1;
-			if (isSelected) return 1;
-			if (area.labelDisplay === 'hover' && isHovered) return 1;
-			return 0;
-		}, [area.name, area.labelDisplay, isSelected, isHovered]);
-
-		const labelIcon = useMemo(
-			() =>
-				createLabelIcon(area.name, {
-					color: area.labelColor,
-					fontSize: area.fontSize,
-					rotation: area.textRotation,
-					bgColor: area.labelBgColor,
-					bgOpacity: area.labelBgOpacity,
-					hasBorder: area.labelHasBorder,
-					borderRadius: area.labelRadius,
-					borderColor: area.labelBorderColor,
-					paddingX: area.paddingX,
-					paddingY: area.paddingY,
-					isSelected: isSelected && isInteractive,
-				}),
-			[area, isSelected, isInteractive]
+		const { positions, labelCenter, geometricCenter, labelIcon, pathOptions } = useAreaDisplay(
+			area,
+			isHovered,
+			isSelected && isInteractive
 		);
 
 		// --- General Handlers ---
@@ -233,14 +180,7 @@ const AreaItem = React.memo(
 				<Polygon
 					ref={polygonRef}
 					positions={positions}
-					pathOptions={{
-						color: area.borderStyle === 'none' ? 'transparent' : area.lineColor || '#d97706',
-						fillColor: fillStyle.fillColor,
-						fillOpacity: fillStyle.fillOpacity,
-						weight: area.weight || 2,
-						dashArray: area.borderStyle === 'dashed' ? '10, 10' : area.borderStyle === 'dotted' ? '2, 6' : null,
-						lineJoin: 'round',
-					}}
+					pathOptions={pathOptions}
 					eventHandlers={{
 						click: onAreaClick,
 						contextmenu: onCtxMenu,
@@ -249,13 +189,13 @@ const AreaItem = React.memo(
 					}}
 				/>
 
-				{area.name && labelOpacity > 0 && (
+				{labelIcon && (
 					<Marker
 						ref={labelRef}
 						position={labelCenter}
 						icon={labelIcon}
 						draggable={isSelected && isInteractive}
-						opacity={labelOpacity}
+
 						zIndexOffset={100}
 						eventHandlers={{
 							click: onAreaClick,

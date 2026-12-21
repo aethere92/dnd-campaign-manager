@@ -23,7 +23,7 @@ export function buildMapLayers(raw, embedded = false) {
 		...area,
 		id: 'area-' + area._id,
 		label: area.name || 'Area ' + (i + 1),
-		position: area.labelPosition ?? area.positions?.[0] ?? area.points[0]?.coordinates,
+		position: area.labelPosition ?? area.points[0]?.coordinates,
 	}));
 	const sessions = data.paths.map((path, i) => {
 		const name = path.name || 'Path ' + (i + 1);

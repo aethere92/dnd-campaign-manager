@@ -2,7 +2,7 @@ import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import { formAttributes } from '../api/entityPayload';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { routes } from '@/app/routes';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { getStrategy } from '@/features/admin/config/adminStrategies';
 import { getTabsForType } from '@/features/admin/config/adminTabs';
@@ -25,9 +25,10 @@ import QuestObjectiveManager from '@/features/admin/components/QuestObjectiveMan
 import RelationshipManager from '@/features/admin/components/RelationshipManager';
 import EncounterManager from './EncounterManager';
 import EncounterNarrativeManager from './EncounterNarrativeManager';
-import TacticalMapManager from './TacticalMapManager';
 import NarrativeSuggestionPanel from './NarrativeSuggestionPanel';
 import CharacterStatsModal, { AbilityScores } from './CharacterStatsModal';
+
+const TacticalMapManager = lazy(() => import('./TacticalMapManager'));
 
 export default function AdminForm({ type, id, nav, library, entries }) {
 	const strategy = getStrategy(type);
@@ -395,7 +396,9 @@ export default function AdminForm({ type, id, nav, library, entries }) {
 							</section>
 						)}
 						{mapImageUrl && (
-							<TacticalMapManager imageUrl={mapImageUrl} value={activeMarkersValue} onChange={handleMarkersChange} />
+							<Suspense fallback={<p role='status'>Loading map editor...</p>}>
+								<TacticalMapManager imageUrl={mapImageUrl} value={activeMarkersValue} onChange={handleMarkersChange} />
+							</Suspense>
 						)}
 						<CustomAttributes
 							rows={customAttrs}
