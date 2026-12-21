@@ -6,11 +6,11 @@ export const MapOverlays = ({ overlays }) => {
 
 	return (
 		<>
-			{overlays.map((overlay, idx) => {
+			{overlays.map((overlay) => {
 				const url = mapImageUrl(overlay.image);
 				if (!url) return null;
 
-				return <ImageOverlay key={`${overlay.name}-${idx}`} url={url} bounds={overlay.bounds} opacity={1} />;
+				return <ImageOverlay key={overlay.id} url={url} bounds={overlay.bounds} opacity={1} />;
 			})}
 		</>
 	);

@@ -6,7 +6,7 @@ import { createDotIcon, createPathPointIcon } from '@/features/atlas/utils/marke
 import { getSmoothPath } from '@/features/atlas/utils/pathUtils';
 import { TextAlongPath } from '@/features/atlas/components/layers/TextAlongPath';
 
-const PathRenderer = ({ session }) => {
+const PathRenderer = React.memo(function PathRenderer({ session }) {
 	const polylineRef = useRef(null);
 	const [isHovered, setIsHovered] = useState(false);
 
@@ -52,10 +52,14 @@ const PathRenderer = ({ session }) => {
 					lineCap: 'round',
 					lineJoin: 'round',
 				}}
-				eventHandlers={{
-					mouseover: () => setIsHovered(true),
-					mouseout: () => setIsHovered(false),
-				}}>
+				eventHandlers={
+					hasTextAlongLine && session.labelDisplay === 'hover'
+						? {
+								mouseover: () => setIsHovered(true),
+								mouseout: () => setIsHovered(false),
+							}
+						: undefined
+				}>
 				{showTooltip && (
 					<Tooltip
 						permanent={session.labelDisplay === 'always'}
@@ -67,7 +71,7 @@ const PathRenderer = ({ session }) => {
 					</Tooltip>
 				)}
 
-				{hasTextAlongLine && session.name && (
+				{isTextVisible && session.name && (
 					<TextAlongPath
 						layerRef={polylineRef}
 						text={session.name}
@@ -119,7 +123,7 @@ const PathRenderer = ({ session }) => {
 			})}
 		</React.Fragment>
 	);
-};
+});
 
 export const MapRecaps = ({ sessions }) => {
 	if (!sessions || sessions.length === 0) return null;

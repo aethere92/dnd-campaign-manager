@@ -1,9 +1,26 @@
 import { useState, useRef, useLayoutEffect, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, ChevronDown, X } from 'lucide-react';
-import { LucideIcons, getAllIconNames } from '@/features/atlas/utils/markerUtils';
+import { iconBody, getAllIconNames } from '@/features/atlas/utils/markerUtils';
 import clsx from 'clsx';
 
+// iconBody only returns markup from the build-time Lucide catalog.
+function Glyph({ name, size, strokeWidth = 2 }) {
+	return (
+		<svg
+			aria-hidden='true'
+			width={size}
+			height={size}
+			viewBox='0 0 24 24'
+			fill='none'
+			stroke='currentColor'
+			strokeLinecap='round'
+			strokeLinejoin='round'
+			strokeWidth={strokeWidth}
+			dangerouslySetInnerHTML={{ __html: iconBody(name) }}
+		/>
+	);
+}
 const POPUP_W = 300;
 const POPUP_H = 360;
 
@@ -27,7 +44,6 @@ export default function VisualIconPicker({ value, onChange }) {
 	const buttonRef = useRef(null);
 	const listRef = useRef(null);
 
-	const ActiveIcon = LucideIcons[value] || LucideIcons.HelpCircle;
 	const allIcons = useMemo(() => getAllIconNames(), []);
 
 	const filteredIcons = useMemo(() => {
@@ -94,7 +110,7 @@ export default function VisualIconPicker({ value, onChange }) {
 				tabIndex={0}
 				className='flex items-center gap-3 w-full p-2.5 border border-border rounded-lg hover:bg-muted/50 transition-colors bg-card text-left group cursor-pointer'>
 				<div className='w-8 h-8 flex items-center justify-center bg-muted rounded-md border border-border/50 text-foreground group-hover:border-primary/50 transition-colors shrink-0'>
-					<ActiveIcon size={16} />
+					<Glyph name={value || 'CircleHelp'} size={16} />
 				</div>
 
 				<div className='flex-1 min-w-0'>
@@ -149,7 +165,6 @@ export default function VisualIconPicker({ value, onChange }) {
 							onScroll={handleScroll}
 							className='p-2 grid grid-cols-6 gap-1 overflow-y-auto custom-scrollbar bg-card content-start h-full'>
 							{displayIcons.map((key) => {
-								const Icon = LucideIcons[key];
 								return (
 									<button
 										key={key}
@@ -165,7 +180,7 @@ export default function VisualIconPicker({ value, onChange }) {
 												: 'text-muted-foreground hover:bg-muted hover:text-foreground'
 										)}
 										title={key}>
-										<Icon size={18} strokeWidth={value === key ? 2.5 : 2} />
+										<Glyph name={key} size={18} strokeWidth={value === key ? 2.5 : 2} />
 									</button>
 								);
 							})}

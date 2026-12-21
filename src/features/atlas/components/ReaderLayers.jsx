@@ -4,7 +4,8 @@ import { MapRecaps } from './layers/MapRecaps';
 import { MapAreas } from './layers/MapAreas';
 import { MapOverlays } from './layers/MapOverlays';
 import { MapFogLayer } from './layers/MapFogLayer';
-export function ReaderLayers({ mapData, visibility, bounds }) {
+import { memo } from 'react';
+export const ReaderLayers = memo(function ReaderLayers({ mapData, visibility, bounds }) {
 	const visible = (item) => visibility[item.id];
 	return (
 		<>
@@ -17,4 +18,4 @@ export function ReaderLayers({ mapData, visibility, bounds }) {
 			</Pane>
 		</>
 	);
-}
+});

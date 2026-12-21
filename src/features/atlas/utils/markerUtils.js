@@ -1,7 +1,5 @@
 import L from 'leaflet';
-import React from 'react';
-import { renderToString } from 'react-dom/server';
-import * as LucideIcons from 'lucide-react';
+import { glyphs, aliases } from 'virtual:atlas-icons';
 
 // ==========================================
 // 1. SHAPE DEFINITIONS
@@ -121,16 +119,41 @@ export const MARKER_SHAPES = {
 // ==========================================
 // 2. ICON HELPERS
 // ==========================================
-export const getIconComponent = (name) => {
-	if (!name) return LucideIcons.MapPin;
-	if (LucideIcons[name]) return LucideIcons[name];
+const iconNames = Object.keys(glyphs).sort();
+const lookup = new Map();
+for (const name of [...iconNames, ...Object.keys(aliases)]) {
+	const svg = glyphs[aliases[name] ?? name];
+	lookup.set(name.toLowerCase(), svg);
+}
+export const getAllIconNames = () => iconNames;
+export function iconBody(name) {
+	const key = String(name || 'MapPin').toLowerCase();
+	return lookup.get(key) ?? lookup.get(key.replace(/^lucide/, '').replace(/icon$/, '')) ?? glyphs.CircleHelp;
+}
 
-	const lower = name.toLowerCase();
-	const found = Object.keys(LucideIcons).find((k) => k.toLowerCase() === lower);
-	return found ? LucideIcons[found] : LucideIcons.HelpCircle;
-};
+function escapeHtml(text) {
+	return String(text ?? '')
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;');
+}
 
-export const getAllIconNames = () => Object.keys(LucideIcons).filter((k) => k !== 'createLucideIcon' && k !== 'icons');
+function iconSvg(name, color, size = 14, filled = false) {
+	return (
+		'<svg aria-hidden="true" width="' +
+		size +
+		'" height="' +
+		size +
+		'" viewBox="0 0 24 24" stroke="' +
+		escapeHtml(color) +
+		'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ' +
+		(filled ? 'fill="currentColor" fill-opacity="0.2"' : 'fill="none"') +
+		'>' +
+		iconBody(name) +
+		'</svg>'
+	);
+}
 
 const getContrastColor = (hex) => {
 	if (!hex || !hex.startsWith('#')) return '#ffffff';
@@ -189,7 +212,7 @@ export const createLabelIcon = (text, options) => {
                 /* Smooth transition for zoom changes */
                 transition: transform 0.15s ease-out;
             ">
-                ${text}
+                ${escapeHtml(text)}
             </div>
         `,
 		iconSize: [0, 0],
@@ -231,7 +254,7 @@ export const resolveMarkerIcon = (marker) => {
 
 	// --- B. SETUP ---
 	const ShapeDef = MARKER_SHAPES[shape] || MARKER_SHAPES.pin;
-	const IconComponent = getIconComponent(icon);
+
 	const finalScale = scale * (variant === 'small' ? 0.6 : 1);
 	const width = ShapeDef.width;
 	const height = ShapeDef.height;
@@ -243,15 +266,7 @@ export const resolveMarkerIcon = (marker) => {
 
 	// --- C. ICON ONLY ---
 	if (variant === 'icon') {
-		const iconHtml = renderToString(
-			React.createElement(IconComponent, {
-				size: 24,
-				strokeWidth: 2.5,
-				color: color,
-				fill: 'currentColor',
-				fillOpacity: 0.2,
-			})
-		);
+		const iconHtml = iconSvg(icon, color, 24, true);
 		return L.divIcon({
 			className: 'marker-icon-only',
 			html: `<div style="transform: scale(${scale}); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5)); ${
@@ -264,14 +279,7 @@ export const resolveMarkerIcon = (marker) => {
 
 	// --- D. SHAPE VARIANT ---
 	const contrastColor = getContrastColor(color);
-	const innerIconHtml = renderToString(
-		React.createElement(IconComponent, {
-			size: 14,
-			strokeWidth: 2.5,
-			color: contrastColor,
-		})
-	);
-
+	const innerIconHtml = variant === 'small' ? '' : iconSvg(icon, contrastColor);
 	let svgContent = '';
 	if (ShapeDef.type === 'dual') {
 		svgContent = `
@@ -304,7 +312,7 @@ export const resolveMarkerIcon = (marker) => {
             <div class="absolute left-1/2 -translate-x-1/2 ${visibleClass} transition-opacity duration-200 z-50 pointer-events-none"
                  style="top: ${topOffset}; margin-top: 6px;">
                 <span class="bg-zinc-900/90 text-white text-[10px] font-bold px-2 py-1 rounded shadow-md whitespace-nowrap border border-white/10">
-                    ${label}
+                    ${escapeHtml(label)}
                 </span>
             </div>
         `;
@@ -319,8 +327,6 @@ export const resolveMarkerIcon = (marker) => {
 		iconAnchor: anchor,
 	});
 };
-
-export { LucideIcons };
 
 // ==========================================
 // 5. EDITOR HANDLES (Unchanged)
@@ -393,15 +399,7 @@ export const createPathMidpointIcon = () =>
 	});
 
 export const createPathPointIcon = (iconName, color = '#ffffff') => {
-	const IconComponent = getIconComponent(iconName);
-	const iconHtml = renderToString(
-		React.createElement(IconComponent, {
-			size: 14,
-			strokeWidth: 2.5,
-			color: '#ffffff', // Always white icon for contrast
-		})
-	);
-
+	const iconHtml = iconSvg(iconName, '#ffffff');
 	return L.divIcon({
 		className: 'path-point-icon',
 		html: `

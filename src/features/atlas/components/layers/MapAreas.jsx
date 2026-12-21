@@ -3,7 +3,7 @@ import { Polygon, Marker } from 'react-leaflet';
 import { PatternDefs } from '@/features/atlas/components/layers/PatternDefs';
 import { useAreaDisplay } from '@/features/atlas/hooks/useAreaDisplay';
 
-const MapAreaItem = ({ area }) => {
+const MapAreaItem = React.memo(function MapAreaItem({ area }) {
 	const [isHovered, setIsHovered] = useState(false);
 
 	const { positions, labelCenter, labelIcon, pathOptions } = useAreaDisplay(area, isHovered);
@@ -22,7 +22,7 @@ const MapAreaItem = ({ area }) => {
 			{labelIcon && <Marker position={labelCenter} icon={labelIcon} interactive={false} />}
 		</React.Fragment>
 	);
-};
+});
 
 export const MapAreas = ({ areas }) => {
 	if (!areas || areas.length === 0) return null;
@@ -31,8 +31,8 @@ export const MapAreas = ({ areas }) => {
 		<>
 			{/* PatternDefs handles generating the SVG <defs> */}
 			<PatternDefs areas={areas} />
-			{areas.map((area, idx) => (
-				<MapAreaItem key={`${area.name}-${idx}`} area={area} />
+			{areas.map((area) => (
+				<MapAreaItem key={area.id} area={area} />
 			))}
 		</>
 	);

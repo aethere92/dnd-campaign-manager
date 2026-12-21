@@ -22,9 +22,11 @@ export const TextAlongPath = ({ layerRef, text, style = {}, visible = true }) =>
 
 		// 1. Analyze Geometry & Direction
 		const rings = layer._parts;
-		if (!rings || rings.length === 0) return;
-		const points = rings[0];
-		if (!points || points.length < 2) return;
+		const points = rings?.[0];
+		if (!points || points.length < 2) {
+			if (textNodeRef.current) textNodeRef.current.style.opacity = 0;
+			return;
+		}
 
 		// If line goes Right-to-Left (East to West), reverse it so text isn't upside down
 		const isBackwards = points[points.length - 1].x < points[0].x;
@@ -138,15 +140,16 @@ export const TextAlongPath = ({ layerRef, text, style = {}, visible = true }) =>
 	// --- Lifecycle ---
 
 	useEffect(() => {
-		requestAnimationFrame(updateGeometry);
-		const onMapUpdate = () => requestAnimationFrame(updateGeometry);
-
-		map.on('zoomend', onMapUpdate);
-		map.on('moveend', onMapUpdate);
-
+		let frame;
+		const schedule = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(updateGeometry);
+		};
+		schedule();
+		map.on('zoomend moveend', schedule);
 		return () => {
-			map.off('zoomend', onMapUpdate);
-			map.off('moveend', onMapUpdate);
+			cancelAnimationFrame(frame);
+			map.off('zoomend moveend', schedule);
 		};
 	}, [map, updateGeometry]);
 
