@@ -1,9 +1,6 @@
-import { useMemo } from 'react';
-import { Tag, Network, Shield, Activity } from 'lucide-react';
+import { Tag, Shield, Activity } from 'lucide-react';
 import { clsx } from 'clsx';
-import EntityLink from '@/domain/entity/components/EntityLink';
 import { toTitleCase } from '@/shared/utils/textUtils';
-import { EntityLocalGraph } from './EntityLocalGraph'; // Import new component
 
 // --- SUB-COMPONENTS ---
 const AbilityGrid = ({ stats }) => (
@@ -49,55 +46,9 @@ const StandardTrait = ({ label, value, index }) => (
 	</div>
 );
 
-// Connection badge styling. Deliberately uniform for every role — per-role
-// colours were tried and hurt readability, so the parameter is ignored rather
-// than the call sites all being changed.
-const ROLE_BADGE_CLASS = 'bg-muted text-muted-foreground border-border/60';
-
-// --- NEW COMPONENT: Type Divider ---
-const TypeDivider = ({ label }) => (
-	<div className='flex items-center gap-2 my-3'>
-		<div className='h-px bg-muted flex-1' />
-		<span className='text-[9px] font-bold text-muted-foreground uppercase tracking-widest'>{label}</span>
-		<div className='h-px bg-muted flex-1' />
-	</div>
-);
-
-// --- MAIN COMPONENT ---
-export const EntitySidebar = ({ entity, traits, connections }) => {
+export const EntitySidebar = ({ traits }) => {
 	const textTraits = traits.filter((t) => t.displayType === 'text');
 	const specialTraits = traits.filter((t) => t.displayType !== 'text');
-
-	// Group connections by Type Label
-	const groupedConnections = useMemo(() => {
-		if (!connections || connections.length === 0) return [];
-
-		// 1. Sort by Type, then Name
-		const sorted = [...connections].sort((a, b) => {
-			const typeA = a.typeLabel || 'Other';
-			const typeB = b.typeLabel || 'Other';
-			const compareType = typeA.localeCompare(typeB);
-			if (compareType !== 0) return compareType;
-			return (a.name || '').localeCompare(b.name || '');
-		});
-
-		// 2. Group for rendering
-		const groups = [];
-		let currentType = null;
-		let currentGroup = null;
-
-		sorted.forEach((item) => {
-			const type = item.typeLabel || 'Other';
-			if (type !== currentType) {
-				currentType = type;
-				currentGroup = { type, items: [] };
-				groups.push(currentGroup);
-			}
-			currentGroup.items.push(item);
-		});
-
-		return groups;
-	}, [connections]);
 
 	return (
 		<div className='space-y-6 font-sans'>
@@ -145,51 +96,6 @@ export const EntitySidebar = ({ entity, traits, connections }) => {
 						}
 						return null;
 					})}
-				</div>
-			)}
-
-			{/* 3. Connections (Grouped with Dividers) */}
-			{groupedConnections.length > 0 && (
-				<div>
-					<h3 className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2 px-1'>
-						<Network size={10} /> Connections
-					</h3>
-
-					{/* 4. Local Graph (NEW) */}
-					{connections && connections.length > 0 && entity && (
-						<div className='pt-4 border-t border-border/50'>
-							<EntityLocalGraph entity={entity} relationships={connections} height='h-70' headerShown={false} />
-						</div>
-					)}
-
-					<div className='space-y-1'>
-						{groupedConnections.map((group) => (
-							<div key={group.type}>
-								<TypeDivider label={group.type} />
-
-								<div className='space-y-2'>
-									{group.items.map((rel) => (
-										<EntityLink
-											key={rel.id}
-											variant='row'
-											id={rel.id}
-											type={rel.typeLabel}
-											trailing={
-												<span
-													className={clsx(
-														'shrink-0 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ml-2 max-w-[45%] truncate',
-														ROLE_BADGE_CLASS
-													)}>
-													{rel.role}
-												</span>
-											}>
-											{rel.name}
-										</EntityLink>
-									))}
-								</div>
-							</div>
-						))}
-					</div>
 				</div>
 			)}
 		</div>

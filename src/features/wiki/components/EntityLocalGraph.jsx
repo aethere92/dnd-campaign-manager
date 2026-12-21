@@ -115,19 +115,14 @@ export const EntityLocalGraph = ({ entity, relationships, className, height = 'h
 		const edges = [];
 		const addedIds = new Set();
 		const typeGroups = {};
-		const FALLBACK_ICON_ROOT = 'images/global/icons';
-
+		// Only these entity types have a bundled icon. Never request a guessed filename.
 		const resolveNodeIcon = (type, attributes, id) => {
-			let url = resolveImageUrl(attributes, 'icon', id);
-			if (!url && id && entityIndex.has(id)) {
-				const cached = entityIndex.get(id);
-				if (cached.iconUrl) url = cached.iconUrl;
-			}
-			if (!url) {
-				const safeType = (type || 'default').toLowerCase().replace(/\s+/g, '_');
-				url = `${FALLBACK_ICON_ROOT}/${safeType}.webp`;
-			}
-			return url;
+			const fallback = ['encounter', 'faction', 'location', 'quest', 'session'].includes(type) ? type : 'dice';
+			return (
+				resolveImageUrl(attributes, 'icon', id) ||
+				entityIndex.get(id)?.iconUrl ||
+				import.meta.env.BASE_URL + 'images/global/icons/' + fallback + '.webp'
+			);
 		};
 
 		const addNode = (id, name, type, attributes = {}, isCenter = false) => {

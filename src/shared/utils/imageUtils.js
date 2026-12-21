@@ -38,7 +38,9 @@ export const resolveImageUrl = (attributes, type = 'any', entityId) => {
 		const val = attributes?.[key] || attributes?.[key.toLowerCase()];
 		const rawUrl = extractValue(val);
 
-		if (rawUrl) {
+		if (typeof rawUrl === 'string' && rawUrl.trim()) {
+			if (/^https?:\/\//i.test(rawUrl.trim())) return rawUrl.trim();
+			if (import.meta.env.BASE_URL !== '/' && rawUrl.trim().startsWith(import.meta.env.BASE_URL)) return rawUrl.trim();
 			// Clean path and prepend base URL
 			const cleanPath = rawUrl
 				.trim()

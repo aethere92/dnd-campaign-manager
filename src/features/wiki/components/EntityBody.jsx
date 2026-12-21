@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { History, Diamond } from 'lucide-react';
 import SmartMarkdown from '@/features/smart-text/SmartMarkdown';
 import { EntityHistory } from './EntityHistory';
@@ -5,7 +6,9 @@ import { QuestObjectives } from './QuestObjectives';
 import { SectionDivider } from '@/shared/components/ui/SectionDivider';
 import { EncounterTimeline } from './EncounterTimeline';
 import { EncounterNarrativeTimeline } from './EncounterNarrativeTimeline'; // NEW
-import { EntityMiniMap } from '@/features/wiki/components/EntityMiniMap';
+const EntityMiniMap = lazy(() =>
+	import('@/features/wiki/components/EntityMiniMap').then((module) => ({ default: module.EntityMiniMap }))
+);
 
 export { EntityHistory } from './EntityHistory';
 
@@ -70,7 +73,14 @@ export const EntityBody = ({
 			{mapImageUrl && mapImageUrl.length > 0 && (
 				<>
 					<SectionDivider />
-					<EntityMiniMap imageUrl={mapImageUrl} mapData={mapMarkers} />
+					<Suspense
+						fallback={
+							<div role='status' className='p-4 text-muted-foreground'>
+								Loading map...
+							</div>
+						}>
+						<EntityMiniMap imageUrl={mapImageUrl} mapData={mapMarkers} />
+					</Suspense>
 				</>
 			)}
 

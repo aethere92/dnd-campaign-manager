@@ -8,8 +8,6 @@ const INK_COLORS = {
 	NEUTRAL: '#78716c',
 };
 
-const FALLBACK_ICON_PATH = 'images/global/icons';
-
 export const transformGraphData = (rawEntities) => {
 	if (!rawEntities || rawEntities.length === 0) return [];
 
@@ -74,11 +72,7 @@ export const transformGraphData = (rawEntities) => {
 
 		const config = getEntityConfig(entity.type);
 
-		// Use pre-fetched icon string via compatibility wrapper
-		const mockAttributes = { icon: entity.icon };
-		const finalIconUrl =
-			resolveImageUrl(mockAttributes, 'icon', entity.id) || `${FALLBACK_ICON_PATH}/${entity.type}.webp`;
-
+		const portrait = resolveImageUrl({ icon: entity.icon }, 'icon', entity.id);
 		const isMinor = degree < 3;
 
 		nodes.push({
@@ -88,8 +82,7 @@ export const transformGraphData = (rawEntities) => {
 				id: entity.id,
 				label: entity.name,
 				color: config.color,
-				image: finalIconUrl,
-				portrait: entity.icon ? finalIconUrl : null,
+				portrait,
 				type: entity.type,
 				// Visual degree (edges actually rendered), not the DB degree — the layout
 				// physics depend on what's actually on screen.

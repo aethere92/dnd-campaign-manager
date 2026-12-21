@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { SessionEvents } from '@/features/smart-tooltip/sceneContext';
 import { DmEditLink } from '@/shared/components/ui/DmAccess';
 import { useRef, useState, useLayoutEffect } from 'react';
@@ -33,11 +34,14 @@ import { EntitySidebar } from '@/features/wiki/components/EntitySidebar';
 import { CharacterSidebar } from '@/features/wiki/components/character/CharacterSidebar';
 import { RelationshipNetwork } from '@/features/wiki/components/character/RelationshipNetwork';
 import { SessionMentions } from '@/features/wiki/components/SessionMentions';
-import { EntityLocalGraph } from '@/features/wiki/components/EntityLocalGraph';
+
 import Breadcrumbs from '@/shared/components/ui/Breadcrumbs';
 import { useEntityFetching } from '@/features/wiki/hooks/useEntityFetching';
 import { getStatusInfo } from '@/domain/entity/utils/statusUtils';
 import './entry.css';
+const EntityLocalGraph = lazy(() =>
+	import('@/features/wiki/components/EntityLocalGraph').then((module) => ({ default: module.EntityLocalGraph }))
+);
 
 function EntryAside({ tabs, className, children }) {
 	const ref = useRef(null);
@@ -171,7 +175,9 @@ function Cover({ vm, session }) {
 								</time>
 							)}
 							{session?.arc_title && <span>{session.arc_title}</span>}
-							<Link className="inline-flex items-center gap-2 min-h-10 px-3 rounded-lg border border-current/30 hover:underline" to={routes.book(vm.raw.id)}>
+							<Link
+								className='inline-flex items-center gap-2 min-h-10 px-3 rounded-lg border border-current/30 hover:underline'
+								to={routes.book(vm.raw.id)}>
 								<BookOpen size={16} /> Book mode
 							</Link>
 						</div>
@@ -489,7 +495,7 @@ export default function EntryLayout({ vm }) {
 						</div>
 						{hasSidebar && (
 							<EntryAside tabs={nav}>
-								<EntitySidebar entity={raw} traits={sidebar.traits} connections={[]} />
+								<EntitySidebar traits={sidebar.traits} />
 								<Contacts connections={sidebar.connections} open={() => select('network')} />
 							</EntryAside>
 						)}
@@ -498,7 +504,14 @@ export default function EntryLayout({ vm }) {
 				{(active === 'network' || active === 'mentions') && (
 					<>
 						{!!links.length && (
-							<EntityLocalGraph entity={raw} relationships={links} height='ed-graph' className='mb-6' />
+							<Suspense
+								fallback={
+									<div role='status' className='p-4 text-muted-foreground'>
+										Loading connections...
+									</div>
+								}>
+								<EntityLocalGraph entity={raw} relationships={links} height='ed-graph' className='mb-6' />
+							</Suspense>
 						)}
 						{isSession ? (
 							<SessionMentions mentions={content.mentions} />
