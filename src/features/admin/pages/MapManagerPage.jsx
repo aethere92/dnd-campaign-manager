@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useCampaign } from '@/features/campaign/CampaignContext';
-import { fetchCampaignMaps, fetchMapByKey } from '@/features/atlas/api/mapService';
+import { fetchCampaignMaps, fetchEditableMap } from '@/features/atlas/api/mapService';
 import { Map as MapIcon, Loader2, Edit3, ArrowLeft } from 'lucide-react';
 import Button from '@/shared/components/ui/Button';
 import AtlasEditor from '@/features/admin/atlas-editor/AtlasEditor'; // We will create this next
@@ -9,6 +9,9 @@ import { ADMIN_HEADER_CLASS } from '@/features/admin/components/AdminFormStyles'
 
 export default function MapManagerPage() {
 	const { campaignId } = useCampaign();
+	return <CampaignMaps campaignId={campaignId} key={campaignId} />;
+}
+function CampaignMaps({ campaignId }) {
 	const [selectedMap, setSelectedMap] = useState(null);
 	// Opening a map fetches its full data on demand; that one-off load keeps its own
 	// flag, separate from the list query below.
@@ -16,7 +19,12 @@ export default function MapManagerPage() {
 
 	// The map list is server state, so it lives in the query cache rather than in a
 	// hand-rolled effect. Keyed by campaign; disabled until one is selected.
-	const { data: maps = [], isLoading } = useQuery({
+	const {
+		data: maps = [],
+		isLoading,
+		error,
+		refetch,
+	} = useQuery({
 		queryKey: ['admin-maps', campaignId],
 		queryFn: () => fetchCampaignMaps(campaignId),
 		enabled: !!campaignId,
@@ -27,9 +35,7 @@ export default function MapManagerPage() {
 	const handleSelect = async (mapSummary) => {
 		setIsOpening(true);
 		try {
-			const fullData = await fetchMapByKey(campaignId, mapSummary.key);
-			// Merge the ID back in since fetchMapByKey flattens it
-			setSelectedMap({ ...fullData, id: mapSummary.id, key: mapSummary.key });
+			setSelectedMap(await fetchEditableMap(campaignId, mapSummary.id));
 		} catch (e) {
 			alert(e.message);
 		} finally {
@@ -45,7 +51,7 @@ export default function MapManagerPage() {
 					<Button variant='ghost' size='sm' icon={ArrowLeft} onClick={() => setSelectedMap(null)}>
 						Back to List
 					</Button>
-					<span className='font-bold font-serif text-lg'>{selectedMap.metadata?.label || selectedMap.key}</span>
+					<span className='font-bold font-serif text-lg'>{selectedMap.config?.label || selectedMap.key}</span>
 				</div>
 				<div className='flex-1 overflow-hidden relative'>
 					<AtlasEditor initialData={selectedMap} />
@@ -74,6 +80,7 @@ export default function MapManagerPage() {
 					maps.map((m) => (
 						<button
 							key={m.id}
+							disabled={isOpening}
 							onClick={() => handleSelect(m)}
 							className='group flex flex-col items-start p-4 bg-card border border-border rounded-xl hover:border-primary hover:shadow-md transition-all text-left'>
 							<div className='w-full flex justify-between items-start mb-2'>
@@ -87,7 +94,12 @@ export default function MapManagerPage() {
 					))}
 			</div>
 
-			{!isLoading && maps.length === 0 && (
+			{error && (
+				<p role='alert'>
+					Could not load maps. <button onClick={() => refetch()}>Retry</button>
+				</p>
+			)}
+			{!error && !isLoading && maps.length === 0 && (
 				<div className='text-center py-20 text-muted-foreground italic border-2 border-dashed border-border rounded-xl'>
 					No maps found in database. Run the migration tool first.
 				</div>

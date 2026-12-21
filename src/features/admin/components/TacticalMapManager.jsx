@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { MapContainer, ImageOverlay, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -25,19 +25,19 @@ import { clsx } from 'clsx';
 // ------------------------------------------------------------------
 // 1. STATE SYNCER
 // ------------------------------------------------------------------
-const StateSyncer = ({ onChange }) => {
+// Sync only real content edits. Debouncing here used to lose the last edit
+// when the user immediately switched tabs or saved the parent form.
+const StateSyncer = ({ onChange, original }) => {
 	const { state } = useAtlasEditor();
+	const previous = useRef(state);
 	useEffect(() => {
-		const timer = setTimeout(() => {
-			const serialized = serializeMapData(state);
-			onChange(JSON.stringify(serialized));
-		}, 500);
-		return () => clearTimeout(timer);
-	}, [state, onChange]);
+		if (['markers', 'paths', 'areas', 'overlays', 'fog'].every((key) => previous.current[key] === state[key])) return;
+		previous.current = state;
+		onChange(JSON.stringify(serializeMapData(state, original)));
+	}, [state, onChange, original]);
 	return null;
 };
 
-// ------------------------------------------------------------------
 // 2. FULLSCREEN HANDLER
 // Forces Leaflet to re-calculate its size when the container grows
 // ------------------------------------------------------------------
@@ -177,8 +177,8 @@ export default function TacticalMapManager({ imageUrl, value, onChange }) {
 			<AtlasEditorProvider
 				onSave={() => {}}
 				initialData={{
-					...initialData,
-					metadata: {
+					data: initialData,
+					config: {
 						mapId: 'tactical_temp',
 						sizes: {
 							imageHeight: Math.abs(dimensions[0][0]),
@@ -187,7 +187,7 @@ export default function TacticalMapManager({ imageUrl, value, onChange }) {
 						},
 					},
 				}}>
-				<StateSyncer onChange={onChange} />
+				<StateSyncer original={initialData} onChange={onChange} />
 				<TacticalEditorCanvas imageUrl={imageUrl} dimensions={dimensions} />
 			</AtlasEditorProvider>
 		</div>

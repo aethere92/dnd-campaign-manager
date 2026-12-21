@@ -32,6 +32,21 @@ export const fetchMapByKey = async (campaignId, mapKey) => {
 	};
 };
 
+// Keep the raw document and revision in the editor. A missing row must never
+// turn into a blank editable map with a valid id.
+export async function fetchEditableMap(campaignId, id) {
+	const { data, error } = await supabase
+		.from('maps')
+		.select('id,key,config,data,updated_at')
+		.eq('campaign_id', campaignId)
+		.eq('id', id)
+		.single();
+	if (error) throw error;
+	if (!data.data || typeof data.data !== 'object' || Array.isArray(data.data))
+		throw new Error('Cannot open this map safely. Its content is missing or malformed.');
+	return data;
+}
+
 export const upsertMap = async (campaignId, mapKey, title, config, contentData) => {
 	const payload = {
 		campaign_id: campaignId,
@@ -59,22 +74,18 @@ export const fetchCampaignMaps = async (campaignId) => {
 	return data;
 };
 
-/**
- * Updates only the content data (markers, paths, etc) of a map.
- */
-export const updateMapData = async (mapId, contentData, configData = null) => {
-	const payload = {
-		data: contentData,
-		updated_at: new Date(),
-	};
-
-	// If config (metadata) is provided, update that column too
-	if (configData) {
-		payload.config = configData;
-	}
-
-	const { error } = await supabase.from('maps').update(payload).eq('id', mapId);
-
+// A second editor must reload if another atlas save has moved the revision.
+export async function updateMapData(mapId, content, config, revision) {
+	const request = supabase
+		.from('maps')
+		.update({ data: content, config, updated_at: new Date().toISOString() })
+		.eq('id', mapId);
+	const guarded = revision == null ? request.is('updated_at', null) : request.eq('updated_at', revision);
+	const { data, error } = await guarded.select('updated_at').maybeSingle();
 	if (error) throw error;
-	return true;
-};
+	if (!data)
+		throw new Error(
+			'Map changed or write access was lost. Keep your edits open and check the latest map in another tab.'
+		);
+	return data.updated_at;
+}

@@ -83,3 +83,18 @@ test('inactive tooltip and dashboard caches expire after a save, storage stays f
 		assert.equal(client.getQueryState([key, 'id']).isInvalidated, key !== 'storage-listing');
 	client.clear();
 });
+
+import { normalizeMapData, serializeMapData } from '../src/features/atlas/utils/atlasMapper.js';
+test('atlas round trip preserves layer names, area groups, precision and custom fields', () => {
+	const original = {
+		extra: 1,
+		annotations: { sites: { name: 'Holy sites', items: [] } },
+		areas: { towns: { name: 'Towns', items: [{ id: 'a', points: [[1.123456, 2]] }] } },
+	};
+	const saved = serializeMapData(normalizeMapData(original), original);
+	assert.equal(saved.extra, 1);
+	assert.deepEqual(saved.annotations, original.annotations);
+	assert.equal(saved.areas.towns.items[0].points[0].coordinates[0], 1.123456);
+	assert.equal(saved.areas.towns.items[0].id, 'a');
+	assert.ok(!('_group' in saved.areas.towns.items[0]));
+});

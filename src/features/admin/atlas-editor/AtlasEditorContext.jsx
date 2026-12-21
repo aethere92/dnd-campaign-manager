@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
 import { useAtlasReducer } from './hooks/useAtlasReducer';
 import { useAtlasActions } from './hooks/useAtlasActions';
 import { normalizeMapData, serializeMapData } from '@/features/atlas/utils/atlasMapper';
@@ -7,11 +7,12 @@ import { updateMapData } from '@/features/atlas/api/mapService';
 const AtlasEditorContext = createContext(null);
 
 export const AtlasEditorProvider = ({ initialData, onSave, children }) => {
+	const revision = useRef(initialData.updated_at);
 	const normalizedInitialState = useMemo(() => {
 		return {
-			...normalizeMapData(initialData),
+			...normalizeMapData(initialData.data),
 			mapId: initialData.id,
-			mapConfig: initialData.metadata || {},
+			mapConfig: initialData.config || {},
 		};
 	}, [initialData]);
 
@@ -24,18 +25,14 @@ export const AtlasEditorProvider = ({ initialData, onSave, children }) => {
 	const saveMap = useCallback(async () => {
 		dispatch({ type: 'SET_SAVING', payload: true });
 		try {
-			const payload = serializeMapData(state);
+			const payload = serializeMapData(state, initialData.data);
 
-			// CRITICAL: We also send the updated mapConfig (metadata)
-			const configPayload = {
-				...state.mapConfig,
-				initialView: state.mapConfig.initialView,
-			};
+			const configPayload = state.mapConfig;
 
 			if (onSave) {
 				await onSave(payload, configPayload);
 			} else {
-				await updateMapData(state.mapId, payload, configPayload);
+				revision.current = await updateMapData(state.mapId, payload, configPayload, revision.current);
 				alert('Map saved successfully.');
 			}
 		} catch (e) {
@@ -44,7 +41,7 @@ export const AtlasEditorProvider = ({ initialData, onSave, children }) => {
 		} finally {
 			dispatch({ type: 'SET_SAVING', payload: false });
 		}
-	}, [state, onSave, dispatch]);
+	}, [state, onSave, dispatch, initialData.data]);
 
 	const value = useMemo(() => ({ state, dispatch, actions, saveMap }), [state, dispatch, actions, saveMap]);
 

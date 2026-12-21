@@ -63,13 +63,15 @@ export const normalizeMapData = (dbData) => {
 	// 4. AREAS
 	const areas = [];
 	const rawAreas = data.areas || {};
-	const areaList = Array.isArray(rawAreas) ? rawAreas : Object.values(rawAreas).flatMap((cat) => cat.items || []);
+	const areaList = Array.isArray(rawAreas)
+		? rawAreas
+		: Object.entries(rawAreas).flatMap(([group, cat]) => (cat.items || []).map((area) => ({ ...area, _group: group })));
 	areaList.forEach((a) => {
 		areas.push({
 			...a,
 			_id: a._id || a.id || generateId(),
 			visibleOnLoad: a.visibleOnLoad ?? false, // Default Hidden
-			points: Array.isArray(a.points) ? a.points : [],
+			points: (a.points ?? []).map((pt) => (Array.isArray(pt) ? { coordinates: pt } : pt)),
 		});
 	});
 
@@ -100,12 +102,25 @@ export const normalizeMapData = (dbData) => {
 	return { markers, paths, areas, overlays, mapConfig, fog };
 };
 
-export const serializeMapData = (state) => {
+function emptyGroups(original) {
+	const groups = Object.create(null);
+	for (const [key, group] of Object.entries(original ?? {})) groups[key] = { ...group, items: [] };
+	return groups;
+}
+
+function pointForStorage(point) {
+	const coordinates = point.coordinates?.map(Number);
+	if (coordinates?.length !== 2 || !coordinates.every(Number.isFinite))
+		throw new Error('Invalid map point. Check path and area coordinates.');
+	return { ...point, coordinates };
+}
+
+export const serializeMapData = (state, original = {}) => {
 	// 1. ANNOTATIONS
-	const annotations = {};
+	const annotations = emptyGroups(original.annotations);
 	state.markers.forEach((m) => {
 		const cat = m.category || 'default';
-		if (!annotations[cat]) annotations[cat] = { name: cat, items: [] };
+		annotations[cat] ??= { name: cat, items: [] };
 
 		const { _id, id, position, category, ...cleanItem } = m;
 		annotations[cat].items.push({
@@ -127,27 +142,19 @@ export const serializeMapData = (state) => {
 		...p,
 		id: _id || id,
 		visibleOnLoad: !!p.visibleOnLoad,
-		points: p.points.map((pt) => ({
-			...pt,
-			coordinates: [Number(pt.coordinates[0].toFixed(4)), Number(pt.coordinates[1].toFixed(4))],
-		})),
+		points: p.points.map(pointForStorage),
 	}));
 
-	// 3. AREAS
-	const areas = {
-		regions: {
-			name: 'Regions',
-			items: state.areas.map(({ _id, id, ...a }) => ({
-				...a,
-				id: _id || id,
-				visibleOnLoad: !!a.visibleOnLoad,
-				points: a.points.map((pt) => ({
-					...pt,
-					coordinates: [Number(pt.coordinates[0].toFixed(4)), Number(pt.coordinates[1].toFixed(4))],
-				})),
-			})),
-		},
-	};
+	const areas = emptyGroups(Array.isArray(original.areas) ? {} : original.areas);
+	for (const { _group = 'regions', _id, id, ...area } of state.areas) {
+		if (!Object.hasOwn(areas, _group)) areas[_group] = { name: 'Regions', items: [] };
+		areas[_group].items.push({
+			...area,
+			id: _id || id,
+			visibleOnLoad: !!area.visibleOnLoad,
+			points: area.points.map(pointForStorage),
+		});
+	}
 
 	// 4. OVERLAYS
 	const overlays = state.overlays.map(({ _id, id, ...o }) => ({
@@ -159,5 +166,5 @@ export const serializeMapData = (state) => {
 	// 5. FOG
 	const fog = state.fog;
 
-	return { annotations, paths, areas, overlays, fog };
+	return { ...original, annotations: { ...annotations }, paths, areas: { ...areas }, overlays, fog };
 };
