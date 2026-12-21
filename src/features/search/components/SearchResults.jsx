@@ -18,6 +18,16 @@ export const SearchResults = ({ vm }) => {
 		openEntity,
 	} = vm;
 
+	if (vm.searchFailed)
+		return (
+			<div role='alert' className='p-5'>
+				Search failed.{' '}
+				<button className='underline' onClick={() => vm.retry()}>
+					Try again
+				</button>
+			</div>
+		);
+
 	// Recognised question → structured answer instead of a result list.
 	if (query.trim() !== '' && isQuestion) {
 		if (isLoading && !answer) {

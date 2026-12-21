@@ -1,3 +1,5 @@
+import { legacyMaps } from '../legacy-maps/registry';
+import { useRefreshEntities } from '../hooks/useRefreshEntities';
 import { useState } from 'react';
 import { useCampaign } from '@/features/campaign/CampaignContext';
 import { upsertMap } from '@/features/atlas/api/mapService';
@@ -6,7 +8,13 @@ import { UploadCloud, CheckCircle, AlertTriangle, RefreshCw, Database } from 'lu
 import { ADMIN_SECTION_CLASS, ADMIN_HEADER_CLASS } from '@/features/admin/components/AdminFormStyles';
 
 export default function MapMigrationTool() {
-	const { campaignId, campaignData } = useCampaign();
+	const { campaignId, campaignRow } = useCampaign();
+	const campaignData = legacyMaps[campaignRow?.attributes?.map_data];
+	return <LegacyImport key={campaignId} campaignId={campaignId} campaignData={campaignData} />;
+}
+
+function LegacyImport({ campaignId, campaignData }) {
+	const refresh = useRefreshEntities();
 	const [status, setStatus] = useState({});
 	const [isProcessing, setIsProcessing] = useState(false);
 
@@ -54,6 +62,7 @@ export default function MapMigrationTool() {
 			}
 		}
 
+		await refresh();
 		setStatus(newStatus);
 		setIsProcessing(false);
 	};

@@ -1,9 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getCampaignById } from '@/features/campaign/api/campaignService';
-import { CAMPAIGN_REGISTRY } from '@/features/atlas/utils/mapNavigation';
-
 /**
- * Loads one campaign by `campaigns.id` and resolves its bundled map config.
+ * Loads one campaign by `campaigns.id`.
  *
  * TanStack Query rather than a hand-rolled effect because route resolution depends
  * on this hook: the guard needs to tell "still loading" apart from "no such
@@ -21,17 +19,8 @@ export function useCampaignData(campaignId) {
 		enabled: campaignId != null,
 	});
 
-	// The map config ships in the bundle, keyed by a string stored on the row.
-	const mapDataKey = data?.attributes?.map_data;
-	const campaignData = mapDataKey ? (CAMPAIGN_REGISTRY[mapDataKey] ?? null) : null;
-
-	if (mapDataKey && !campaignData) {
-		console.warn(`[useCampaignData] Registry key not found: ${mapDataKey}`);
-	}
-
 	return {
 		campaignRow: data ?? null,
-		campaignData,
 		// Only loading while a request is genuinely in flight. With no id the query
 		// is disabled, and isPending would otherwise stay true forever.
 		isLoading: campaignId != null && isPending,

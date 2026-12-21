@@ -9,7 +9,7 @@ export const CampaignProvider = ({ children }) => {
 	const { campaignId, setCampaignId } = useCampaignPersistence();
 
 	// 2. Fetch Data based on ID
-	const { campaignRow, campaignData, isLoading, isError, notFound } = useCampaignData(campaignId);
+	const { campaignRow, isLoading, isError, notFound } = useCampaignData(campaignId);
 
 	// 3. Combine into a single context value
 	const value = useMemo(
@@ -17,7 +17,6 @@ export const CampaignProvider = ({ children }) => {
 			campaignId,
 			setCampaignId,
 			campaignRow, // The DB metadata
-			campaignData, // The Resolved JS Map Config
 			isLoading,
 			// The route guard needs these to tell apart: request in flight (isLoading),
 			// request failed (isError), and request succeeded but matched nothing
@@ -26,7 +25,7 @@ export const CampaignProvider = ({ children }) => {
 			isError,
 			notFound,
 		}),
-		[campaignId, setCampaignId, campaignRow, campaignData, isLoading, isError, notFound]
+		[campaignId, setCampaignId, campaignRow, isLoading, isError, notFound]
 	);
 
 	return <CampaignContext.Provider value={value}>{children}</CampaignContext.Provider>;

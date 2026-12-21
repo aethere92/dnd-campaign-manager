@@ -1,3 +1,4 @@
+import { useCampaign } from '@/features/campaign/CampaignContext';
 import { sessionLabel, sessionName } from '@/domain/entity/utils/sessionTitle';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -29,19 +30,19 @@ import './dashboard.css';
 
 const image = (entity, kind = 'background') => resolveImageUrl(entity?.attributes, kind, entity?.id);
 export default function DashboardPage() {
-	const { campaignId } = useCampaignRoutes();
+	const { campaignId, campaignRow } = useCampaign();
 	const { data, isError, refetch } = useQuery({
 		queryKey: ['dashboard_redesign', campaignId],
 		queryFn: () => getDashboardData(campaignId),
 		staleTime: 300000,
 	});
-	if (isError || (data && !data.campaign)) return <button onClick={() => refetch()}>Retry loading the campaign</button>;
-	if (!data) return <LoadingSpinner text='Opening chronicle...' />;
+	if (isError) return <button onClick={() => refetch()}>Retry loading the campaign</button>;
+	if (!data || !campaignRow) return <LoadingSpinner text='Opening chronicle...' />;
 	return (
 		<div className='dp' key={campaignId}>
 			<Party party={data.activeParty} recent={data.recentEntities} place={data.currentRegion} />
 			<div className='dp-body custom-scrollbar'>
-				<Chronicle data={data} />
+				<Chronicle data={data} campaign={campaignRow} />
 				<Quests quests={data.activeThreads} />
 				<div className='dp-mobile-discoveries'>
 					<Discoveries recent={data.recentEntities} place={data.currentRegion} />
@@ -152,19 +153,19 @@ function Portrait({ c }) {
 	return src ? <img src={src} alt='' /> : <i>{c.name[0]}</i>;
 }
 
-function Chronicle({ data }) {
+function Chronicle({ data, campaign }) {
 	const r = useCampaignRoutes();
 	const [index, select] = useState(0);
 	const s = data.progression[index] ?? data.progression[0];
-	const art = image(s) || image(data.campaign);
-	const narrative = s?.narrative || data.campaign.description || '';
+	const art = resolveImageUrl({ background_image: s?.image }, 'background', s?.id) || image(campaign);
+	const narrative = s?.narrative || campaign.description || '';
 	const lines = narrative
 		.split(/\r?\n/)
 		.map((x) => x.trim())
 		.filter(Boolean);
 	const heading = lines[0]?.match(/^#+\s+(.+)/)?.[1];
 	const excerpt = lines.find((x) => !x.startsWith('#') && x.length > 40) || lines.find((x) => !x.startsWith('#'));
-	const title = s?.title || data.campaign.name;
+	const title = s?.title || campaign.name;
 	return (
 		<>
 			<div
@@ -175,7 +176,7 @@ function Chronicle({ data }) {
 				<div>
 					<span className='dp-label'>
 						<BookOpen size={15} />
-						{s?.arc_title || data.campaign.name}
+						{s?.arc_title || campaign.name}
 					</span>
 					<h1>{sessionName(title)}</h1>
 					{s && (

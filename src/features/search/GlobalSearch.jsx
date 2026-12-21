@@ -10,7 +10,8 @@ export default function GlobalSearch() {
 	useEffect(() => {
 		if (vm.isOpen && inputRef.current) {
 			// Small timeout to ensure DOM is ready on mobile transitions
-			setTimeout(() => inputRef.current?.focus(), 50);
+			const timer = setTimeout(() => inputRef.current?.focus(), 50);
+			return () => clearTimeout(timer);
 		}
 	}, [vm.isOpen]);
 

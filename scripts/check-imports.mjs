@@ -25,11 +25,6 @@ const SRC = path.join(PROJECT_ROOT, 'src');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'outputs', 'dev_helpers']);
 const EXTS = ['.js', '.jsx', '.json', '.ts', '.tsx'];
 
-// Node codegen scripts, not app code: they emit import statements as string
-// output and build paths from template literals, so static resolution is
-// meaningless. (Phase 1 relocates these out of src/ entirely.)
-const SKIP_FILES = new Set(['src/features/atlas/data/modularize.js', 'src/features/atlas/data/refactor.js']);
-
 const errors = [];
 const warnings = [];
 
@@ -339,7 +334,7 @@ function getExports(file, seen = new Set()) {
 
 // ------------------------------------------------------------------------ main
 
-const files = walk(SRC).filter((f) => !SKIP_FILES.has(path.relative(PROJECT_ROOT, f).replace(/\\/g, '/')));
+const files = walk(SRC);
 let importCount = 0;
 
 for (const file of files) {
