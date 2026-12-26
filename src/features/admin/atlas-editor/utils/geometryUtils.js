@@ -10,40 +10,21 @@ export const getMidpoint = (p1, p2) => {
 	return [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2];
 };
 
-/**
- * Calculates new bounds for an overlay when a handle is dragged
- * @param {string} handle - 'tl', 'tr', 'bl', 'br'
- * @param {number} newLat
- * @param {number} newLng
- * @param {Array} oldBounds - [[lat1, lng1], [lat2, lng2]]
- */
-export const calculateNewOverlayBounds = (handle, newLat, newLng, oldBounds) => {
-	const [p1, p2] = oldBounds; // p1 is usually TL (or SW), p2 is BR (or NE)
-
-	// Create copy
-	let next = [[...p1], [...p2]];
-
-	switch (handle) {
-		case 'tl':
-			next[0] = [newLat, newLng];
-			break;
-		case 'br':
-			next[1] = [newLat, newLng];
-			break;
-		case 'tr':
-			// Top Right: affects Lat of P1 (Top) and Lng of P2 (Right)
-			next[0][0] = newLat;
-			next[1][1] = newLng;
-			break;
-		case 'bl':
-			// Bottom Left: affects Lat of P2 (Bottom) and Lng of P1 (Left)
-			// Note: Leaflet bounds might be [SouthWest, NorthEast] or [TopLeft, BottomRight]
-			// Depending on CRS.Simple, usually index 0 is TopLeft.
-			// Assuming index 0 is Top-Left for simple maps:
-			next[1][0] = newLat; // Bottom
-			next[0][1] = newLng; // Left
-			break;
-	}
-
-	return next;
-};
+// CRS.Simple uses latitude up and longitude right. Positive angles rotate clockwise.
+export function rotatePoint([lat, lng], [y, x], degrees) {
+	const a = (degrees * Math.PI) / 180;
+	return [y + (lat - y) * Math.cos(a) - (lng - x) * Math.sin(a), x + (lng - x) * Math.cos(a) + (lat - y) * Math.sin(a)];
+}
+export function overlayCorners({ bounds: [a, b], rotation = 0 }) {
+	const center = getMidpoint(a, b);
+	return [a, [a[0], b[1]], b, [b[0], a[1]]].map((p) => rotatePoint(p, center, rotation));
+}
+export function resizeBounds(fixed, dragged, rotation = 0) {
+	const center = getMidpoint(fixed, dragged);
+	const bounds = [fixed, dragged].map((p) => rotatePoint(p, center, -rotation));
+	return bounds.some((p, i) => Math.abs(bounds[0][i] - bounds[1][i]) < 1e-8) ? null : bounds;
+}
+export function scaleBounds(bounds, factor) {
+	const center = getMidpoint(...bounds);
+	return bounds.map((p) => p.map((v, i) => center[i] + (v - center[i]) * factor));
+}

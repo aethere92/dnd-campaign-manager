@@ -1,10 +1,51 @@
-import { useCallback, useEffect } from 'react';
+import { getMidpoint, overlayCorners } from '../utils/geometryUtils';
+import { useRef, useCallback, useEffect } from 'react';
 import { useMapEvents, useMap } from 'react-leaflet';
 import { useAtlasEditor } from '../AtlasEditorContext';
-export default function EditorMapEvents() {
+export default function EditorMapEvents({ focus }) {
 	const { state, actions } = useAtlasEditor();
 	const { mode, selection, activeTool } = state;
 	const map = useMap();
+	const lastFocus = useRef(null);
+	const previous = useRef(null);
+	useEffect(() => {
+		if (!selection) {
+			previous.current = null;
+			return;
+		}
+		if (previous.current === selection.id) return;
+		previous.current = selection.id;
+		if (focus?.id === selection.id && lastFocus.current !== focus) return;
+		const item = state[selection.type + 's']?.find((i) => i._id === selection.id);
+		if (!item) return;
+		const point = item.bounds ? getMidpoint(...item.bounds) : (item.points?.[0]?.coordinates ?? [item.lat, item.lng]);
+		if (!point.every((v) => Number.isFinite(Number(v)))) return;
+		map.invalidateSize({ pan: false });
+		map.panInside(point, { padding: [48, 55], animate: false });
+	}, [selection, state, focus, map]);
+	useEffect(() => {
+		if (!focus || lastFocus.current === focus) return;
+
+		const item = state[focus.type + 's']?.find((i) => i._id === focus.id);
+		if (!item) return;
+		const frame = requestAnimationFrame(() => {
+			lastFocus.current = focus;
+			map.invalidateSize();
+			if (focus.type === 'marker') map.panTo([item.lat, item.lng], { animate: false });
+			else {
+				const points = item.bounds ? overlayCorners(item) : item.points?.map((p) => p.coordinates);
+				if (points?.length)
+					map.fitBounds(points, {
+						padding: [50, 64],
+						maxZoom: focus.zoom ? map.getMaxZoom() : map.getZoom(),
+						animate: false,
+					});
+			}
+		});
+		return () => {
+			cancelAnimationFrame(frame);
+		};
+	}, [focus, map, state]);
 
 	// HELPER: Measure the DOM to find the truth.
 	// useCallback so the effect below can depend on it. `actions` is memoised by
@@ -40,6 +81,11 @@ export default function EditorMapEvents() {
 		click(e) {
 			actions.closeContextMenu();
 			const pos = [e.latlng.lat, e.latlng.lng];
+			if (activeTool === 'linked') {
+				actions.placeLink({ lat: pos[0], lng: pos[1] });
+				return;
+			}
+			if (activeTool === 'bulk' || state.border) return;
 
 			// 1. Handle Settings Selection (Safe check)
 			if (selection && selection.type === 'settings') {
@@ -107,10 +153,11 @@ export default function EditorMapEvents() {
 						points: [{ coordinates: pos, text: '' }],
 					});
 				} else if (activeTool === 'overlays') {
-					const size = 50;
+					const size = (Math.min(map.getSize().x, map.getSize().y) * 0.22) / map.options.crs.scale(map.getZoom());
 					actions.addOverlay({
 						_id: crypto.randomUUID(),
 						name: 'New Overlay',
+						fitOnLoad: true,
 						image: '',
 						bounds: [
 							[pos[0] + size, pos[1] - size],

@@ -1,3 +1,4 @@
+import { PinTools } from '../forms/PinTools';
 import { useAtlasEditor } from '../AtlasEditorContext';
 import MarkerForm from '@/features/admin/atlas-editor/forms/MarkerForm';
 import PathForm from '@/features/admin/atlas-editor/forms/PathForm';
@@ -12,7 +13,7 @@ import Button from '@/shared/components/ui/Button';
 
 // Wrapper
 const SidebarWrapper = ({ children, title, onClose, actions }) => (
-	<div className='absolute top-4 right-4 bottom-4 w-80 bg-card border border-border shadow-2xl rounded-lg flex flex-col z-[1001] pointer-events-auto animate-in slide-in-from-right-4 duration-200'>
+	<div className='atlas-panel'>
 		<div className='flex justify-between items-center p-4 border-b border-border bg-muted/40 shrink-0'>
 			<span className='font-bold text-sm uppercase flex items-center gap-2'>{title}</span>
 			<div className='flex gap-1 items-center'>
@@ -29,15 +30,22 @@ const SidebarWrapper = ({ children, title, onClose, actions }) => (
 	</div>
 );
 
-export default function EditorSidebar() {
+export default function EditorSidebar({ onLocate }) {
 	const { state, actions } = useAtlasEditor();
 	const { selection, markers, paths, areas, overlays, activeTool, fog } = state;
 
-	// --- 1. TOOL-BASED FORMS (Sticky) ---
+	if (activeTool === 'linked' || activeTool === 'bulk')
+		return (
+			<SidebarWrapper
+				title={activeTool === 'linked' ? 'Place linked entries' : 'Bulk pin style'}
+				onClose={() => actions.setTool('select')}>
+				<PinTools key={activeTool} />
+			</SidebarWrapper>
+		);
 	// If Fog Tool is active, ALWAYS show Fog Form, regardless of selection state.
 	if (activeTool === 'fog') {
 		return (
-			<div className='absolute top-4 right-4 bottom-4 w-80 bg-card border border-border shadow-2xl rounded-lg flex flex-col z-[1001] animate-in slide-in-from-right-4'>
+			<div className='atlas-panel'>
 				<FogForm config={fog} actions={actions} onClose={() => actions.setTool('select')} />
 			</div>
 		);
@@ -46,7 +54,7 @@ export default function EditorSidebar() {
 	// --- 2. SELECTION-BASED FORMS ---
 	if (!selection) return null;
 
-	const handleClose = () => actions.deselect();
+	const handleClose = () => actions.setTool('select');
 
 	const handleDelete = () => {
 		if (!confirm('Delete this item?')) return;
@@ -73,7 +81,7 @@ export default function EditorSidebar() {
 	// Map Properties
 	if (selection.type === 'settings') {
 		return (
-			<div className='absolute top-4 right-4 bottom-4 w-80 bg-card border border-border shadow-2xl rounded-lg flex flex-col z-[1001] animate-in slide-in-from-right-4'>
+			<div className='atlas-panel'>
 				<MapPropertiesForm onClose={handleClose} />
 			</div>
 		);
@@ -82,7 +90,7 @@ export default function EditorSidebar() {
 	// Fog Shape (Selected via map click in Select Mode)
 	if (selection.type === 'fog') {
 		return (
-			<div className='absolute top-4 right-4 bottom-4 w-80 bg-card border border-border shadow-2xl rounded-lg flex flex-col z-[1001] animate-in slide-in-from-right-4'>
+			<div className='atlas-panel'>
 				<FogForm config={fog} actions={actions} onClose={handleClose} />
 			</div>
 		);
@@ -91,7 +99,7 @@ export default function EditorSidebar() {
 	// Path Node Editor
 	if (selection.type === 'path' && selection.index !== undefined) {
 		const pathData = paths.find((p) => p._id === selection.id);
-		if (!pathData) return null;
+		if (!pathData?.points[selection.index]) return null;
 
 		const point = pathData.points[selection.index];
 		const totalPoints = pathData.points.length;
@@ -175,8 +183,15 @@ export default function EditorSidebar() {
 	} else if (selection.type === 'overlay') {
 		data = overlays.find((o) => o._id === selection.id);
 		return (
-			<div className='absolute top-4 right-4 bottom-4 w-80 bg-card border border-border shadow-2xl rounded-lg flex flex-col z-[1001] animate-in slide-in-from-right-4'>
-				<OverlayForm data={data} actions={actions} onClose={handleClose} />
+			<div className='atlas-panel'>
+				<OverlayForm
+					onLocate={onLocate}
+					key={selection.id}
+					onDelete={handleDelete}
+					data={data}
+					actions={actions}
+					onClose={handleClose}
+				/>
 			</div>
 		);
 	}
@@ -184,8 +199,8 @@ export default function EditorSidebar() {
 	if (!data || !FormComponent) return null;
 
 	return (
-		<div className='absolute top-4 right-4 bottom-4 w-80 bg-card border border-border shadow-2xl rounded-lg flex flex-col z-[1001] animate-in slide-in-from-right-4'>
-			<FormComponent data={data} onChange={updateFn} onDelete={handleDelete} onClose={handleClose} />
+		<div className='atlas-panel'>
+			<FormComponent key={selection.id} data={data} onChange={updateFn} onDelete={handleDelete} onClose={handleClose} />
 		</div>
 	);
 }

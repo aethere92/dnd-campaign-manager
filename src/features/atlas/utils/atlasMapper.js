@@ -80,11 +80,15 @@ export const normalizeMapData = (dbData, { embedded = false } = {}) => {
 	// 5. OVERLAYS
 	const overlays = (data.overlays || []).map((o) => ({
 		...o,
+		// Older editor saves could contain the picker event instead of its path.
+		image: typeof o.image === 'string' ? o.image : (o.image?.target?.value ?? ''),
 		_id: o._id || o.id || generateId(),
 		visibleOnLoad: o.visibleOnLoad ?? embedded,
 		bounds:
-			Array.isArray(o.bounds) && o.bounds.length === 2
-				? o.bounds
+			Array.isArray(o.bounds) &&
+			o.bounds.length === 2 &&
+			o.bounds.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(Number(v))))
+				? o.bounds.map((p) => p.map(Number))
 				: [
 						[0, 0],
 						[0, 0],

@@ -1,0 +1,732 @@
+{
+  "campaign_id": "5e84dfe1-1530-4da6-9aba-006bcda715f4",
+  "key": "wrathwalker-illustrated",
+  "title": "Wrathwalker - Illustrated North",
+  "config": {
+    "continuousZoom": true,
+    "returnMap": {
+      "key": "faerun_map",
+      "label": "Faerûn"
+    },
+    "label": "Wrathwalker - Illustrated North",
+    "fileExtension": "webp",
+    "sizes": {
+      "imageWidth": 6144,
+      "imageHeight": 4096,
+      "maxZoom": 5
+    }
+  },
+  "data": {
+    "annotations": {
+      "locations": {
+        "name": "Locations",
+        "items": [
+          {
+            "label": "Talivale",
+            "entityId": "57e66b03-0df7-4d81-8570-911a1ad23f86",
+            "lat": -12.25,
+            "lng": 19.625,
+            "icon": "house",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 1,
+            "color": "#13664e",
+            "labelDisplay": "always",
+            "visibleOnLoad": true,
+            "cartography": "place",
+            "mapLink": "",
+            "id": "talivale"
+          },
+          {
+            "label": "Barak Dor",
+            "entityId": "bf678595-9927-4b68-b1ec-bf039a135eeb",
+            "lat": -30.0313,
+            "lng": 37.75,
+            "icon": "castle",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 0.8,
+            "color": "#13664e",
+            "labelDisplay": "always",
+            "visibleOnLoad": true,
+            "cartography": "gate",
+            "mapLink": "",
+            "id": "barak-dor"
+          },
+          {
+            "label": "Waste exit",
+            "entityId": "b61b1ce6-c83f-4da7-b600-954d32908fc8",
+            "lat": -46.75,
+            "lng": 42,
+            "icon": "mountain",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 0.77,
+            "color": "#79481a",
+            "labelDisplay": "hover",
+            "visibleOnLoad": true,
+            "cartography": "waypoint",
+            "mapLink": "",
+            "id": "waste-exit"
+          },
+          {
+            "label": "Camp Zedak",
+            "entityId": "897d308d-031c-4d0e-8e19-0fbcc2759396",
+            "lat": -71.1638,
+            "lng": 134.1675,
+            "icon": "tent",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 1,
+            "color": "#13664e",
+            "labelDisplay": "always",
+            "visibleOnLoad": true,
+            "cartography": "camp",
+            "mapLink": "",
+            "id": "camp-zedak"
+          },
+          {
+            "label": "Frozen River",
+            "entityId": "37de96fa-240e-455a-814c-7006f7063749",
+            "lat": -36.625,
+            "lng": 142.75,
+            "icon": "waves",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 0.77,
+            "color": "#79481a",
+            "labelDisplay": "hover",
+            "visibleOnLoad": true,
+            "cartography": "waypoint",
+            "mapLink": "",
+            "id": "frozen-river"
+          },
+          {
+            "label": "Riverside Caves",
+            "entityId": "ceb3afae-e05f-47d5-a123-83cc2f5e93f4",
+            "lat": -37.375,
+            "lng": 159,
+            "icon": "mountain",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 1,
+            "color": "#13664e",
+            "labelDisplay": "always",
+            "visibleOnLoad": true,
+            "cartography": "place",
+            "mapLink": "",
+            "id": "riverside-caves"
+          },
+          {
+            "label": "The Temple",
+            "entityId": "4ba0e470-42bb-4ce0-996b-1a1838ccf69d",
+            "lat": -14.75,
+            "lng": 166.25,
+            "icon": "landmark",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 1,
+            "color": "#13664e",
+            "labelDisplay": "always",
+            "visibleOnLoad": true,
+            "cartography": "place",
+            "mapLink": "",
+            "id": "the-temple"
+          }
+        ]
+      },
+      "pois": {
+        "name": "Waypoints",
+        "items": [
+          {
+            "label": "Road fork",
+            "entityId": null,
+            "description": "The paved road went north. The party took the dirt track south.",
+            "lat": -57.75,
+            "lng": 46.75,
+            "icon": "signpost",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 0.77,
+            "color": "#79481a",
+            "labelDisplay": "hover",
+            "visibleOnLoad": true,
+            "cartography": "waypoint",
+            "mapLink": "",
+            "id": "road-fork"
+          },
+          {
+            "label": "Wrecked caravan",
+            "entityId": null,
+            "description": "The party sheltered here during the killing fog.",
+            "lat": -69.875,
+            "lng": 50.875,
+            "icon": "skull",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 0.77,
+            "color": "#79481a",
+            "labelDisplay": "hover",
+            "visibleOnLoad": true,
+            "cartography": "waypoint",
+            "mapLink": "",
+            "id": "wrecked-caravan"
+          },
+          {
+            "label": "Jetty",
+            "entityId": null,
+            "description": "A longship waited at the makeshift jetty. Its exact position and course are unknown.",
+            "lat": -82.25,
+            "lng": 52.375,
+            "icon": "anchor",
+            "shape": "pin",
+            "variant": "large",
+            "scale": 0.77,
+            "color": "#79481a",
+            "labelDisplay": "hover",
+            "visibleOnLoad": true,
+            "cartography": "waypoint",
+            "mapLink": "",
+            "id": "jetty"
+          }
+        ]
+      },
+      "regions": {
+        "name": "Geography",
+        "items": [
+          {
+            "label": "Sea of Ice",
+            "lat": -54.625,
+            "lng": 87,
+            "textRotation": -73,
+            "color": "#e4f5ff",
+            "scale": 1.45,
+            "variant": "text",
+            "entityId": "1e6106c6-30c5-4b4a-bbb3-29d7ce097965",
+            "visibleOnLoad": true,
+            "labelBgOpacity": 0,
+            "cartography": "water",
+            "mapLink": "",
+            "id": "sea-of-ice"
+          },
+          {
+            "label": "Spine of the World",
+            "lat": -30.625,
+            "lng": 17.375,
+            "textRotation": 11,
+            "color": "#482b15",
+            "scale": 1,
+            "variant": "text",
+            "entityId": "49cf93ab-a63c-42f4-9e28-0471879f97b9",
+            "visibleOnLoad": true,
+            "labelBgOpacity": 0,
+            "cartography": "ridge",
+            "mapLink": "",
+            "id": "spine-of-the-world"
+          },
+          {
+            "label": "The Waste",
+            "lat": -62.125,
+            "lng": 19.25,
+            "textRotation": -10,
+            "color": "#573822",
+            "scale": 1.32,
+            "variant": "text",
+            "entityId": "b61b1ce6-c83f-4da7-b600-954d32908fc8",
+            "visibleOnLoad": true,
+            "labelBgOpacity": 0,
+            "cartography": "country",
+            "mapLink": "",
+            "id": "the-waste"
+          },
+          {
+            "label": "The Deep Roads",
+            "lat": -40.125,
+            "lng": 22.875,
+            "textRotation": 0,
+            "color": "#422a50",
+            "scale": 1.1,
+            "variant": "text",
+            "entityId": "466764c6-bff3-48cc-9840-8cdf9f07d76e",
+            "visibleOnLoad": true,
+            "labelBgOpacity": 0,
+            "cartography": "pass",
+            "mapLink": "",
+            "id": "the-deep-roads"
+          },
+          {
+            "label": "Frozen Forest",
+            "lat": -15.625,
+            "lng": 133.75,
+            "textRotation": -26,
+            "color": "#eaffed",
+            "scale": 1.08,
+            "variant": "text",
+            "entityId": null,
+            "visibleOnLoad": true,
+            "labelBgOpacity": 0,
+            "cartography": "country",
+            "mapLink": "",
+            "id": "frozen-forest"
+          }
+        ]
+      },
+      "features": {
+        "name": "Map illustrations",
+        "items": [
+          {
+            "label": "The Great Storm",
+            "description": "The party saw the cloud to the north and northeast of the Waste. This symbol indicates the reported direction, not a fixed position or boundary.",
+            "cartography": "storm",
+            "lat": -28.875,
+            "lng": 63.5,
+            "entityId": null,
+            "variant": "icon",
+            "labelDisplay": "always",
+            "visibleOnLoad": true,
+            "scale": 1,
+            "mapLink": "",
+            "id": "great-storm"
+          },
+          {
+            "label": "Compass rose",
+            "cartography": "compass",
+            "lat": -109.375,
+            "lng": 86.5,
+            "entityId": null,
+            "variant": "icon",
+            "labelDisplay": "none",
+            "visibleOnLoad": true,
+            "scale": 1,
+            "mapLink": "",
+            "id": "compass"
+          }
+        ]
+      }
+    },
+    "paths": [
+      {
+        "name": "Talivale to Barak Dor",
+        "visibleOnLoad": true,
+        "labelDisplay": "hover",
+        "curviness": 0.6,
+        "weight": 3,
+        "opacity": 0.92,
+        "color": "#9a2c15",
+        "dashArray": null,
+        "points": [
+          {
+            "coordinates": [
+              -12.25,
+              19.625
+            ]
+          },
+          {
+            "coordinates": [
+              -11,
+              23
+            ]
+          },
+          {
+            "coordinates": [
+              -12.875,
+              26.625
+            ]
+          },
+          {
+            "coordinates": [
+              -16.625,
+              30.5
+            ]
+          },
+          {
+            "coordinates": [
+              -19.125,
+              33.875
+            ]
+          },
+          {
+            "coordinates": [
+              -22.8125,
+              35.5
+            ],
+            "text": ""
+          },
+          {
+            "coordinates": [
+              -26.25,
+              39.34375
+            ],
+            "text": ""
+          },
+          {
+            "coordinates": [
+              -30.25,
+              37.8125
+            ]
+          }
+        ],
+        "textAlongLine": true,
+        "id": "talivale-to-barak-dor"
+      },
+      {
+        "name": "Under the Spine",
+        "visibleOnLoad": true,
+        "labelDisplay": "hover",
+        "curviness": 0.25,
+        "weight": 3,
+        "opacity": 0.92,
+        "color": "#56365d",
+        "dashArray": "3 7",
+        "points": [
+          {
+            "coordinates": [
+              -30.5625,
+              37.875
+            ]
+          },
+          {
+            "coordinates": [
+              -31.09375,
+              40.15625
+            ]
+          },
+          {
+            "coordinates": [
+              -32.96875,
+              40.40625
+            ]
+          },
+          {
+            "coordinates": [
+              -35.5,
+              40.875
+            ]
+          },
+          {
+            "coordinates": [
+              -39.125,
+              39.625
+            ]
+          },
+          {
+            "coordinates": [
+              -43,
+              40
+            ]
+          },
+          {
+            "coordinates": [
+              -46.75,
+              42
+            ]
+          }
+        ],
+        "textAlongLine": true,
+        "id": "under-the-spine"
+      },
+      {
+        "name": "The southern road",
+        "visibleOnLoad": true,
+        "labelDisplay": "hover",
+        "curviness": 0.25,
+        "weight": 3,
+        "opacity": 0.92,
+        "color": "#9a2c15",
+        "dashArray": null,
+        "points": [
+          {
+            "coordinates": [
+              -46.75,
+              42
+            ]
+          },
+          {
+            "coordinates": [
+              -48.75,
+              44.75
+            ]
+          },
+          {
+            "coordinates": [
+              -51,
+              46.25
+            ]
+          },
+          {
+            "coordinates": [
+              -53.5,
+              45.875
+            ]
+          },
+          {
+            "coordinates": [
+              -57.75,
+              46.75
+            ]
+          },
+          {
+            "coordinates": [
+              -60.625,
+              47.625
+            ]
+          },
+          {
+            "coordinates": [
+              -63.375,
+              47.375
+            ]
+          },
+          {
+            "coordinates": [
+              -66.625,
+              48
+            ]
+          },
+          {
+            "coordinates": [
+              -69.875,
+              50.875
+            ]
+          },
+          {
+            "coordinates": [
+              -73.25,
+              53.375
+            ]
+          },
+          {
+            "coordinates": [
+              -76.625,
+              53.125
+            ]
+          },
+          {
+            "coordinates": [
+              -82.25,
+              52.375
+            ]
+          }
+        ],
+        "textAlongLine": true,
+        "id": "the-southern-road"
+      },
+      {
+        "name": "Sea of Ice (course uncertain)",
+        "visibleOnLoad": true,
+        "labelDisplay": "hover",
+        "curviness": 0.25,
+        "weight": 3,
+        "opacity": 0.92,
+        "color": "#1e3a8a",
+        "dashArray": "9 8",
+        "points": [
+          {
+            "coordinates": [
+              -82.25,
+              52.375
+            ]
+          },
+          {
+            "coordinates": [
+              -86.375,
+              68.625
+            ]
+          },
+          {
+            "coordinates": [
+              -86.5,
+              78.375
+            ]
+          },
+          {
+            "coordinates": [
+              -83.625,
+              90.375
+            ]
+          },
+          {
+            "coordinates": [
+              -79,
+              105
+            ]
+          },
+          {
+            "coordinates": [
+              -77.25,
+              118
+            ]
+          },
+          {
+            "coordinates": [
+              -76.5,
+              125.25
+            ]
+          },
+          {
+            "coordinates": [
+              -75.4375,
+              133.84375
+            ],
+            "text": ""
+          },
+          {
+            "coordinates": [
+              -71.46875,
+              134.03125
+            ]
+          }
+        ],
+        "textAlongLine": true,
+        "id": "sea-of-ice-(course-uncertain)"
+      },
+      {
+        "name": "Bear-sleds to the caves",
+        "visibleOnLoad": true,
+        "labelDisplay": "hover",
+        "curviness": 0.5,
+        "weight": 3,
+        "opacity": 0.92,
+        "color": "#9a2c15",
+        "dashArray": null,
+        "points": [
+          {
+            "coordinates": [
+              -70.92582922764728,
+              134.57547079723295
+            ]
+          },
+          {
+            "coordinates": [
+              -68.51176696726235,
+              137.363542703593
+            ]
+          },
+          {
+            "coordinates": [
+              -66.19970733759791,
+              140.72962951736918
+            ]
+          },
+          {
+            "coordinates": [
+              -62.875,
+              142.875
+            ]
+          },
+          {
+            "coordinates": [
+              -56.375,
+              145.75
+            ]
+          },
+          {
+            "coordinates": [
+              -49.875,
+              144.125
+            ]
+          },
+          {
+            "coordinates": [
+              -45.5,
+              142
+            ]
+          },
+          {
+            "coordinates": [
+              -40.5,
+              142.125
+            ]
+          },
+          {
+            "coordinates": [
+              -36.625,
+              142.75
+            ]
+          },
+          {
+            "coordinates": [
+              -37.125,
+              147.5
+            ]
+          },
+          {
+            "coordinates": [
+              -38.875,
+              152.875
+            ]
+          },
+          {
+            "coordinates": [
+              -39.25,
+              156.25
+            ]
+          },
+          {
+            "coordinates": [
+              -37.375,
+              159
+            ]
+          }
+        ],
+        "textAlongLine": true,
+        "id": "bear-sleds-to-the-caves"
+      },
+      {
+        "name": "Through the frozen forest",
+        "visibleOnLoad": true,
+        "labelDisplay": "hover",
+        "curviness": 0.25,
+        "weight": 3,
+        "opacity": 0.92,
+        "color": "#9a2c15",
+        "dashArray": null,
+        "points": [
+          {
+            "coordinates": [
+              -37.375,
+              159
+            ]
+          },
+          {
+            "coordinates": [
+              -33.75,
+              158.625
+            ]
+          },
+          {
+            "coordinates": [
+              -28.5,
+              161.125
+            ]
+          },
+          {
+            "coordinates": [
+              -24.125,
+              164.375
+            ]
+          },
+          {
+            "coordinates": [
+              -14.75,
+              166.25
+            ]
+          }
+        ],
+        "textAlongLine": true,
+        "id": "through-the-frozen-forest"
+      }
+    ],
+    "overlays": [],
+    "areas": {},
+    "fog": {
+      "enabled": false,
+      "opacity": 0.9,
+      "color": "#1a1d21",
+      "edgeSoftness": 20,
+      "invert": false,
+      "shapes": []
+    }
+  },
+  "updated_at": "2026-12-26T11:21:24.553Z"
+}

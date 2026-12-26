@@ -1,32 +1,11 @@
+import Header from '../components/InspectorHeader';
 // --- FILE: forms/PathForm.jsx ---
-import { Trash2, X, Footprints, LayoutTemplate, Type as TypeIcon, AlignCenter, EyeOff, Eye } from 'lucide-react'; // Added AlignCenter
+import { Footprints, LayoutTemplate, Type as TypeIcon, AlignCenter, EyeOff, Eye } from 'lucide-react'; // Added AlignCenter
 import { ADMIN_INPUT_CLASS } from '@/features/admin/components/AdminFormStyles';
 import SmartColorPicker from '@/features/admin/components/SmartColorPicker';
 
 const LABEL_CLASS = 'text-[10px] font-bold uppercase text-muted-foreground mb-1.5 block tracking-wide';
 const SECTION_CLASS = 'space-y-4 p-4 rounded-xl border border-border bg-card/50';
-
-const Header = ({ title, onDelete, onClose }) => (
-	<div className='flex justify-between items-center px-5 py-4 border-b border-border bg-background shrink-0 sticky top-0 z-10'>
-		<span className='font-bold text-sm uppercase flex items-center gap-2'>{title}</span>
-		<div className='flex gap-1'>
-			{onDelete && (
-				<button
-					onClick={onDelete}
-					className='w-7 h-7 flex items-center justify-center text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-md transition-colors'
-					title='Delete'>
-					<Trash2 size={16} />
-				</button>
-			)}
-			<button
-				onClick={onClose}
-				className='w-7 h-7 flex items-center justify-center text-muted-foreground hover:bg-muted rounded-md transition-colors'
-				title='Close'>
-				<X size={16} />
-			</button>
-		</div>
-	</div>
-);
 
 export default function PathForm({ data, onChange, onDelete, onClose }) {
 	if (!data) return null;
@@ -46,7 +25,7 @@ export default function PathForm({ data, onChange, onDelete, onClose }) {
 
 	return (
 		<div className='flex flex-col h-full bg-muted/10 w-full'>
-			<Header title='Edit Path' onDelete={onDelete} onClose={onClose} />
+			<Header title='Path' onDelete={onDelete} onClose={onClose} />
 			<div className='p-5 space-y-6 overflow-y-auto flex-1 custom-scrollbar'>
 				{/* NEW VISIBILITY TOGGLE */}
 				<div className='space-y-4 p-4 rounded-xl border border-border bg-card/50'>

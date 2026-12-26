@@ -1,42 +1,11 @@
+import Header from '../components/InspectorHeader';
+import { BorrowBorder } from './BorrowBorder';
 import { useState } from 'react';
-import {
-	Trash2,
-	X,
-	Hexagon,
-	Square,
-	CircleDashed,
-	Type,
-	Palette,
-	Settings2,
-	RotateCw,
-	Eye,
-	EyeOff,
-} from 'lucide-react';
+import { X, Square, CircleDashed, Type, Palette, Settings2, RotateCw, Eye, EyeOff } from 'lucide-react';
 import SmartColorPicker from '@/features/admin/components/SmartColorPicker';
 import clsx from 'clsx';
 
 // --- UI HELPERS ---
-
-const Header = ({ title, onDelete, onClose }) => (
-	<div className='flex justify-between items-center px-4 py-3 border-b border-border bg-background shrink-0 sticky top-0 z-10'>
-		<span className='font-bold text-xs uppercase tracking-wider flex items-center gap-2 text-muted-foreground'>
-			<Hexagon size={14} />
-			{title}
-		</span>
-		<div className='flex gap-1'>
-			{onDelete && (
-				<button
-					onClick={onDelete}
-					className='p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-md transition-colors'>
-					<Trash2 size={14} />
-				</button>
-			)}
-			<button onClick={onClose} className='p-1.5 text-muted-foreground hover:bg-muted rounded-md transition-colors'>
-				<X size={14} />
-			</button>
-		</div>
-	</div>
-);
 
 const PropRow = ({ label, children, className }) => (
 	<div className={clsx('flex items-center justify-between min-h-[32px] gap-3', className)}>
@@ -151,6 +120,7 @@ export default function AreaForm({ data, onChange, onDelete, onClose }) {
 			</div>
 
 			<div className='p-4 space-y-6 overflow-y-auto flex-1 custom-scrollbar'>
+				<BorrowBorder data={data} />
 				{tab === 'style' && (
 					<div className='space-y-4 divide-y divide-border/40'>
 						<div className='space-y-3'>

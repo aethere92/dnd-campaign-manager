@@ -138,6 +138,7 @@ import { tileSource, mapImageUrl, markerDestination } from '../src/features/atla
 
 test('world maps share bounds, handle zero zoom, and reject incomplete sizes', () => {
 	const sizes = { imageHeight: 400, imageWidth: 800, maxZoom: 0 };
+	assert.equal(tileSource({ path: 'local', sizes, continuousZoom: true }).zoomSnap, 0);
 	assert.deepEqual(tileSource({ path: 'https://example.com/tiles/', sizes }), {
 		url: 'https://example.com/tiles/{z}/{x}_{y}.png',
 		bounds: [
@@ -217,4 +218,79 @@ test('legacy region coordinates survive edits without a stale second geometry', 
 	const saved = serializeMapData(state, original);
 	assert.ok(!('positions' in saved.areas.regions.items[0]));
 	assert.deepEqual(normalizeMapData(saved).areas[0].points[0].coordinates, [8, 9]);
+});
+
+import { withHistory } from '../src/features/admin/atlas-editor/hooks/useAtlasReducer.js';
+import { overlayCorners, resizeBounds, scaleBounds } from '../src/features/admin/atlas-editor/utils/geometryUtils.js';
+import { borderPreview } from '../src/features/admin/atlas-editor/utils/border.js';
+
+test('atlas overlays recover paths saved inside image picker events', () => {
+	const image = 'images/c02/locs/brindol_map.webp';
+	const original = { overlays: [{ id: 'sheet', image: { target: { value: image } } }] };
+	const state = normalizeMapData(original);
+	assert.equal(state.overlays[0].image, image);
+	assert.equal(serializeMapData(state, original).overlays[0].image, image);
+});
+
+test('rotated atlas sheets keep their opposite corner and survive small scales and reloads', () => {
+	const bounds = scaleBounds(
+		[
+			[-40, 40],
+			[-180, 180],
+		],
+		0.03
+	);
+	for (const rotation of [31, -90, 180]) {
+		const [fixed, , dragged] = overlayCorners({ bounds, rotation });
+		const resized = resizeBounds(fixed, dragged, rotation);
+		resized.flat().forEach((v, i) => assert.ok(Math.abs(v - bounds.flat()[i]) < 1e-8));
+		const sheet = { bounds, rotation, opacity: 0.65, feather: 12 };
+		const original = { overlays: [sheet] };
+		const saved = serializeMapData(normalizeMapData(original), original);
+		for (const [k, v] of Object.entries(sheet)) assert.deepEqual(saved.overlays[0][k], v);
+	}
+});
+
+test('border replacement copies intermediate vertices independently and rejects a doubled back edge', () => {
+	const area = (_id, coords) => ({ _id, points: coords.map((coordinates) => ({ coordinates })) });
+	const target = area('a', [
+		[0, 0],
+		[0, 2],
+		[2, 2],
+		[2, 0],
+	]);
+	const source = area('b', [
+		[2, 0],
+		[3, 1],
+		[2, 2],
+		[5, 2],
+		[5, 0],
+	]);
+	const preview = (options) =>
+		borderPreview([target, source], { id: 'a' }, { source: 'b', ends: [2, 0], reverse: true, ...options });
+	assert.equal(preview({}).invalid, true);
+	const result = preview({ replace: true, remove: [2, 3] });
+	assert.equal(result.invalid, false);
+	assert.deepEqual(
+		result.points.map((p) => p.coordinates),
+		[
+			[0, 0],
+			[0, 2],
+			[2, 2],
+			[3, 1],
+			[2, 0],
+		]
+	);
+	assert.notEqual(result.points[3].coordinates, source.points[1].coordinates);
+	assert.equal(target.points.length, 4);
+});
+test('one undo restores the entire pin selection after a style change', () => {
+	const markers = [{ _id: 'a', entityId: 'hero' }, { _id: 'b' }, { _id: 'c' }];
+	const changed = withHistory({ markers, bulk: ['a', 'c'] }, { type: 'STYLE_PINS', style: { scale: 1.25 } });
+	assert.deepEqual(
+		changed.markers.map((m) => m.scale),
+		[1.25, undefined, 1.25]
+	);
+	assert.equal(changed.markers[0].entityId, 'hero');
+	assert.equal(withHistory(changed, { type: 'UNDO' }).markers, markers);
 });

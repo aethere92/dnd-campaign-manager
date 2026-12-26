@@ -37,7 +37,7 @@ export function MapSurface({ source, children }) {
 			crs={L.CRS.Simple}
 			minZoom={image ? -5 : 0}
 			maxZoom={maxZoom}
-			zoomSnap={image ? 0 : 1}
+			zoomSnap={image ? 0 : (source.zoomSnap ?? 1)}
 			attributionControl={false}
 			zoomControl={false}
 			style={{ height: '100%', width: '100%', background: 'transparent' }}>

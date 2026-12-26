@@ -20,6 +20,7 @@ export function tileSource(config) {
 	return {
 		url: base + '/{z}/{x}_{y}.' + (config.fileExtension || 'png'),
 		maxZoom: zoom,
+		...(config.continuousZoom === true ? { zoomSnap: 0 } : {}),
 		bounds: [
 			[-height / scale, 0],
 			[0, width / scale],

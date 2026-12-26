@@ -1,0 +1,180 @@
+﻿.engraved-marker .ink-item {
+	position: absolute;
+	display: grid;
+	justify-items: center;
+	align-items: center;
+	width: max-content;
+	font-family: Georgia, 'Times New Roman', serif;
+	color: #24180f;
+	line-height: 1.05;
+	--edge: #fff6dd;
+	--outline: 4px;
+	transform: translate(-50%, -50%) rotate(var(--angle));
+}
+.ink-symbol {
+	display: block;
+}
+.ink-item:has(.ink-symbol) {
+	transform: translate(-50%, -50%) scale(var(--size));
+}
+.ink-item:is(.ink-gate, .ink-camp, .ink-storm, .ink-compass) .ink-symbol {
+	width: clamp(28px, calc(67px * var(--map-ratio, 1)), 135px);
+	aspect-ratio: 1;
+}
+:is(.ink-gate, .ink-camp, .ink-storm, .ink-compass) .ink-symbol {
+	background-image: url('./landmarks.png');
+	background-size: 200% 200%;
+	background-repeat: no-repeat;
+}
+.ink-item:is(.ink-gate, .ink-camp) {
+	transform: translate(-50%, -67%) scale(var(--size));
+	transform-origin: 50% 67%;
+}
+.ink-camp .ink-symbol {
+	background-position: right top;
+}
+.ink-storm .ink-symbol {
+	background-position: left bottom;
+}
+.ink-item.ink-storm .ink-symbol {
+	width: clamp(40px, calc(116px * var(--map-ratio, 1)), 245px);
+}
+.ink-compass .ink-symbol {
+	background-position: right bottom;
+}
+.ink-item.ink-compass .ink-symbol {
+	width: clamp(37px, calc(95px * var(--map-ratio, 1)), 173px);
+}
+.ink-name,
+.ink-pass span,
+.ink-curve text {
+	paint-order: stroke fill;
+	stroke: var(--edge);
+	stroke-width: var(--outline);
+	stroke-linejoin: round;
+	-webkit-text-stroke: var(--outline) var(--edge);
+	text-shadow: 0 1px 3px #31231355;
+}
+.ink-name,
+.ink-pass span {
+	white-space: nowrap;
+	font-size: clamp(13px, calc(18px * var(--map-ratio, 1)), 22px);
+	font-style: italic;
+	font-weight: 700;
+}
+.ink-name {
+	position: absolute;
+	top: calc(100% + 2px);
+	left: 50%;
+	transform: translateX(-50%);
+}
+.ink-place .ink-symbol,
+.ink-waypoint .ink-symbol {
+	width: 11px;
+	height: 11px;
+	background: #76341c;
+	border: 2px solid #fff3d4;
+	outline: 1.5px solid #392112;
+	border-radius: 50%;
+}
+.ink-waypoint .ink-symbol {
+	width: 12px;
+	height: 12px;
+	background: #4b3324;
+	transform: rotate(45deg);
+	border-radius: 1px;
+}
+.ink-place .ink-name,
+.ink-waypoint .ink-name {
+	top: calc(100% + 6px);
+}
+.ink-curve {
+	width: calc(14em * var(--size));
+	height: auto;
+	overflow: visible;
+	pointer-events: none;
+}
+.ink-curve text {
+	font-size: 26px;
+	fill: currentColor;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	font-weight: bold;
+	pointer-events: visiblePainted;
+	--outline: 5px;
+}
+.ink-item:is(.ink-country, .ink-ridge, .ink-water) {
+	font-size: clamp(11px, calc(16px * var(--map-ratio, 1)), 23px);
+	pointer-events: none;
+}
+.ink-item.ink-water {
+	--edge: #123f57;
+	color: #f1f7e9;
+}
+.ink-item.ink-water text {
+	letter-spacing: 5px;
+}
+.ink-item.ink-pass span {
+	color: #362039;
+	font-size: clamp(13px, calc(16px * var(--size) * var(--map-ratio, 1)), 23px);
+}
+.ink-item.hover-name:not(:hover, :focus-within, .chosen) .ink-name {
+	visibility: hidden;
+}
+.ink-item.chosen {
+	outline: 2px dashed #ce670b;
+	outline-offset: 3px;
+}
+.ink-item:hover .ink-name {
+	color: #8e2c14;
+}
+.engraved-marker:hover {
+	z-index: 1400 !important;
+}
+
+.atlas-overview .ink-item:is(.ink-pass, .ink-country, .ink-ridge):not(.chosen),
+.atlas-overview .ink-storm:not(.chosen) .ink-name {
+	visibility: hidden;
+}
+.atlas-overview .ink-name {
+	font-size: 12px;
+}
+.atlas-overview .ink-item.ink-water {
+	font-size: 8px;
+}
+.atlas-overview .ink-place .ink-name {
+	left: 50%;
+	transform: translateX(-50%);
+}
+.atlas-overview .ink-place .ink-symbol {
+	width: 8px;
+	height: 8px;
+}
+
+.atlas-map-link {
+	position: absolute;
+	top: 5px;
+	left: 12px;
+	z-index: 1000;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 6px;
+	color: #302013;
+	font:
+		italic 700 clamp(16px, 1.3vw, 20px)/1.15 Georgia,
+		'Times New Roman',
+		serif;
+	paint-order: stroke fill;
+	-webkit-text-stroke: 4px #fff6dd;
+	filter: drop-shadow(0 1px 2px #23170555);
+}
+.atlas-map-link svg {
+	filter: drop-shadow(0 0 1px #fff6dd) drop-shadow(0 0 2px #fff6dd) drop-shadow(0 0 2px #fff6dd);
+}
+.atlas-map-link:is(:hover, :focus-visible) {
+	color: #8e2c14;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}

@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { calculateNewOverlayBounds } from '../utils/geometryUtils';
 
 export const useAtlasActions = (dispatch) => {
 	return useMemo(
@@ -15,7 +14,14 @@ export const useAtlasActions = (dispatch) => {
 
 			toggleVisibility: (layer) => dispatch({ type: 'TOGGLE_VISIBILITY', payload: layer }),
 
-			// --- MARKERS ---
+			togglePin: (id) => dispatch({ type: 'TOGGLE_PIN', id }),
+			setBulk: (ids) => dispatch({ type: 'SET_BULK', ids }),
+			stylePins: (style) => dispatch({ type: 'STYLE_PINS', style }),
+			queue: (items) => dispatch({ type: 'QUEUE', items }),
+			placeLink: (point) => dispatch({ type: 'PLACE_LINK', point, id: crypto.randomUUID() }),
+			border: (value) => dispatch({ type: 'BORDER', value }),
+			undo: () => dispatch({ type: 'UNDO' }),
+
 			addMarker: (marker) => dispatch({ type: 'ADD_MARKER', payload: marker }),
 
 			updateMarker: (id, updates) => dispatch({ type: 'UPDATE_MARKER', id, updates }),
@@ -60,32 +66,6 @@ export const useAtlasActions = (dispatch) => {
 			updateOverlay: (id, updates) => dispatch({ type: 'UPDATE_OVERLAY', id, updates }),
 
 			deleteOverlay: (id) => dispatch({ type: 'DELETE_OVERLAY', id }),
-
-			/**
-			 * specialized action to handle resizing logic
-			 * @param {string} id
-			 * @param {string} handle - 'tl', 'tr', 'bl', 'br'
-			 * @param {number} lat
-			 * @param {number} lng
-			 * @param {Array} currentBounds
-			 */
-			resizeOverlay: (id, handle, lat, lng, currentBounds) => {
-				const newBounds = calculateNewOverlayBounds(handle, lat, lng, currentBounds);
-				dispatch({ type: 'UPDATE_OVERLAY', id, updates: { bounds: newBounds } });
-			},
-
-			moveOverlay: (id, newCenter, oldCenter, oldBounds) => {
-				const latDiff = newCenter.lat - oldCenter.lat;
-				const lngDiff = newCenter.lng - oldCenter.lng;
-
-				const newBounds = [
-					[oldBounds[0][0] + latDiff, oldBounds[0][1] + lngDiff],
-					[oldBounds[1][0] + latDiff, oldBounds[1][1] + lngDiff],
-				];
-
-				dispatch({ type: 'UPDATE_OVERLAY', id, updates: { bounds: newBounds } });
-			},
-
 			openContextMenu: (payload) => dispatch({ type: 'OPEN_CONTEXT_MENU', payload }),
 			closeContextMenu: () => dispatch({ type: 'CLOSE_CONTEXT_MENU' }),
 

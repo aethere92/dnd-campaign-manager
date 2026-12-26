@@ -108,7 +108,11 @@ function CampaignMaps({ campaignId }) {
 							</button>
 							<div className='flex justify-between px-4 py-3 border-t border-border text-sm text-primary'>
 								<Link to={routes.campaign.atlas(campaignId, m.key)}>View map</Link>
-								<Link to={routes.admin.manage('map', m.id)}>Map settings</Link>
+								{m.local ? (
+									<span className='text-muted-foreground'>Local edits only</span>
+								) : (
+									<Link to={routes.admin.manage('map', m.id)}>Map settings</Link>
+								)}
 							</div>
 						</article>
 					))}

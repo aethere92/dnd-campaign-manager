@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { engravedMarker } from './engravedMarker';
 import { glyphs, aliases } from 'virtual:atlas-icons';
 
 // ==========================================
@@ -224,6 +225,10 @@ export const createLabelIcon = (text, options) => {
 // 4. MAIN MARKER RENDERER
 // ==========================================
 export const resolveMarkerIcon = (marker) => {
+	if (marker.cartography) {
+		const icon = engravedMarker(marker, escapeHtml(marker.label));
+		if (icon) return icon;
+	}
 	const {
 		shape = 'pin',
 		icon = 'MapPin',

@@ -1,3 +1,4 @@
+import { atlasBackups } from './scripts/atlas-backups.mjs';
 import { atlasIcons } from './scripts/atlas-icons.mjs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -10,7 +11,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig({
-	plugins: [react(), tailwindcss(), atlasIcons()],
+	plugins: [react(), tailwindcss(), atlasIcons(), atlasBackups()],
 	base: '/dnd-campaign-manager/',
 	resolve: {
 		alias: {

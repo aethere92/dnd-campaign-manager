@@ -14,17 +14,21 @@ import { getAttributeValue } from '@/domain/entity/utils/attributeParser';
 
 export const MapMarkers = ({ markers }) => {
 	const { list } = useEntityIndex();
-	const byName = useMemo(() => {
+	const { byName, byId } = useMemo(() => {
 		const lookup = new Map();
 		for (const entity of list) {
 			const key = entity.name?.toLowerCase();
 			if (key && !lookup.has(key)) lookup.set(key, entity);
 		}
-		return lookup;
+		return { byName: lookup, byId: new Map(list.map((e) => [e.id, e])) };
 	}, [list]);
 
 	return markers.map((marker) => (
-		<MapMarker key={marker.id} marker={marker} entityMatch={byName.get(marker.label?.toLowerCase())} />
+		<MapMarker
+			key={marker.id}
+			marker={marker}
+			entityMatch={marker.entityId === undefined ? byName.get(marker.label?.toLowerCase()) : byId.get(marker.entityId)}
+		/>
 	));
 };
 

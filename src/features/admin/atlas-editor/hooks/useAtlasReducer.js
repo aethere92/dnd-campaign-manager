@@ -2,6 +2,9 @@ import { useReducer } from 'react';
 
 const initialState = {
 	markers: [],
+	bulk: [],
+	queue: [],
+	border: null,
 	paths: [],
 	areas: [],
 	overlays: [],
@@ -36,7 +39,7 @@ const reducer = (state, action) => {
 		// GLOBAL / UI STATE
 		// ==========================================
 		case 'INIT_DATA':
-			return { ...state, ...action.payload };
+			return { ...state, ...action.payload, history: [], gesture: null };
 
 		case 'SET_MODE':
 			return {
@@ -55,12 +58,40 @@ const reducer = (state, action) => {
 			};
 
 		case 'UPDATE_VIEWPORT':
+			if (state.viewport.zoom === action.payload.zoom && action.payload.center.equals?.(state.viewport.center))
+				return state;
 			return { ...state, viewport: action.payload };
 
+		case 'QUEUE':
+			return { ...state, queue: action.items };
+		case 'BORDER':
+			return { ...state, border: action.value, mode: 'select' };
+		case 'SET_BULK':
+			return { ...state, bulk: action.ids };
+		case 'TOGGLE_PIN':
+			return {
+				...state,
+				bulk: state.bulk.includes(action.id) ? state.bulk.filter((id) => id !== action.id) : [...state.bulk, action.id],
+			};
+		case 'STYLE_PINS': {
+			const ids = new Set(state.bulk);
+			return { ...state, markers: state.markers.map((m) => (ids.has(m._id) ? { ...m, ...action.style } : m)) };
+		}
 		case 'SET_TOOL':
 			return {
 				...state,
 				activeTool: action.payload,
+				bulk: [],
+				queue: [],
+				border: null,
+				visibility: {
+					...state.visibility,
+					...(['bulk', 'linked', 'markers', 'text'].includes(action.payload)
+						? { markers: true }
+						: ['areas', 'paths', 'overlays', 'fog'].includes(action.payload)
+							? { [action.payload]: true }
+							: {}),
+				},
 				selection: null,
 				mode: 'select',
 				contextMenu: null,
@@ -70,6 +101,14 @@ const reducer = (state, action) => {
 			return {
 				...state,
 				selection: action.payload,
+				border: null,
+				activeTool:
+					action.payload &&
+					!['select', action.payload.type + 's'].includes(state.activeTool) &&
+					!(state.activeTool === 'fog' && action.payload.type === 'fog') &&
+					!(state.activeTool === 'text' && action.payload.type === 'marker')
+						? 'select'
+						: state.activeTool,
 				mode: 'select', // Reset draw mode on select
 				contextMenu: null,
 			};
@@ -92,11 +131,20 @@ const reducer = (state, action) => {
 			return { ...state, contextMenu: action.payload };
 
 		case 'CLOSE_CONTEXT_MENU':
-			return { ...state, contextMenu: null };
+			return state.contextMenu ? { ...state, contextMenu: null } : state;
 
 		// ==========================================
 		// MARKERS
 		// ==========================================
+		case 'PLACE_LINK': {
+			const [entry, ...queue] = state.queue;
+			if (!entry) return state;
+			return {
+				...state,
+				queue,
+				markers: [...state.markers, { ...entry, ...action.point, _id: action.id, visibleOnLoad: true }],
+			};
+		}
 		case 'ADD_MARKER':
 			return {
 				...state,
@@ -182,7 +230,6 @@ const reducer = (state, action) => {
 		// AREAS (REGIONS)
 		// ==========================================
 		case 'ADD_AREA': {
-			// <--- ADDED OPEN BRACE
 			const areaDefaults = {
 				lineColor: '#d97706',
 				weight: 2,
@@ -219,6 +266,7 @@ const reducer = (state, action) => {
 		case 'DELETE_AREA':
 			return {
 				...state,
+				border: null,
 				areas: state.areas.filter((a) => a._id !== action.id),
 				selection: state.selection?.id === action.id ? null : state.selection,
 				contextMenu: null,
@@ -332,10 +380,37 @@ const reducer = (state, action) => {
 	}
 };
 
+const dataKeys = ['markers', 'areas', 'paths', 'overlays', 'fog', 'mapConfig'];
+const snapshot = (s) => Object.fromEntries(dataKeys.map((key) => [key, s[key]]));
+export function withHistory(state, action) {
+	const history = state.history ?? [];
+	if (action.type === 'BEGIN_GESTURE') return { ...state, gesture: 'start' };
+	if (action.type === 'END_GESTURE') return { ...state, gesture: null };
+	if (action.type === 'UNDO') {
+		if (!history.length) return state;
+		return {
+			...state,
+			...history.at(-1),
+			history: history.slice(0, -1),
+			gesture: null,
+			selection: null,
+			mode: 'select',
+			bulk: [],
+			border: null,
+			queue: [],
+			contextMenu: null,
+		};
+	}
+	const next = reducer(state, action);
+	if (!dataKeys.some((key) => state[key] !== next[key]) || action.type === 'INIT_DATA') return next;
+	if (state.gesture === 'moving') return next;
+	return { ...next, gesture: state.gesture ? 'moving' : null, history: [...history.slice(-39), snapshot(state)] };
+}
+
 export const useAtlasReducer = (preloadedState) => {
 	// Merge defaults with any loaded DB data
 	const effectiveState = { ...initialState, ...preloadedState };
 
-	const [state, dispatch] = useReducer(reducer, effectiveState);
+	const [state, dispatch] = useReducer(withHistory, effectiveState);
 	return [state, dispatch];
 };

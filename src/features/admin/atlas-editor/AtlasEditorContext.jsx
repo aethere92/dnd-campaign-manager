@@ -1,3 +1,4 @@
+import { hasLocalBackup } from '@/features/atlas/api/localAtlas';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
 import { useAtlasReducer } from './hooks/useAtlasReducer';
@@ -32,14 +33,20 @@ export const AtlasEditorProvider = ({ initialData, children }) => {
 
 			revision.current = await updateMapData(state.mapId, payload, state.mapConfig, revision.current);
 			await client.invalidateQueries({ queryKey: ['atlas'] });
-			alert('Map saved successfully.');
+			if (initialData.local)
+				alert(
+					hasLocalBackup(state.mapId, revision.current)
+						? 'Saved in this browser and backed up to disk.'
+						: 'Saved in this browser only. Disk backup failed. Keep this browser data until the map is published.'
+				);
+			else alert('Map saved successfully.');
 		} catch (e) {
 			console.error(e);
 			alert('Save failed: ' + e.message);
 		} finally {
 			dispatch({ type: 'SET_SAVING', payload: false });
 		}
-	}, [client, state, dispatch, initialData.data]);
+	}, [client, state, dispatch, initialData.data, initialData.local]);
 
 	const value = useMemo(() => ({ state, dispatch, actions, saveMap }), [state, dispatch, actions, saveMap]);
 

@@ -1,3 +1,4 @@
+import { BorderLayer } from '../forms/BorrowBorder';
 // --- FILE: features/admin/atlas-editor/layers/EditAreasLayer.jsx ---
 import React, { useMemo, useState, useCallback, useRef } from 'react';
 import { Polygon, Marker } from 'react-leaflet';
@@ -179,6 +180,7 @@ const AreaItem = React.memo(
 			<React.Fragment>
 				<Polygon
 					ref={polygonRef}
+					interactive={isInteractive}
 					positions={positions}
 					pathOptions={pathOptions}
 					eventHandlers={{
@@ -192,6 +194,7 @@ const AreaItem = React.memo(
 				{labelIcon && (
 					<Marker
 						ref={labelRef}
+						interactive={isInteractive}
 						position={labelCenter}
 						icon={labelIcon}
 						draggable={isSelected && isInteractive}
@@ -271,16 +274,17 @@ export default function EditAreasLayer() {
 
 	if (!visibility.areas) return null;
 
-	const isInteractive = activeTool === 'areas' || activeTool === 'select';
+	const isInteractive = !state.border && state.mode !== 'draw' && (activeTool === 'areas' || activeTool === 'select');
 
 	return (
 		<>
 			<PatternDefs areas={areas} />
+			{state.border && <BorderLayer />}
 			{areas.map((area) => (
 				<AreaItem
-					key={area._id}
+					key={area._id + String(isInteractive)}
 					area={area}
-					isSelected={selection?.type === 'area' && selection.id === area._id}
+					isSelected={!state.border && selection?.type === 'area' && selection.id === area._id}
 					isInteractive={isInteractive}
 					actions={actions}
 				/>

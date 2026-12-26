@@ -4,7 +4,7 @@ import clsx from 'clsx';
 // Import the library modal (assuming it exists in the same directory based on file structure)
 import ImageLibraryModal from './ImageLibraryModal';
 
-export default function SmartImageInput({ value, onChange, placeholder, className }) {
+export default function SmartImageInput({ value, onChange, placeholder, className, compact, onPreviewLoad }) {
 	// 1. Initialize safely
 	const [inputValue, setInputValue] = useState(value || '');
 	const [isValid, setIsValid] = useState(true);
@@ -77,6 +77,7 @@ export default function SmartImageInput({ value, onChange, placeholder, classNam
 
 					{hasValue && (
 						<button
+							type='button'
 							onClick={handleClear}
 							className='absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 rounded-sm hover:bg-muted'
 							title='Clear'>
@@ -97,13 +98,20 @@ export default function SmartImageInput({ value, onChange, placeholder, classNam
 
 			{/* PREVIEW */}
 			{hasValue && (
-				<div className='relative w-full h-32 bg-muted/30 rounded-md border border-border/50 overflow-hidden flex items-center justify-center p-2'>
+				<div
+					className={clsx(
+						'relative w-full bg-muted/30 rounded-md border border-border/50 overflow-hidden flex items-center justify-center p-2',
+						compact ? 'h-20' : 'h-32'
+					)}>
 					<img
 						src={previewUrl}
 						alt='Preview'
 						className='w-full h-full object-contain'
 						onError={() => setIsValid(false)}
-						onLoad={() => setIsValid(true)}
+						onLoad={(e) => {
+							setIsValid(true);
+							onPreviewLoad?.(e.currentTarget);
+						}}
 					/>
 
 					{!isValid && (
