@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { drawings } from '@/features/atlas/utils/handDrawn';
+import { useAtlasEditor } from '../AtlasEditorContext';
 import Header from '../components/InspectorHeader';
 import { useQuery } from '@tanstack/react-query';
 import { EntryPicker } from './PinTools';
@@ -30,11 +31,14 @@ const LABEL_CLASS = 'text-xs font-medium text-muted-foreground mb-1.5 block trac
 export default function MarkerForm({ data, onChange, onDelete, onClose }) {
 	const drawn = Object.hasOwn(drawings, data.cartography);
 	const [filter, setFilter] = useState('');
+	const {
+		state: { mapId },
+	} = useAtlasEditor();
 	const [tab, setTab] = useState('Details');
 	const { campaignId } = useCampaign();
 	const { data: mapOptions = [] } = useQuery({
-		queryKey: ['campaign_maps', campaignId],
-		queryFn: () => fetchCampaignMaps(campaignId),
+		queryKey: ['campaign_maps', data.sourceCampaign || campaignId],
+		queryFn: () => fetchCampaignMaps(data.sourceCampaign || campaignId),
 		enabled: !!campaignId,
 		staleTime: 60000,
 	});
@@ -211,6 +215,7 @@ export default function MarkerForm({ data, onChange, onDelete, onClose }) {
 								<option value=''>Standard</option>
 								{safeData.variant === 'text' ? (
 									<>
+										<option value='atlas-link'>Atlas button</option>
 										<option value='ridge'>Mountain range</option>
 										<option value='country'>Region</option>
 										<option value='water'>Sea</option>
@@ -482,7 +487,7 @@ export default function MarkerForm({ data, onChange, onDelete, onClose }) {
 									onChange={(e) => onChange('mapLink', e.target.value)}>
 									<option value=''>-- None --</option>
 									{mapOptions
-										.filter((m) => !m.local)
+										.filter((m) => !m.local || m.replaceLocal || mapId?.startsWith('local-atlas:'))
 										.map((m) => (
 											<option key={m.key} value={m.key}>
 												{m.title}

@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/api/supabaseClient';
-import { localDestination, localMap, saveLocalMap, withLocalMaps } from './localAtlas';
+import { localMap, saveLocalMap, withLocalMaps } from './localAtlas';
 
 /**
  * Fetches a specific map by its URL key for the active campaign.
@@ -29,9 +29,6 @@ export const fetchMapByKey = async (campaignId, mapKey) => {
 
 		// Spread the content data (annotations, paths, etc)
 		...data.data,
-		...(import.meta.env.DEV && !draft
-			? { destinationMap: localDestination(campaignId, mapKey) ?? data.config?.destinationMap }
-			: {}),
 		title: data.title || data.config?.title,
 	};
 };

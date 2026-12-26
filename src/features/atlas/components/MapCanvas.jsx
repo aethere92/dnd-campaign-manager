@@ -9,10 +9,7 @@ import { MapTools } from './MapTools';
 
 import { useAtlas } from '../context/AtlasContext';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
-import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
-import { MoveLeft, MoveRight } from 'lucide-react';
-import './layers/engraved.css';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 function MapController({ config, bounds }) {
 	const map = useMap();
@@ -32,7 +29,7 @@ function MapController({ config, bounds }) {
 
 export const MapCanvas = () => {
 	const { mapData, isLoading, error, refetch, visibility, flyToTarget } = useAtlas();
-	const routes = useCampaignRoutes();
+
 	const wrapperRef = useRef(null);
 	const source = useMemo(() => tileSource(mapData?.config), [mapData?.config]);
 
@@ -61,30 +58,15 @@ export const MapCanvas = () => {
 			</p>
 		);
 	const { bounds } = source;
-	const destination = config.returnMap ?? config.destinationMap;
+
 	return (
 		<div ref={wrapperRef} className='flex-1 relative h-full bg-dot-grid'>
 			<MapSurface source={source}>
 				<MapController config={config} bounds={bounds} />
 				<FlyTo position={flyToTarget} zoom={source.maxZoom} />
 				<ReaderLayers mapData={mapData} visibility={visibility} bounds={bounds} />
-				<MapTools belowLink={!!destination?.key} bounds={bounds} containerRef={wrapperRef} />
+				<MapTools bounds={bounds} containerRef={wrapperRef} />
 			</MapSurface>
-			{destination?.key && (
-				<Link to={routes.atlas(destination.key)} className='atlas-map-link'>
-					{config.returnMap ? (
-						<>
-							<MoveLeft size={22} />
-							Back to {destination.label}
-						</>
-					) : (
-						<>
-							{destination.label}
-							<MoveRight size={22} />
-						</>
-					)}
-				</Link>
-			)}
 		</div>
 	);
 };

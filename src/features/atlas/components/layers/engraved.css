@@ -151,30 +151,41 @@
 	height: 8px;
 }
 
-.atlas-map-link {
-	position: absolute;
-	top: 5px;
-	left: 12px;
-	z-index: 1000;
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 44px;
-	padding: 0 6px;
-	color: #302013;
+.engraved-marker .ink-atlas-link {
+	transform: translate(-50%, -100%) rotate(var(--angle)) scale(var(--size));
+	transform-origin: bottom center;
+	padding: 7px 4px;
+	white-space: nowrap;
+}
+.engraved-marker .ink-return {
+	transform: rotate(var(--angle)) scale(var(--size));
+	transform-origin: top left;
+}
+.ink-link-text {
 	font:
-		italic 700 clamp(16px, 1.3vw, 20px)/1.15 Georgia,
-		'Times New Roman',
+		bold italic clamp(14px, calc(16px * var(--map-ratio, 1)), 21px)/1.15 Georgia,
 		serif;
+	color: #302013;
+	padding: 4px 12px;
+	border-block: 1px solid #73532a;
+	background: linear-gradient(90deg, transparent, #f5e8c9e8 9% 91%, transparent);
 	paint-order: stroke fill;
-	-webkit-text-stroke: 4px #fff6dd;
-	filter: drop-shadow(0 1px 2px #23170555);
+	-webkit-text-stroke: 3px #fff3d4;
+	filter: drop-shadow(0 1px 2px #30201355);
 }
-.atlas-map-link svg {
-	filter: drop-shadow(0 0 1px #fff6dd) drop-shadow(0 0 2px #fff6dd) drop-shadow(0 0 2px #fff6dd);
+.engraved-marker:is(:focus-visible, :hover) .ink-link-text {
+	color: #852d19;
+	border-color: currentColor;
 }
-.atlas-map-link:is(:hover, :focus-visible) {
-	color: #8e2c14;
-	text-decoration: underline;
-	text-underline-offset: 4px;
+.atlas-overview .ink-return {
+	transform: translateY(-95%) scale(var(--size));
+}
+
+.atlas-overview .engraved-marker .ink-atlas-link:not(.ink-return) {
+	transform: translate(-28%, -108%) scale(var(--size));
+}
+@media (max-width: 640px) {
+	.ink-link-text {
+		font-size: 14px;
+	}
 }

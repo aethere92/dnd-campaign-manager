@@ -4,22 +4,20 @@ const files = import.meta.env.DEV
 	: {};
 const drafts = Object.entries(files).map(([file, row]) => ({
 	...row,
-	key: 'preview-' + row.key,
+	key: row.replaceLocal ? row.key : 'preview-' + row.key,
 	id: 'local-atlas:' + row.campaign_id + ':' + row.key,
 	local: true,
 	title: row.title + ' (local)',
-	path: new URL(import.meta.env.BASE_URL + file.slice(1, file.lastIndexOf('/') + 1) + 'tiles', window.location.origin)
-		.href,
+	path:
+		row.config.path ??
+		new URL(import.meta.env.BASE_URL + file.slice(1, file.lastIndexOf('/') + 1) + 'tiles', window.location.origin).href,
 }));
 
-export function localDestination(campaignId, key) {
-	const child = drafts.find((d) => d.campaign_id === campaignId && d.config.returnMap?.key === key);
-	return child ? { key: child.key, label: child.config.label } : undefined;
-}
-
 export function withLocalMaps(campaignId, maps) {
-	const extra = drafts.filter((d) => d.campaign_id === campaignId && !maps.some((m) => m.key === d.key));
-	return maps.concat(extra.map(({ id, key, title, local }) => ({ id, key, title, local })));
+	const merged = new Map(maps.map((m) => [m.key, m]));
+	for (const { id, key, title, local, campaign_id, replaceLocal } of drafts)
+		if (campaign_id === campaignId) merged.set(key, { id, key, title, local, replaceLocal });
+	return [...merged.values()];
 }
 
 export function localMap(campaignId, keyOrId) {
@@ -29,7 +27,10 @@ export function localMap(campaignId, keyOrId) {
 	return {
 		...draft,
 		config: { ...draft.config, ...saved?.config, path: draft.path },
-		data: saved?.data ?? draft.data,
+		data:
+			saved?.data && draft.data.annotations?.navigation && !saved.data.annotations?.navigation
+				? { ...saved.data, annotations: { ...saved.data.annotations, navigation: draft.data.annotations.navigation } }
+				: (saved?.data ?? draft.data),
 		updated_at: saved?.updated_at ?? null,
 	};
 }
@@ -56,7 +57,7 @@ async function backup(draft) {
 	const saved = localMap(draft.campaign_id, draft.id);
 	if (!saved.updated_at) return;
 	const config = { ...saved.config };
-	delete config.path;
+	if (!draft.replaceLocal) delete config.path;
 	const response = await fetch('/__atlas-backup', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },

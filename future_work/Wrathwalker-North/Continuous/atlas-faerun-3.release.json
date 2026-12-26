@@ -1,0 +1,1137 @@
+{
+  "campaign_id": "5e84dfe1-1530-4da6-9aba-006bcda715f4",
+  "key": "faerun_map",
+  "title": "faerûn",
+  "config": {
+    "path": "https://yffukfulnggfhlgoyowg.supabase.co/storage/v1/object/public/atlas/maps/faerun",
+    "mapId": "faerun_map",
+    "sizes": {
+      "maxZoom": 7,
+      "imageWidth": 18607,
+      "imageHeight": 10517
+    },
+    "parentId": null,
+    "fileExtension": "webp",
+    "continuousZoom": true
+  },
+  "data": {
+    "fog": {
+      "color": "#1a1d21",
+      "invert": false,
+      "shapes": [],
+      "enabled": false,
+      "opacity": 0.9,
+      "edgeSoftness": 20
+    },
+    "areas": {
+      "regions": {
+        "name": "Regions",
+        "items": [
+          {
+            "id": "bc5bcd5c-91c0-4a71-95e2-325d687eaa51",
+            "name": "Elsir Vale",
+            "points": [
+              {
+                "coordinates": [
+                  -64.3963,
+                  68.5909
+                ]
+              },
+              {
+                "coordinates": [
+                  -62.1619,
+                  68.7472
+                ]
+              },
+              {
+                "coordinates": [
+                  -60.8651,
+                  70.4815
+                ]
+              },
+              {
+                "coordinates": [
+                  -59.8338,
+                  71.4659
+                ]
+              },
+              {
+                "coordinates": [
+                  -59.8494,
+                  72.7628
+                ]
+              },
+              {
+                "coordinates": [
+                  -58.8182,
+                  73.7315
+                ]
+              },
+              {
+                "coordinates": [
+                  -58.5526,
+                  75.2784
+                ]
+              },
+              {
+                "coordinates": [
+                  -58.9432,
+                  76.2003
+                ]
+              },
+              {
+                "coordinates": [
+                  -60.0994,
+                  76.9503
+                ]
+              },
+              {
+                "coordinates": [
+                  -59.8963,
+                  78.3565
+                ]
+              },
+              {
+                "coordinates": [
+                  -59.0994,
+                  78.8409
+                ]
+              },
+              {
+                "coordinates": [
+                  -58.8182,
+                  80.2315
+                ]
+              },
+              {
+                "coordinates": [
+                  -58.4744,
+                  81.5753
+                ]
+              },
+              {
+                "coordinates": [
+                  -58.7244,
+                  82.2628
+                ]
+              },
+              {
+                "coordinates": [
+                  -60.9276,
+                  82.7315
+                ]
+              },
+              {
+                "coordinates": [
+                  -62.8807,
+                  81.7628
+                ]
+              },
+              {
+                "coordinates": [
+                  -64.6151,
+                  80.5128
+                ]
+              },
+              {
+                "coordinates": [
+                  -65.8026,
+                  79.6378
+                ]
+              },
+              {
+                "coordinates": [
+                  -66.1619,
+                  78.1065
+                ]
+              },
+              {
+                "coordinates": [
+                  -66.0213,
+                  75.0128
+                ]
+              },
+              {
+                "coordinates": [
+                  -65.8963,
+                  73.5909
+                ]
+              },
+              {
+                "coordinates": [
+                  -66.6307,
+                  71.0128
+                ]
+              }
+            ],
+            "weight": 2,
+            "fillType": "solid",
+            "fontSize": 12,
+            "paddingX": 9,
+            "paddingY": 0,
+            "curviness": 0.4,
+            "lineColor": "#581c87",
+            "labelColor": "#ffffff",
+            "borderStyle": "solid",
+            "fillOpacity": 0.35,
+            "labelRadius": 20,
+            "labelBgColor": "#3b0764",
+            "labelDisplay": "always",
+            "interiorColor": "#6b21a8",
+            "labelPosition": [
+              -58.3125,
+              75.1875
+            ],
+            "visibleOnLoad": false,
+            "labelBgOpacity": 0.9,
+            "labelHasBorder": false,
+            "labelBorderColor": "#ffffff"
+          }
+        ]
+      }
+    },
+    "paths": [
+      {
+        "id": "95d31161-cb9f-406e-a001-e2aae9acac64",
+        "name": "C1 - Khorinis voyage",
+        "color": "#b91c1c",
+        "points": [
+          {
+            "coordinates": [
+              -30.5625,
+              38.2656
+            ]
+          },
+          {
+            "coordinates": [
+              -30.9063,
+              37.125
+            ]
+          },
+          {
+            "coordinates": [
+              -30.8125,
+              36.4375
+            ]
+          },
+          {
+            "icon": "ChevronLeftIcon",
+            "coordinates": [
+              -30.6563,
+              35.2969
+            ]
+          },
+          {
+            "coordinates": [
+              -30.8906,
+              33.9688
+            ]
+          },
+          {
+            "coordinates": [
+              -31.2969,
+              32.5625
+            ]
+          },
+          {
+            "coordinates": [
+              -31.9219,
+              31.8906
+            ]
+          },
+          {
+            "coordinates": [
+              -32.6719,
+              31.6563
+            ]
+          },
+          {
+            "coordinates": [
+              -33.9063,
+              31.6094
+            ]
+          },
+          {
+            "coordinates": [
+              -35.125,
+              31.8281
+            ]
+          },
+          {
+            "coordinates": [
+              -36.4375,
+              31.9063
+            ]
+          },
+          {
+            "coordinates": [
+              -37.0234,
+              31.8281
+            ]
+          },
+          {
+            "coordinates": [
+              -37.3516,
+              31.5234
+            ]
+          },
+          {
+            "coordinates": [
+              -37.7031,
+              30.9297
+            ]
+          },
+          {
+            "icon": "XIcon",
+            "coordinates": [
+              -37.5938,
+              30.3047
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -37.7031,
+              29.75
+            ]
+          },
+          {
+            "coordinates": [
+              -37.375,
+              27.6094
+            ]
+          },
+          {
+            "coordinates": [
+              -36.9531,
+              26.3906
+            ]
+          },
+          {
+            "coordinates": [
+              -37.4063,
+              25.3281
+            ]
+          },
+          {
+            "icon": "ChevronLeft",
+            "coordinates": [
+              -37.75,
+              24.4063
+            ]
+          },
+          {
+            "coordinates": [
+              -38.0625,
+              23.3438
+            ]
+          },
+          {
+            "coordinates": [
+              -38.2656,
+              22.375
+            ]
+          },
+          {
+            "coordinates": [
+              -38.75,
+              21.2031
+            ]
+          },
+          {
+            "coordinates": [
+              -40.0938,
+              21.0781
+            ]
+          },
+          {
+            "coordinates": [
+              -41.0469,
+              20.375
+            ]
+          },
+          {
+            "coordinates": [
+              -41.5156,
+              18.2969
+            ]
+          },
+          {
+            "icon": "ChevronLeft",
+            "coordinates": [
+              -41.5,
+              16.7969
+            ]
+          },
+          {
+            "coordinates": [
+              -41.1094,
+              15.2031
+            ]
+          },
+          {
+            "coordinates": [
+              -40.3125,
+              14.7188
+            ]
+          },
+          {
+            "coordinates": [
+              -39.7031,
+              14.2344
+            ]
+          },
+          {
+            "coordinates": [
+              -39.5156,
+              13.4063
+            ]
+          },
+          {
+            "coordinates": [
+              -39.625,
+              12.5469
+            ]
+          },
+          {
+            "icon": "LucideArrowUpLeft",
+            "coordinates": [
+              -39.5391,
+              12.1172
+            ]
+          }
+        ],
+        "weight": 3,
+        "opacity": 1,
+        "curviness": 1,
+        "dashArray": "10, 10",
+        "lineColor": "#000000",
+        "labelStyle": "ghost",
+        "labelDisplay": "always",
+        "textAlongLine": true,
+        "visibleOnLoad": true
+      },
+      {
+        "id": "7e9e99f3-3632-4d0b-80f1-2bb2207e4ec1",
+        "name": "C2 - Drellin's Ferry > Pahuax",
+        "color": "#000000",
+        "points": [
+          {
+            "coordinates": [
+              -63.5078,
+              74.2656
+            ]
+          },
+          {
+            "coordinates": [
+              -63.7266,
+              74.1328
+            ]
+          },
+          {
+            "coordinates": [
+              -63.875,
+              73.9688
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -64.0547,
+              73.75
+            ]
+          },
+          {
+            "coordinates": [
+              -64.4063,
+              73.9688
+            ]
+          },
+          {
+            "coordinates": [
+              -64.75,
+              74.2031
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -64.6953,
+              74.4063
+            ]
+          },
+          {
+            "coordinates": [
+              -64.6406,
+              74.6094
+            ]
+          },
+          {
+            "coordinates": [
+              -64.7188,
+              74.7734
+            ]
+          },
+          {
+            "coordinates": [
+              -64.9688,
+              74.8828
+            ]
+          },
+          {
+            "coordinates": [
+              -65.1953,
+              74.9609
+            ]
+          },
+          {
+            "coordinates": [
+              -65.3984,
+              75.0625
+            ]
+          },
+          {
+            "coordinates": [
+              -65.4766,
+              75.25
+            ]
+          }
+        ],
+        "weight": 5,
+        "opacity": 1,
+        "curviness": 0.5,
+        "dashArray": "20, 15",
+        "lineColor": "#d97706",
+        "labelStyle": "box",
+        "labelDisplay": "hover",
+        "textAlongLine": true,
+        "visibleOnLoad": false
+      },
+      {
+        "id": "704bf317-28c3-4e3e-a217-a5407a642f01",
+        "name": "C2 - Drellin's Ferry > Brindol",
+        "color": "#000000",
+        "points": [
+          {
+            "text": "",
+            "coordinates": [
+              -63.4531,
+              74.2578
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -63.5703,
+              74.7891
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -63.3359,
+              75.0938
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -63.2578,
+              75.4453
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.9844,
+              75.8359
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.8828,
+              76.4141
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.5625,
+              76.7031
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.3828,
+              77.3672
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.3672,
+              77.875
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.2188,
+              78.0703
+            ]
+          }
+        ],
+        "weight": 5,
+        "opacity": 1,
+        "curviness": 1,
+        "dashArray": "20, 15",
+        "lineColor": "#d97706",
+        "labelStyle": "ghost",
+        "labelDisplay": "hover",
+        "textAlongLine": true,
+        "visibleOnLoad": false
+      },
+      {
+        "id": "0ca7dcbd-8033-4538-aeb9-58a047e6997b",
+        "name": "C2 - Pahuax > Hammerfist Hold",
+        "color": "#000000",
+        "points": [
+          {
+            "text": "",
+            "coordinates": [
+              -65.3906,
+              75.2422
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -65.6484,
+              75.5391
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -65.7188,
+              75.9297
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -65.7109,
+              76.2813
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -65.6172,
+              76.5078
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -65.7422,
+              76.7188
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -65.6719,
+              77.0313
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -65.4141,
+              77.4219
+            ]
+          }
+        ],
+        "weight": 5,
+        "opacity": 1,
+        "curviness": 0.4,
+        "dashArray": "20, 15",
+        "lineColor": "#d97706",
+        "labelStyle": "box",
+        "labelDisplay": "hover",
+        "textAlongLine": true,
+        "visibleOnLoad": false
+      },
+      {
+        "id": "b3b56a60-7b1d-4e91-8d0c-1f2f443d558d",
+        "name": "C2 - Brindol > Dennovar",
+        "color": "#000000",
+        "points": [
+          {
+            "text": "",
+            "coordinates": [
+              -62.1719,
+              78.0313
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.2813,
+              78.5
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.5,
+              79.0313
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.4609,
+              79.4531
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.4766,
+              79.8281
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.6406,
+              80.1953
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -62.6719,
+              80.4922
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -63.0625,
+              80.8516
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -63.0391,
+              81.0313
+            ]
+          }
+        ],
+        "weight": 5,
+        "curviness": 1,
+        "dashArray": "20, 15",
+        "labelStyle": "box",
+        "labelDisplay": "hover",
+        "textAlongLine": true,
+        "visibleOnLoad": false
+      },
+      {
+        "id": "48f9d471-f57f-423c-a58c-da7736c602a8",
+        "name": "C2 - Pahuax > Ghostlord's Domain",
+        "color": "#000000",
+        "points": [
+          {
+            "text": "",
+            "coordinates": [
+              -65.5156,
+              75.25
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -66.1719,
+              75.1953
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -66.6094,
+              74.7656
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -67.0938,
+              74.6016
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -67.4688,
+              74.7578
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -67.7813,
+              74.8203
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -68.1016,
+              74.8281
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -68.25,
+              75.0156
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -68.5,
+              75.0938
+            ]
+          },
+          {
+            "text": "",
+            "coordinates": [
+              -68.9375,
+              75.0391
+            ]
+          }
+        ],
+        "weight": 5,
+        "curviness": 0.9,
+        "dashArray": "20, 15",
+        "labelDisplay": "hover",
+        "textAlongLine": true,
+        "visibleOnLoad": false
+      }
+    ],
+    "overlays": [],
+    "annotations": {
+      "campaign-1": {
+        "name": "Campaign 1 - A questin' we shall go",
+        "items": [
+          {
+            "id": "6a6be17f-5378-4945-907d-b5eb2257f5d4",
+            "lat": -30.4219,
+            "lng": 38.375,
+            "icon": "LucideHouse",
+            "type": "place",
+            "color": "#059669",
+            "label": "Initial town",
+            "mapLink": "",
+            "customIcon": "home",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "9f7a12b5-8ec3-4284-876c-4841469f450b",
+            "lat": -40.0078,
+            "lng": 21.0625,
+            "icon": "skull",
+            "type": "place",
+            "color": "#dc2626",
+            "label": "Bone wraiths encounter",
+            "shape": "circle",
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "4449723a-c3c6-4323-8463-10dce39e749c",
+            "lat": -37.4844,
+            "lng": 30.2656,
+            "icon": "LucideMountainSnow",
+            "type": "place",
+            "color": "#059669",
+            "label": "First unnamed island",
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "f2578f3a-3209-4e9c-98e5-58ab02be800a",
+            "lat": -39.125,
+            "lng": 12.125,
+            "icon": "LucideTentTree",
+            "type": "place",
+            "color": "#059669",
+            "label": "Khorinis",
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          }
+        ]
+      },
+      "campaign-2": {
+        "name": "Campaign 2 - Red Hand of Doom",
+        "items": [
+          {
+            "id": "7565198c-fb43-4296-8884-a4a13b481268",
+            "lat": -63.0781,
+            "lng": 73.7422,
+            "icon": "landmark",
+            "type": "place",
+            "color": "#059669",
+            "label": "Vraath Keep",
+            "scale": 1,
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "0a3dc8f0-dfd4-46b5-ad1c-8122f986bb3e",
+            "lat": -63.5078,
+            "lng": 74.2734,
+            "icon": "home",
+            "type": "place",
+            "color": "#059669",
+            "label": "Drellin's Ferry",
+            "scale": 1,
+            "mapLink": "",
+            "labelDisplay": "hover",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "de7e0327-ffc4-46a3-b126-8601abbec0cf",
+            "lat": -62.25,
+            "lng": 78.0391,
+            "icon": "castle",
+            "type": "place",
+            "color": "#059669",
+            "label": "Brindol",
+            "scale": 1,
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "6899810b-d93e-4ae6-a08c-42c588fddf00",
+            "lat": -63.0625,
+            "lng": 81.0078,
+            "icon": "castle",
+            "type": "place",
+            "color": "#059669",
+            "label": "Dennovar",
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "ec5f0fab-18bf-411c-8e30-07ee01cd7e71",
+            "lat": -65.4453,
+            "lng": 75.25,
+            "icon": "castle",
+            "type": "place",
+            "color": "#059669",
+            "label": "Pahuax",
+            "scale": 1,
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "fa67f80e-954c-49bd-8dd0-b74585caa64f",
+            "lat": -65.4297,
+            "lng": 77.4453,
+            "icon": "castle",
+            "type": "place",
+            "color": "#059669",
+            "label": "Hammerfist Hold",
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "30af4688-72c9-4454-ae70-02223663dd4d",
+            "lat": -8.7266,
+            "lng": 29.3125,
+            "icon": "castle",
+            "type": "place",
+            "color": "#059669",
+            "label": "Neverwinter",
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "bd5b3a96-cfda-4c7c-8024-63a689fb5fa9",
+            "lat": -5.2578,
+            "lng": 28.3203,
+            "icon": "castle",
+            "type": "place",
+            "color": "#059669",
+            "label": "Luskan",
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "634036a3-bc88-4cec-8265-8d072dde0bd2",
+            "lat": -1.6641,
+            "lng": 26.3203,
+            "icon": "home",
+            "type": "place",
+            "color": "#059669",
+            "label": "Bremen",
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "c5296bd5-19d8-4d5f-9ad2-a4d5fd33858a",
+            "lat": -62.1719,
+            "lng": 73.6563,
+            "icon": "flag",
+            "type": "place",
+            "color": "#3b82f6",
+            "label": "Strategic Bridge",
+            "scale": 0.8,
+            "shape": "shield",
+            "mapLink": "",
+            "variant": "large",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "08ad1174-f195-4f84-9685-0a6b256b6cb3",
+            "lat": -68.9141,
+            "lng": 75.0313,
+            "icon": "Castle",
+            "color": "#059669",
+            "label": "Ghostlord's Domain",
+            "shape": "pin",
+            "mapLink": "",
+            "variant": "large",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "1ef0721e-ee82-42c5-9fb0-445e9b760caa",
+            "lat": -62.5781,
+            "lng": 75.1328,
+            "icon": "trees",
+            "type": "place",
+            "color": "#059669",
+            "label": "The Witchwood",
+            "scale": 1,
+            "mapLink": "",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "10a77cd8-b294-416d-91fd-010c11b9b36b",
+            "lat": -64.4766,
+            "lng": 74.7813,
+            "icon": "skull",
+            "type": "place",
+            "color": "#dc2626",
+            "label": "Battle of the Crossroads",
+            "scale": 1,
+            "shape": "circle",
+            "mapLink": "",
+            "variant": "large",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "952d767a-94b5-4f11-9508-a96b96c61fcf",
+            "lat": -63.0391,
+            "lng": 74.0938,
+            "icon": "LucideSkull",
+            "color": "#b91c1c",
+            "label": "Battle of Hydra's Crossing",
+            "scale": 0.8,
+            "shape": "circle",
+            "mapLink": "",
+            "variant": "large",
+            "visibleOnLoad": true,
+            "entityId": null
+          },
+          {
+            "id": "228ef7e7-1061-4a7a-987b-1fdde3453085",
+            "lat": -62.4141,
+            "lng": 73.75,
+            "icon": "LucideSkull",
+            "color": "#b91c1c",
+            "label": "Storming the Strategic Bridge",
+            "scale": 0.8,
+            "shape": "circle",
+            "mapLink": "",
+            "variant": "large",
+            "visibleOnLoad": true,
+            "entityId": null
+          }
+        ]
+      },
+      "wrathwalker": {
+        "name": "Campaign 3 - Wrathwalker",
+        "items": [
+          {
+            "variant": "text",
+            "cartography": "atlas-link",
+            "labelDisplay": "always",
+            "visibleOnLoad": true,
+            "entityId": null,
+            "scale": 1,
+            "id": "to-north",
+            "label": "Wrathwalker North",
+            "mapLink": "wrathwalker-illustrated",
+            "lat": -0.32,
+            "lng": 26.55,
+            "sourceCampaign": "5e84dfe1-1530-4da6-9aba-006bcda715f4",
+            "description": "Wrathwalker follows the party from Talivale through the Deep Roads to Camp Zedak and the Temple."
+          },
+          {
+            "sourceCampaign": "5e84dfe1-1530-4da6-9aba-006bcda715f4",
+            "variant": "icon",
+            "cartography": "waypoint",
+            "labelDisplay": "none",
+            "visibleOnLoad": false,
+            "entityId": null,
+            "id": "icewind-ten-towns",
+            "label": "Icewind Dale and the Ten-Towns",
+            "lat": -1.03,
+            "lng": 26.95,
+            "description": "Kilgor sent the party to open the Temple portal. After his forces crossed into Icewind Dale, Isair and Madae spoke of burning the Ten-Towns before marching on Kuldahar."
+          },
+          {
+            "sourceCampaign": "5e84dfe1-1530-4da6-9aba-006bcda715f4",
+            "variant": "icon",
+            "cartography": "waypoint",
+            "labelDisplay": "none",
+            "visibleOnLoad": false,
+            "entityId": "49cf93ab-a63c-42f4-9e28-0471879f97b9",
+            "id": "spine-approach",
+            "label": "Spine of the World",
+            "lat": -2.53,
+            "lng": 29.49,
+            "description": "The mountains guided the party north from Talivale. At Barak Dor they entered the Deep Roads beneath the range.",
+            "sourceType": "location"
+          }
+        ]
+      }
+    }
+  }
+}

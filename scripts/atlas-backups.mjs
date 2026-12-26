@@ -32,7 +32,7 @@ export function atlasBackups() {
 					const { campaign_id, key, updated_at, data, config } = JSON.parse(raw);
 					if (
 						!/^[a-f0-9-]{36}$/.test(campaign_id) ||
-						!/^[a-z0-9-]{1,80}$/.test(key) ||
+						!/^[a-z0-9_-]{1,80}$/.test(key) ||
 						!data?.annotations ||
 						!config?.sizes ||
 						new Date(updated_at).toISOString() !== updated_at

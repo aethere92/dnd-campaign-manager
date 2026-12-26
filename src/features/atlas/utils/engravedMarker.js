@@ -19,18 +19,27 @@ function lettering(style, label) {
 export function engravedMarker(marker, label) {
 	const style = marker.cartography;
 	const region = regions.has(style);
-	if (!region && !Object.hasOwn(drawings, style) && style !== 'place' && style !== 'waypoint') return null;
+	const link = style === 'atlas-link';
+	if (!link && !region && !Object.hasOwn(drawings, style) && style !== 'place' && style !== 'waypoint') return null;
 	const scale = Math.min(3, Math.max(0.25, Number(marker.scale) || 1));
 	const angle = Number(marker.textRotation) || 0;
 	const selected = marker.isSelected ? ' chosen' : '';
 	const display = marker.labelDisplay === 'hover' ? ' hover-name' : '';
 	const name =
 		marker.labelDisplay === 'none' || style === 'compass' ? '' : '<span class="ink-name">' + label + '</span>';
-	const body = region ? lettering(style, label) : '<span class="ink-symbol"></span>' + name;
+	const body = link
+		? '<span class="ink-link-text">' +
+			(marker.returnToOrigin ? '&#8592; ' : '') +
+			label +
+			(marker.returnToOrigin ? '' : ' &#8594;') +
+			'</span>'
+		: region
+			? lettering(style, label)
+			: '<span class="ink-symbol"></span>' + name;
 	return L.divIcon({
 		className: 'engraved-marker',
 		iconSize: [0, 0],
 		iconAnchor: [0, 0],
-		html: `<div class="ink-item ink-${style}${selected}${display}" style="--size:${scale};--angle:${angle}deg">${body}</div>`,
+		html: `<div class="ink-item ink-${style}${link && marker.returnToOrigin ? ' ink-return' : ''}${selected}${display}" style="--size:${scale};--angle:${angle}deg">${body}</div>`,
 	});
 }

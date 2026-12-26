@@ -4,17 +4,14 @@
   "title": "Wrathwalker - Illustrated North",
   "config": {
     "continuousZoom": true,
-    "returnMap": {
-      "key": "faerun_map",
-      "label": "Faerûn"
-    },
     "label": "Wrathwalker - Illustrated North",
     "fileExtension": "webp",
     "sizes": {
       "imageWidth": 6144,
       "imageHeight": 4096,
       "maxZoom": 5
-    }
+    },
+    "path": "https://yffukfulnggfhlgoyowg.supabase.co/storage/v1/object/public/atlas/maps/wrathwalker_north/v1"
   },
   "data": {
     "annotations": {
@@ -300,6 +297,25 @@
             "scale": 1,
             "mapLink": "",
             "id": "compass"
+          }
+        ]
+      },
+      "navigation": {
+        "name": "Map links",
+        "items": [
+          {
+            "variant": "text",
+            "cartography": "atlas-link",
+            "labelDisplay": "always",
+            "visibleOnLoad": true,
+            "entityId": null,
+            "scale": 1,
+            "id": "back-faerun",
+            "label": "Back to Faerûn",
+            "mapLink": "faerun_map",
+            "lat": -2,
+            "lng": 3,
+            "returnToOrigin": true
           }
         ]
       }
@@ -727,6 +743,5 @@
       "invert": false,
       "shapes": []
     }
-  },
-  "updated_at": "2026-12-26T11:21:24.553Z"
+  }
 }

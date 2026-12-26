@@ -1,7 +1,9 @@
-import { Marker, Popup } from 'react-leaflet';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/shared/api/supabaseClient';
+import { Marker, Popup, useMap } from 'react-leaflet';
 import { ArrowRight, BookOpen, Map as MapIcon } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useCampaignRoutes } from '@/app/hooks/useCampaignRoutes';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { routes } from '@/app/routes';
 import { clsx } from 'clsx';
 import { markerDestination } from '../../utils/mapSource';
 import { memo, useMemo } from 'react';
@@ -14,6 +16,23 @@ import { getAttributeValue } from '@/domain/entity/utils/attributeParser';
 
 export const MapMarkers = ({ markers }) => {
 	const { list } = useEntityIndex();
+	const ids = markers
+		.filter((m) => m.sourceCampaign && m.entityId)
+		.map((m) => m.entityId)
+		.sort();
+	const { data: shared } = useQuery({
+		queryKey: ['atlas', 'shared-entries', ids],
+		enabled: ids.length > 0,
+		staleTime: 300000,
+		queryFn: async () => {
+			const { data, error } = await supabase
+				.from('entity_complete_view')
+				.select('id,campaign_id,type,description,attributes')
+				.in('id', ids);
+			if (error) throw error;
+			return Object.fromEntries(data.map((row) => [row.campaign_id + ':' + row.id, row]));
+		},
+	});
 	const { byName, byId } = useMemo(() => {
 		const lookup = new Map();
 		for (const entity of list) {
@@ -27,14 +46,29 @@ export const MapMarkers = ({ markers }) => {
 		<MapMarker
 			key={marker.id}
 			marker={marker}
-			entityMatch={marker.entityId === undefined ? byName.get(marker.label?.toLowerCase()) : byId.get(marker.entityId)}
+			entityMatch={
+				marker.sourceCampaign
+					? marker.sourceType && marker.entityId
+						? (shared?.[marker.sourceCampaign + ':' + marker.entityId] ?? {
+								id: marker.entityId,
+								type: marker.sourceType,
+							})
+						: null
+					: marker.entityId === undefined
+						? byName.get(marker.label?.toLowerCase())
+						: byId.get(marker.entityId)
+			}
 		/>
 	));
 };
 
 const MapMarker = memo(function MapMarker({ marker, entityMatch }) {
 	const navigate = useNavigate();
-	const routes = useCampaignRoutes();
+	const map = useMap();
+	const location = useLocation();
+
+	const { campaignId, mapId } = useParams();
+	const targetCampaign = marker.sourceCampaign || campaignId;
 	const leafletIcon = useMemo(() => resolveMarkerIcon(marker), [marker]);
 	const entityAttrs = entityMatch ? parseAttributes(entityMatch.attributes) : {};
 
@@ -62,17 +96,55 @@ const MapMarker = memo(function MapMarker({ marker, entityMatch }) {
 	const handleWikiNav = (e) => {
 		e.stopPropagation();
 		if (entityMatch) {
-			navigate(routes.wikiEntity(entityMatch.type, entityMatch.id));
+			navigate(routes.campaign.wikiEntity(targetCampaign, entityMatch.type, entityMatch.id));
 		}
 	};
 
 	const handleMapNav = (e) => {
 		e.stopPropagation();
 		if (marker.mapLink) {
-			navigate(markerDestination(routes.atlas(marker.mapLink), marker));
+			navigate(markerDestination(routes.campaign.atlas(targetCampaign, marker.mapLink), marker));
 		}
 	};
 
+	if (marker.cartography === 'atlas-link' && marker.mapLink) {
+		const enter = () => {
+			const origin = location.state?.atlasOrigin;
+			if (marker.returnToOrigin && origin?.campaignId && origin.mapId) {
+				navigate(routes.campaign.atlas(origin.campaignId, origin.mapId) + (origin.search || ''));
+				return;
+			}
+			navigate(markerDestination(routes.campaign.atlas(targetCampaign, marker.mapLink), marker), {
+				state: marker.returnToOrigin
+					? null
+					: {
+							atlasOrigin: {
+								campaignId,
+								mapId,
+								search:
+									'?' + new URLSearchParams({ lat: map.getCenter().lat, lng: map.getCenter().lng, z: map.getZoom() }),
+							},
+						},
+			});
+		};
+		return (
+			<Marker
+				position={marker.position}
+				icon={leafletIcon}
+				title={marker.description || marker.label}
+				zIndexOffset={800}
+				eventHandlers={{
+					click: enter,
+					keydown: (e) => {
+						if (e.originalEvent.key === 'Enter' || e.originalEvent.key === ' ') {
+							e.originalEvent.preventDefault();
+							enter();
+						}
+					},
+				}}
+			/>
+		);
+	}
 	return (
 		<Marker position={marker.position} icon={leafletIcon}>
 			<Popup className='custom-popup-clean' closeButton={false}>
@@ -112,11 +184,14 @@ const MapMarker = memo(function MapMarker({ marker, entityMatch }) {
 							)}
 						</div>
 
-						<div className='h-px w-full bg-border/50 my-3' />
-
-						<div className='text-xs text-muted-foreground leading-relaxed max-h-32 overflow-y-auto custom-scrollbar'>
-							{displayData.description || <span className='italic opacity-70'>No details available.</span>}
-						</div>
+						{displayData.description && (
+							<>
+								<div className='h-px w-full bg-border/50 my-3' />
+								<div className='text-xs text-muted-foreground leading-relaxed max-h-32 overflow-y-auto custom-scrollbar'>
+									{displayData.description}
+								</div>
+							</>
+						)}
 					</div>
 
 					{/* Actions Footer */}
